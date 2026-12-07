@@ -14,22 +14,21 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
 .material-icons{font-size:20px;vertical-align:middle}
 .top{max-width:1350px;margin:0 auto;background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center}
 .btn-x{width:36px;height:36px;background:#E10600;border:none;color:#fff;border-radius:10px;font-weight:900;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.cards{max-width:1350px;margin:16px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.card{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:18px;min-width:0}
-.card b{font-size:26px;display:block;margin-top:6px}
-.card small{color:#6b7280;font-size:11px;font-weight:800}
+.cards{max-width:1350px;margin:16px auto;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.card{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:14px;min-width:0}
+.card b{font-size:22px;display:block;margin-top:6px;white-space:nowrap}
+.card small{color:#6b7280;font-size:10px;font-weight:800}
 .wrap{max-width:1350px;margin:0 auto;display:grid;grid-template-columns:1.15fr 1.15fr 0.9fr;gap:12px;align-items:start}
 .table{width:100%;border-collapse:collapse;margin-top:12px}
 .table th{font-size:10px;color:#6b7280;text-align:left;padding:10px 8px;border-bottom:1px solid #eef0f3;white-space:nowrap}
 .table td{font-size:12px;padding:10px 8px;border-bottom:1px solid #f3f4f6;font-weight:700;vertical-align:middle}
 .input{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;font-weight:800;font-size:12px;width:90px;outline:none}
 .input:focus{border-color:#E10600}
-.check{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;cursor:pointer;line-height:1}
+.check{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;cursor:pointer;line-height:1;white-space:nowrap}
 .check input{width:16px;height:16px;accent-color:#E10600;cursor:pointer;flex-shrink:0}
 .btn{height:36px;padding:0 14px;border-radius:10px;border:none;font-weight:800;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .btn-rojo{background:#E10600;color:#fff}
 .btn-verde{background:#16a34a;color:#fff}
-.btn-wa{background:#25D366;color:#fff}
 .btn-gris{background:#f3f4f6;color:#111}
 .btn-pagar{background:#111;color:#fff}
 .total-box{background:#111;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;white-space:nowrap;display:inline-block}
@@ -45,26 +44,25 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
 .tabla-izq{min-width:430px}
 .tabla-izq th{font-size:9px;padding:8px 5px;white-space:normal;line-height:1.2}
 .tabla-izq td{font-size:11px;padding:8px 5px;white-space:normal;word-break:break-word;line-height:1.3;vertical-align:middle}
-.tabla-izq .col-empleado{width:110px}
-.tabla-izq .col-sabdom{width:175px}
-.tabla-izq .col-total{width:105px}
-.tabla-izq .col-accion{width:110px}
+.tabla-izq .col-empleado{width:105px}
+.tabla-izq .col-sabdom{width:178px}
+.tabla-izq .col-total{width:95px}
+.tabla-izq .col-accion{width:105px}
 .nombre-emp{display:flex;align-items:flex-start;gap:5px;line-height:1.2;font-size:11px}
 .nombre-emp .material-icons{font-size:14px;flex-shrink:0;margin-top:1px}
 .badge-a1{display:inline-block;background:#e0e7ff;color:#3730a3;padding:2px 6px;border-radius:99px;font-size:9px;font-weight:800;margin-top:4px}
-.input-mini{width:58px!important;height:32px!important;font-size:11px!important;padding:0 6px!important}
-.input-aux{width:70px!important;height:32px!important;font-size:11px!important;padding:0 6px!important}
-/* SÁBADO ARRIBA + AUXILIO AL LADO, DOMINGO ABAJO + AUXILIO AL LADO */
-.dia-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.input-aux{width:64px!important;height:30px!important;font-size:11px!important;padding:0 6px!important;flex-shrink:0}
+/* SÁBADO Y DOMINGO - SIEMPRE EN LA MISMA CASILLA, SIN LETRAS ENCIMA */
+.dia-row{display:grid;grid-template-columns:16px 32px 42px 64px;align-items:center;gap:4px;margin-bottom:6px;white-space:nowrap}
 .dia-row:last-child{margin-bottom:0}
-.dia-row .lbl-aux{font-size:9px;color:#888;font-weight:700;white-space:nowrap}
-.check-col{display:flex;flex-direction:column;gap:6px}
-/* BOTÓN PAGAR EN UN SOLO REGLÓN */
+.dia-row .lbl-aux{font-size:9px;color:#888;font-weight:700;white-space:nowrap;text-align:right}
+.check-col{display:flex;flex-direction:column}
 .acciones-col{display:flex;flex-direction:row;gap:5px;align-items:center;white-space:nowrap}
 .btn-mini{height:30px!important;padding:0 10px!important;font-size:11px!important;justify-content:center}
 .total-box-mini{padding:6px 8px!important;font-size:11px!important}
-@media(max-width:1100px){.wrap{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start;gap:12px}}
-@media(max-width:600px){body{padding:8px}.card{padding:12px}.top{padding:12px}.tabla-izq{min-width:460px}}
+.select-a1{flex:1;min-width:160px;height:36px}
+@media(max-width:1100px){.wrap{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start;gap:12px}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){body{padding:8px}.card{padding:12px}.top{padding:12px}.tabla-izq{min-width:460px}.cards{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -76,7 +74,6 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <select id="mesNomina" onchange="cambiarMes()"><option value="2026-12">Diciembre 2026</option><option value="2026-11">Noviembre 2026</option><option value="2026-10">Octubre 2026</option><option value="2026-09">Septiembre 2026</option></select>
-    <button class="btn btn-verde" onclick="guardarNomina()"><span class="material-icons" style="font-size:16px">save</span> Guardar nómina</button>
   </div>
 </div>
 
@@ -84,10 +81,10 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
   <div class="card" style="border-left:4px solid #4f46e5"><small>TOTAL PERSONAL EN NÓMINA</small><b id="totalPersonal">0</b><small id="subPersonal">Solo contrato Tipo A1</small></div>
   <div class="card" style="border-left:4px solid #16a34a"><small>TOTAL A PAGAR ESTE MES</small><b id="totalPagar" style="color:#16a34a">$0</b><small>Pendiente por pagar</small></div>
   <div class="card" style="border-left:4px solid #f59e0b"><small>TOTAL AUXILIO DE TRANSPORTE</small><b id="totalAuxilio" style="color:#d97706">$0</b><small>Suma de auxilios pendientes</small></div>
-  <div class="card" style="border-left:4px solid #111"><small>TOTAL YA PAGADO</small><b id="totalYaPagado">$0</b><small>En el mes seleccionado</small></div>
+  <div class="card" style="border-left:4px solid #111"><small>PAGO DE NÓMINA</small><b id="totalYaPagado">$0</b><small>En el mes seleccionado</small></div>
+  <div class="card" style="border-left:4px solid #06b6d4"><small>INGRESOS</small><b id="totalIngresos" style="color:#0891b2">$0</b><small>Solo días trabajados</small></div>
 </div>
 
-<!-- VALORES GENERALES - SOLO VALOR POR DÍA Y AUXILIO DE TRANSPORTE -->
 <div style="max-width:1350px;margin:0 auto 12px;background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:14px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
   <span style="font-size:12px;font-weight:800">Valores generales:</span>
   <label style="font-size:12px;font-weight:700">Valor por día $ <input id="valorDia" class="input" type="number" value="150" oninput="render()"></label>
@@ -98,15 +95,21 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
   <!-- IZQUIERDA: POR PAGAR - SOLO A1 -->
   <div class="card">
     <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">list</span> Por pagar <span style="background:#e0e7ff;color:#3730a3;padding:3px 8px;border-radius:99px;font-size:10px">Solo Tipo A1</span></h3>
-    <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Solo repartidores con Prestación de Servicio Tipo A1. Selecciona sábado / domingo y su auxilio.</p>
+    <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Solo repartidores con Prestación de Servicio Tipo A1. Selecciona abajo y se muestra su información.</p>
+    <!-- CUADRO SELECTOR DE REPARTIDORES A1 -->
+    <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:10px;margin-top:10px">
+      <div style="font-size:10px;font-weight:800;color:#6b7280;margin-bottom:6px">SELECCIONA REPARTIDOR TIPO A1</div>
+      <div style="display:flex;gap:6px">
+        <select id="selectA1" class="select-a1"><option value="">Selecciona repartidor...</option></select>
+        <button class="btn btn-rojo btn-mini" style="height:36px!important" onclick="agregarSeleccionado()">+ Agregar</button>
+      </div>
+      <small style="font-size:10px;color:#888">Solo aparecen los A1 que todavía no están en la lista de abajo.</small>
+    </div>
     <div class="tabla-izq-wrap">
     <table class="table tabla-izq">
       <thead><tr><th class="col-empleado">Empleado</th><th class="col-sabdom">Sáb / Dom + Auxilio</th><th class="col-total">Total</th><th class="col-accion"></th></tr></thead>
       <tbody id="tablaNomina"></tbody>
     </table>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center">
-      <small style="font-size:11px;color:#888">Para agregar a alguien a nómina, ponle contrato Tipo A1 en Repartidores.</small>
     </div>
   </div>
 
@@ -171,15 +174,8 @@ function esA1(rep){
   let t = rep.tipoContrato || rep.contrato || rep.tipo_contrato || '';
   return t === 'Prestación de Servicio Tipo A1';
 }
-function getValores(){
-  return {
-    vd: parseFloat(document.getElementById('valorDia').value)||0
-  };
-}
-function getAuxilioGeneral(){
-  return parseFloat(document.getElementById('auxilioGeneral').value)||0;
-}
-// NUEVO CÁLCULO: Sábado = Valor día + Auxilio sábado, Domingo = Valor día + Auxilio domingo
+function getValores(){ return { vd: parseFloat(document.getElementById('valorDia').value)||0 }; }
+function getAuxilioGeneral(){ return parseFloat(document.getElementById('auxilioGeneral').value)||0; }
 function calcular(e){
   let v = getValores();
   let auxSab = e.sabado ? (parseFloat(e.auxilioSabado)||0) : 0;
@@ -189,50 +185,52 @@ function calcular(e){
   let aux = auxSab + auxDom;
   return { base, dias, auxSab, auxDom, aux, total: base + aux, extraSab:0, extraDom:0, transpSab:auxSab, transpDom:auxDom };
 }
-function cambiarMes(){
-  let mes = document.getElementById('mesNomina').value;
-  cargarNominaMes(mes);
-}
+function cambiarMes(){ cargarNominaMes(document.getElementById('mesNomina').value); }
 function cargarNominaMes(mes){
   db.ref('nomina/'+mes).once('value', function(s){
     let d = s.val()||{};
     if(d.empleados) empleados = d.empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1 || repartidoresA1.length===0).map(normalizarEmpleado);
+    else empleados = [];
     if(d.pagados) pagados = d.pagados;
     else pagados = [];
     if(d.valorDia) document.getElementById('valorDia').value = d.valorDia;
-    render(); renderPagados(); renderStats();
+    render(); renderPagados(); renderStats(); actualizarSelectA1();
   });
 }
 function normalizarEmpleado(e){
   let auxG = getAuxilioGeneral();
-  // Compatibilidad con datos viejos que tenían auxilio general
   let auxSab = e.auxilioSabado!=null ? e.auxilioSabado : (e.auxilio!=null ? e.auxilio : auxG);
   let auxDom = e.auxilioDomingo!=null ? e.auxilioDomingo : (e.auxilio!=null ? e.auxilio : auxG);
   return { nombre:e.nombre, sabado:!!e.sabado, domingo:!!e.domingo, auxilioSabado:auxSab, auxilioDomingo:auxDom, dias:e.dias||0, auxilio:e.auxilio||0 };
 }
-function sincronizarA1(){
-  if(!repartidoresA1.length) return;
-  empleados = empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1);
+// SELECTOR A1 - Solo los que no están ya en la lista
+function actualizarSelectA1(){
+  let sel = document.getElementById('selectA1');
+  if(!sel) return;
+  let actuales = empleados.map(e=> e.nombre);
+  let disponibles = repartidoresA1.filter(n=> actuales.indexOf(n)===-1);
+  let cur = sel.value;
+  sel.innerHTML = '<option value="">Selecciona repartidor...</option>';
+  disponibles.forEach(n=>{ let o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); });
+  if(disponibles.indexOf(cur)!==-1) sel.value = cur;
+}
+function agregarSeleccionado(){
+  let sel = document.getElementById('selectA1');
+  let n = sel.value;
+  if(!n) return alert('Selecciona un repartidor Tipo A1');
+  if(empleados.find(e=> e.nombre===n)) return alert('Ya está en la lista');
   let auxG = getAuxilioGeneral();
-  repartidoresA1.forEach(n=>{
-    if(!empleados.find(e=> e.nombre===n)){
-      empleados.push({ nombre:n, sabado:false, domingo:false, auxilioSabado:auxG, auxilioDomingo:auxG });
-    }
-  });
-  render();
+  empleados.push({ nombre:n, sabado:false, domingo:false, auxilioSabado:auxG, auxilioDomingo:auxG });
+  render(); actualizarSelectA1(); guardarNomina(true);
 }
 db.ref('repartidores').on('value', function(s){
   let data = s.val()||{};
   let todos = Object.keys(data).map(k=> data[k]);
   repartidoresA1 = todos.filter(r=> esA1(r)).map(r=> (r.nombre||'').trim()).filter(Boolean);
   repartidoresA1.sort();
-  if(empleados.length===0 && pagados.length===0){
-    let auxG = getAuxilioGeneral();
-    empleados = repartidoresA1.map(n=> ({ nombre:n, sabado:false, domingo:false, auxilioSabado:auxG, auxilioDomingo:auxG }));
-    render();
-  } else {
-    sincronizarA1();
-  }
+  // Quitar de la lista los que ya no son A1
+  empleados = empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1);
+  render(); actualizarSelectA1();
 });
 db.ref('nomina').on('value', function(s){
   todosPagadosHistorial = s.val()||{};
@@ -241,7 +239,7 @@ db.ref('nomina').on('value', function(s){
     let d = todosPagadosHistorial[mes];
     if(d.empleados) empleados = d.empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1 || repartidoresA1.length===0).map(normalizarEmpleado);
     if(d.pagados) pagados = d.pagados;
-    render(); renderPagados();
+    render(); renderPagados(); actualizarSelectA1();
   }
   renderStats();
 });
@@ -249,21 +247,21 @@ cargarNominaMes(document.getElementById('mesNomina').value);
 
 function render(){
   let tbody = document.getElementById('tablaNomina');
-  let totalPagar = 0, totalAux = 0;
+  let totalPagar = 0, totalAux = 0, totalIngresosPend = 0;
   if(!empleados.length){
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999">No hay repartidores con contrato Tipo A1.<br><span style="font-size:11px">Ponle Tipo A1 en Repartidores y aparecerá aquí.</span></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999">Selecciona arriba un repartidor Tipo A1 para pagarle.</td></tr>';
   } else {
     tbody.innerHTML = empleados.map((e,i)=>{
       let c = calcular(e);
-      totalPagar += c.total; totalAux += c.aux;
+      totalPagar += c.total; totalAux += c.aux; totalIngresosPend += c.base;
       return '<tr>'
       +'<td class="col-empleado"><div class="nombre-emp"><span class="material-icons">person</span><span>'+e.nombre+'</span></div><span class="badge-a1">Tipo A1</span></td>'
       +'<td class="col-sabdom"><div class="check-col">'
-      +'<div class="dia-row"><label class="check"><input type="checkbox" '+(e.sabado?'checked':'')+' onchange="cambiarCheck('+i+',\'sabado\',this.checked)"> Sáb</label><span class="lbl-aux">Auxilio $</span><input class="input input-aux" type="number" value="'+(e.auxilioSabado||0)+'" onchange="cambiarAuxilioDia('+i+',\'auxilioSabado\',this.value)"></div>'
-      +'<div class="dia-row"><label class="check"><input type="checkbox" '+(e.domingo?'checked':'')+' onchange="cambiarCheck('+i+',\'domingo\',this.checked)"> Dom</label><span class="lbl-aux">Auxilio $</span><input class="input input-aux" type="number" value="'+(e.auxilioDomingo||0)+'" onchange="cambiarAuxilioDia('+i+',\'auxilioDomingo\',this.value)"></div>'
+      +'<div class="dia-row"><input type="checkbox" '+(e.sabado?'checked':'')+' onchange="cambiarCheck('+i+',\'sabado\',this.checked)"><label class="check">Sáb</label><span class="lbl-aux">Auxilio $</span><input class="input input-aux" type="number" value="'+(e.auxilioSabado||0)+'" onchange="cambiarAuxilioDia('+i+',\'auxilioSabado\',this.value)"></div>'
+      +'<div class="dia-row"><input type="checkbox" '+(e.domingo?'checked':'')+' onchange="cambiarCheck('+i+',\'domingo\',this.checked)"><label class="check">Dom</label><span class="lbl-aux">Auxilio $</span><input class="input input-aux" type="number" value="'+(e.auxilioDomingo||0)+'" onchange="cambiarAuxilioDia('+i+',\'auxilioDomingo\',this.value)"></div>'
       +'</div></td>'
       +'<td class="col-total"><span class="total-box total-box-mini">$'+c.total.toLocaleString('es-MX')+'</span></td>'
-      +'<td class="col-accion"><div class="acciones-col"><button class="btn btn-pagar btn-mini" onclick="pagarEmpleado('+i+')">Pagar</button><button class="btn btn-gris btn-mini" onclick="eliminarEmpleado('+i+')">X</button></div></td>'
+      +'<td class="col-accion"><div class="acciones-col"><button class="btn btn-pagar btn-mini" onclick="pagarEmpleado('+i+')">Pagar</button><button class="btn btn-gris btn-mini" onclick="limpiarEmpleado('+i+')" title="Limpiar y devolver al listado">X</button></div></td>'
       +'</tr>';
     }).join('');
   }
@@ -272,6 +270,9 @@ function render(){
   document.getElementById('totalAuxilio').innerText = '$'+totalAux.toLocaleString('es-MX');
   let yaPagado = pagados.reduce((s,p)=> s + (p.total||0), 0);
   document.getElementById('totalYaPagado').innerText = '$'+yaPagado.toLocaleString('es-MX');
+  // INGRESOS ARRIBA = Solo días trabajados de lo ya pagado
+  let ingresosPagados = pagados.reduce((s,p)=> s + (p.base||0), 0);
+  document.getElementById('totalIngresos').innerText = '$'+ingresosPagados.toLocaleString('es-MX');
 }
 function cambiarCheck(i,campo,v){ empleados[i][campo]=v; render(); }
 function cambiarAuxilioDia(i,campo,v){ empleados[i][campo] = parseFloat(v)||0; render(); }
@@ -280,7 +281,13 @@ function aplicarAuxilioGeneral(){
   empleados.forEach(e=>{ e.auxilioSabado=v; e.auxilioDomingo=v; });
   render();
 }
-function eliminarEmpleado(i){ if(confirm('¿Quitar a '+empleados[i].nombre+' de la nómina? Para que no vuelva a aparecer, quítale el Tipo A1 en Repartidores.')){ empleados.splice(i,1); render(); } }
+// X: Limpia la información y devuelve al repartidor al listado selector, NO lo elimina de repartidores
+function limpiarEmpleado(i){
+  let nombre = empleados[i].nombre;
+  if(!confirm('¿Limpiar la información de '+nombre+' y devolverlo al listado?')) return;
+  empleados.splice(i,1);
+  render(); actualizarSelectA1(); guardarNomina(true);
+}
 function pagarEmpleado(i){
   let e = empleados[i];
   let c = calcular(e);
@@ -288,19 +295,10 @@ function pagarEmpleado(i){
   if(!confirm('¿Pagar $'+c.total.toLocaleString('es-MX')+' a '+e.nombre+'?')) return;
   let v = getValores();
   let pago = {
-    nombre: e.nombre,
-    dias: c.dias,
-    sabado: e.sabado,
-    domingo: e.domingo,
-    auxilio: c.aux,
-    auxilioSabado: c.auxSab,
-    auxilioDomingo: c.auxDom,
-    base: c.base,
-    extraSabado: 0,
-    extraDomingo: 0,
-    transporteSabado: c.auxSab,
-    transporteDomingo: c.auxDom,
-    totalTransporte: c.aux,
+    nombre: e.nombre, dias: c.dias, sabado: e.sabado, domingo: e.domingo,
+    auxilio: c.aux, auxilioSabado: c.auxSab, auxilioDomingo: c.auxDom,
+    base: c.base, extraSabado: 0, extraDomingo: 0,
+    transporteSabado: c.auxSab, transporteDomingo: c.auxDom, totalTransporte: c.aux,
     total: c.total,
     fecha: new Date().toISOString().slice(0,10),
     hora: new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),
@@ -309,7 +307,7 @@ function pagarEmpleado(i){
   pagados.unshift(pago);
   let auxG = getAuxilioGeneral();
   empleados[i] = { nombre: e.nombre, sabado:false, domingo:false, auxilioSabado: auxG, auxilioDomingo: auxG };
-  render(); renderPagados(); renderStats();
+  render(); renderPagados(); renderStats(); actualizarSelectA1();
   guardarNomina(true);
   let msg = '*KIGO XPRESS - NÓMINA PAGADA*\n\n*Empleado:* '+pago.nombre+'\n*Días:* '+pago.dias+' x $'+v.vd+' = $'+pago.base+'\n*Sábado:* '+(pago.sabado?'Sí - Día $'+v.vd+' + Auxilio $'+pago.auxilioSabado:'No')+'\n*Domingo:* '+(pago.domingo?'Sí - Día $'+v.vd+' + Auxilio $'+pago.auxilioDomingo:'No')+'\n*Auxilio transporte total:* $'+pago.auxilio+'\n\n*TOTAL PAGADO: $'+pago.total+'*';
   window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
@@ -333,9 +331,7 @@ function renderStats(){
   let mes = document.getElementById('filtroMes').value;
   let rep = document.getElementById('filtroRep').value;
   let repsSet = new Set();
-  Object.values(todosPagadosHistorial).forEach(m=>{
-    (m.pagados||[]).forEach(p=> repsSet.add(p.nombre));
-  });
+  Object.values(todosPagadosHistorial).forEach(m=>{ (m.pagados||[]).forEach(p=> repsSet.add(p.nombre)); });
   pagados.forEach(p=> repsSet.add(p.nombre));
   let selRep = document.getElementById('filtroRep');
   let curRep = selRep.value;
@@ -344,9 +340,7 @@ function renderStats(){
   if(Array.from(repsSet).indexOf(curRep)!==-1) selRep.value = curRep;
   rep = selRep.value;
   let todosPagos = [];
-  Object.keys(todosPagadosHistorial).forEach(mesKey=>{
-    (todosPagadosHistorial[mesKey].pagados||[]).forEach(p=> todosPagos.push({...p, _mesKey: mesKey}));
-  });
+  Object.keys(todosPagadosHistorial).forEach(mesKey=>{ (todosPagadosHistorial[mesKey].pagados||[]).forEach(p=> todosPagos.push({...p, _mesKey: mesKey})); });
   let mesActual = document.getElementById('mesNomina').value;
   if(!todosPagadosHistorial[mesActual]) pagados.forEach(p=> todosPagos.push({...p, _mesKey: mesActual}));
   let filtrados = todosPagos.filter(p=>{
