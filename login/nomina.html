@@ -76,8 +76,8 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
 
 <div class="cards">
   <div class="card" style="border-left:4px solid #4f46e5"><small>TOTAL PERSONAL EN NÓMINA</small><b id="totalPersonal">0</b><small id="subPersonal">Solo contrato Tipo A1</small></div>
-  <div class="card" style="border-left:4px solid #06b6d4"><small>INGRESOS</small><b id="totalIngresos" style="color:#0891b2">$0</b><small>Suma de Valor del Historial - A1</small></div>
-  <div class="card" style="border-left:4px solid #111"><small>PAGO DE NÓMINA</small><b id="totalYaPagado">$0</b><small>En el mes seleccionado</small></div>
+  <div class="card" style="border-left:4px solid #06b6d4"><small>INGRESOS</small><b id="totalIngresos" style="color:#0891b2">$0</b><small>Desde hoy - Solo A1</small></div>
+  <div class="card" style="border-left:4px solid #111"><small>PAGO DE NÓMINA</small><b id="totalYaPagado">$0</b><small>Desde hoy</small></div>
   <div class="card" style="border-left:4px solid #16a34a"><small>SALDO TOTAL</small><b id="totalSaldo" style="color:#16a34a">$0</b><small>Ingresos - Pago de nómina</small></div>
 </div>
 
@@ -123,6 +123,11 @@ const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", auth
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
 
+// CORTE - DESDE AQUÍ EMPIEZA A SUMAR, LO VIEJO YA NO CUENTA
+// Si quieres cambiar la fecha de corte, cambia solo esta línea: YYYY-MM-DD
+const FECHA_CORTE = '2026-12-07';
+const CORTE_TIMESTAMP = new Date(FECHA_CORTE + 'T00:00:00').getTime();
+
 let empleados = [];
 let pagados = [];
 let todosPagadosHistorial = {};
@@ -132,6 +137,16 @@ let ingresosTotalesA1 = 0;
 function esA1(rep){
   let t = rep.tipoContrato || rep.contrato || rep.tipo_contrato || '';
   return t === 'Prestación de Servicio Tipo A1';
+}
+// ¿Es de ahora en adelante? Solo ventas / pagos con fecha >= corte
+function esDesdeCorte(fechaStr, timestamp){
+  if(fechaStr){
+    // fecha viene como YYYY-MM-DD
+    if(fechaStr >= FECHA_CORTE) return true;
+    return false;
+  }
+  if(timestamp && timestamp >= CORTE_TIMESTAMP) return true;
+  return false;
 }
 function getValores(){ return { vd: parseFloat(document.getElementById('valorDia').value)||0 }; }
 function getAuxilioGeneral(){ return parseFloat(document.getElementById('auxilioGeneral').value)||0; }
@@ -150,7 +165,8 @@ function cargarNominaMes(mes){
     let d = s.val()||{};
     if(d.empleados) empleados = d.empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1 || repartidoresA1.length===0).map(normalizarEmpleado);
     else empleados = [];
-    if(d.pagados) pagados = d.pagados;
+    // Ya pagado: solo muestra pagos desde el corte, lo viejo ya no se muestra
+    if(d.pagados) pagados = d.pagados.filter(p=> esDesdeCorte(p.fecha, p.timestamp));
     else pagados = [];
     if(d.valorDia) document.getElementById('valorDia').value = d.valorDia;
     render(); renderPagados(); actualizarSelectA1();
@@ -181,12 +197,13 @@ function agregarSeleccionado(){
   empleados.push({ nombre:n, sabado:false, domingo:false, auxilioSabado:auxG, auxilioDomingo:auxG });
   render(); actualizarSelectA1(); guardarNomina(true);
 }
-// CORREGIDO - INGRESOS = SUMA DE VALOR DEL HISTORIAL (precio || valor) SOLO A1
-// Igualito que en Historial: const valorServicio = parseFloat(v.precio || v.valor || 0)
+// INGRESOS DESDE AHORA - Solo Valor (precio || valor) de ventas con fecha >= corte y repartidor A1
 function calcularIngresosA1(){
   ingresosTotalesA1 = 0;
   if(!window._ventas) return;
   window._ventas.forEach(p=>{
+    // 1. Solo desde el corte, lo viejo no cuenta
+    if(!esDesdeCorte(p.fecha, p.timestamp)) return;
     let nombreRep = (p.repartidor || '').toString().toLowerCase().trim();
     let esA1Nombre = repartidoresA1.some(n=> n.toLowerCase().trim()===nombreRep);
     if(!esA1Nombre) return;
@@ -215,19 +232,23 @@ db.ref('nomina').on('value', function(s){
   if(todosPagadosHistorial[mes]){
     let d = todosPagadosHistorial[mes];
     if(d.empleados) empleados = d.empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1 || repartidoresA1.length===0).map(normalizarEmpleado);
-    if(d.pagados) pagados = d.pagados;
+    // Solo pagos desde el corte
+    if(d.pagados) pagados = d.pagados.filter(p=> esDesdeCorte(p.fecha, p.timestamp));
     render(); renderPagados(); actualizarSelectA1();
   }
 });
 cargarNominaMes(document.getElementById('mesNomina').value);
 
 function getPagoNominaTotal(){
+  // Solo pagos desde el corte, lo viejo ya no cuenta
   let total = 0;
   Object.keys(todosPagadosHistorial).forEach(k=>{
-    (todosPagadosHistorial[k].pagados||[]).forEach(p=> total += (p.total||0));
+    (todosPagadosHistorial[k].pagados||[]).forEach(p=>{
+      if(esDesdeCorte(p.fecha, p.timestamp)) total += (p.total||0);
+    });
   });
   let mesActual = document.getElementById('mesNomina').value;
-  if(!todosPagadosHistorial[mesActual]) total += pagados.reduce((s,p)=> s + (p.total||0), 0);
+  if(!todosPagadosHistorial[mesActual]) total += pagados.filter(p=> esDesdeCorte(p.fecha, p.timestamp)).reduce((s,p)=> s + (p.total||0), 0);
   return total;
 }
 function render(){
@@ -275,14 +296,16 @@ function pagarEmpleado(i){
   if(c.total<=0) return alert('Primero selecciona Sábado o Domingo para poder pagar');
   if(!confirm('¿Pagar $'+c.total.toLocaleString('es-MX')+' a '+e.nombre+'?')) return;
   let v = getValores();
+  let ahora = new Date();
   let pago = {
     nombre: e.nombre, dias: c.dias, sabado: e.sabado, domingo: e.domingo,
     auxilio: c.aux, auxilioSabado: c.auxSab, auxilioDomingo: c.auxDom,
     base: c.base, extraSabado: 0, extraDomingo: 0,
     transporteSabado: c.auxSab, transporteDomingo: c.auxDom, totalTransporte: c.aux,
     total: c.total,
-    fecha: new Date().toISOString().slice(0,10),
-    hora: new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),
+    fecha: ahora.toISOString().slice(0,10),
+    hora: ahora.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),
+    timestamp: ahora.getTime(),
     mes: document.getElementById('mesNomina').value
   };
   pagados.unshift(pago);
