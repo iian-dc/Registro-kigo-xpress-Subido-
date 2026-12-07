@@ -15,19 +15,20 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
 .material-icons{font-size:20px;vertical-align:middle}
 .top{max-width:1150px;margin:0 auto;background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center}
 .btn-x{width:36px;height:36px;background:#E10600;border:none;color:#fff;border-radius:10px;font-weight:900;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.cards{max-width:1150px;margin:16px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.card{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:18px}
-.card b{font-size:26px;display:block;margin-top:6px}
-.card small{color:#6b7280;font-size:11px;font-weight:800}
+.cards{max-width:1150px;margin:16px auto;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.card{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:14px;min-width:0}
+.card b{font-size:20px;display:block;margin-top:6px;white-space:nowrap}
+.card small{color:#6b7280;font-size:10px;font-weight:800;line-height:1.2;display:block}
 .wrap{max-width:1150px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
-@media(max-width:850px){.wrap{grid-template-columns:1fr}}
+@media(max-width:850px){.wrap{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}}
 .table{width:100%;border-collapse:collapse;margin-top:12px}
 .table th{font-size:10px;color:#6b7280;text-align:left;padding:8px;border-bottom:1px solid #eef0f3}
 .table td{font-size:12px;padding:10px 8px;border-bottom:1px solid #f3f4f6;font-weight:700}
 .badge{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:800;display:inline-flex;align-items:center;gap:4px}
 .badge.pendiente{background:#fef3c7;color:#92400e}
 .badge.pagado{background:#dcfce7;color:#166534}
-.ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.ico .material-icons{font-size:18px}
 select{height:40px;border:1px solid #e5e7eb;border-radius:12px;padding:0 12px;font-weight:800;font-size:12px}
 .btn-wa{width:32px;height:32px;background:#25D366;border:none;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .btn-wa svg{fill:#fff;width:18px;height:18px}
@@ -63,6 +64,9 @@ select{height:40px;border:1px solid #e5e7eb;border-radius:12px;padding:0 12px;fo
   <div class="card" style="border-left:4px solid #4f46e5"><div class="ico" style="background:#e0e7ff"><span class="material-icons" style="color:#4f46e5">payments</span></div><small>INGRESOS QUE NOS HAN PAGADO LOS REPARTIDORES</small><b id="totalMes">$0</b><small id="countMes">0 servicios</small></div>
   <div class="card" style="border-left:4px solid #f59e0b"><div class="ico" style="background:#fef3c7"><span class="material-icons" style="color:#d97706">warning</span></div><small>CUANTO NOS DEBEN</small><b id="totalDeben" style="color:#d97706">$0</b><small>Estado = debe</small></div>
   <div class="card" style="border-left:4px solid #16a34a"><div class="ico" style="background:#dcfce7"><span class="material-icons" style="color:#16a34a">savings</span></div><small>CUANTO YA TENEMOS EN CAJA</small><b id="totalCaja" style="color:#16a34a">$0</b><small>Estado = pagado</small></div>
+  <div class="card" style="border-left:4px solid #06b6d4"><div class="ico" style="background:#cffafe"><span class="material-icons" style="color:#0891b2">person</span></div><small>INGRESOS TIPO A1</small><b id="totalIngresosA1" style="color:#0891b2">$0</b><small>Suma Valor Historial - Solo A1</small></div>
+  <div class="card" style="border-left:4px solid #111"><div class="ico" style="background:#f3f4f6"><span class="material-icons" style="color:#111">payments</span></div><small>PAGO DE NÓMINA</small><b id="totalPagoNomina">$0</b><small>Pagado a A1 desde hoy</small></div>
+  <div class="card" style="border-left:4px solid #16a34a;background:#111"><div class="ico" style="background:#27272a"><span class="material-icons" style="color:#fff">account_balance_wallet</span></div><small style="color:#ccc">TOTAL INGRESOS</small><b id="totalIngresosGeneral" style="color:#fff">$0</b><small style="color:#ccc">Total que debemos tener en caja</small></div>
 </div>
 
 <div class="wrap">
@@ -74,7 +78,22 @@ select{height:40px;border:1px solid #e5e7eb;border-radius:12px;padding:0 12px;fo
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
-let ventasAll=[], chart=null, repartidoresDB={};
+// CORTE - Solo desde hoy, lo viejo ya no cuenta (igual que en Nómina)
+const FECHA_CORTE = '2026-12-07';
+const CORTE_TIMESTAMP = new Date(FECHA_CORTE + 'T00:00:00').getTime();
+function esDesdeCorte(fechaStr, timestamp){
+  if(fechaStr){ if(fechaStr >= FECHA_CORTE) return true; return false; }
+  if(timestamp && timestamp >= CORTE_TIMESTAMP) return true;
+  return false;
+}
+let ventasAll=[], chart=null, repartidoresDB={}, pagadosNomina=[];
+function esA1(rep){
+  let t = rep.tipoContrato || rep.contrato || rep.tipo_contrato || '';
+  return t === 'Prestación de Servicio Tipo A1';
+}
+function getNombresA1(){
+  return Object.values(repartidoresDB||{}).filter(r=> esA1(r)).map(r=> (r.nombre||'').trim().toLowerCase()).filter(Boolean);
+}
 function tarifaReal(v, esTransporte){
   var cands = [v.tarifaCongelada, v.pago, v.pagaKigo, v.pagaKigoBase, v.tarifaKigo, v.tarifa, v.comision, v.pagoRepartidor];
   for(var i=0;i<cands.length;i++){ if(cands[i]!=null && cands[i]!=='' && !isNaN(parseFloat(cands[i]))) return parseFloat(cands[i]); }
@@ -97,13 +116,16 @@ function procesarVentas(data){
     else if(v.valorServicio) precioCliente = parseFloat(v.valorServicio);
     else if(v.monto) precioCliente = parseFloat(v.monto);
     if(isNaN(precioCliente)) precioCliente=0;
+    // Valor del Historial = precio || valor (igual que en Historial y en Nómina)
+    var valorHistorial = parseFloat(v.precio || v.valor || 0);
+    if(isNaN(valorHistorial)) valorHistorial = 0;
     var nombreRep = (v.repartidor || v.nombreRepartidor || v.repartidorNombre || v.nombre || 'Sin asignar').toString().trim();
     var raw = (v.tipoServicio || v.servicio || v.tipo || v.categoria || '').toString().toLowerCase();
     var esTransporte = raw.includes('trans');
     var estadoRaw = (v.estado || v.estadoPago || '').toString().toLowerCase();
     var esPagado = estadoRaw === 'pagado';
     var esDebe = !esPagado;
-    var obj = { _fecha: fecha, _precioCliente: precioCliente, _repartidor: nombreRep, _rawServicio: raw || (esTransporte?'mototransporte':'motomandado'), _esTransporte: esTransporte, _esPagado: esPagado, _esDebe: esDebe, _mes: fecha.slice(0,7) };
+    var obj = { _fecha: fecha, _precioCliente: precioCliente, _valorHistorial: valorHistorial, _repartidor: nombreRep, _rawServicio: raw || (esTransporte?'mototransporte':'motomandado'), _esTransporte: esTransporte, _esPagado: esPagado, _esDebe: esDebe, _mes: fecha.slice(0,7) };
     obj._tarifaKigo = tarifaReal(v, esTransporte);
     return obj;
   });
@@ -111,6 +133,17 @@ function procesarVentas(data){
 }
 db.ref('repartidores').on('value', function(s){ repartidoresDB=s.val()||{}; render(); });
 db.ref('ventas').on('value', function(snap){ procesarVentas(snap.val()||{}); });
+// NÓMINA - Pago de nómina desde el corte
+db.ref('nomina').on('value', function(snap){
+  var data = snap.val()||{};
+  pagadosNomina = [];
+  Object.keys(data).forEach(function(mesKey){
+    (data[mesKey].pagados||[]).forEach(function(p){
+      if(esDesdeCorte(p.fecha, p.timestamp)) pagadosNomina.push(p);
+    });
+  });
+  render();
+});
 function initFiltros(){
   var meses=[]; ventasAll.forEach(function(v){ if(v._mes && meses.indexOf(v._mes)===-1) meses.push(v._mes); }); meses.sort().reverse();
   var sel=document.getElementById('mesFiltro');
@@ -142,6 +175,26 @@ function render(){
   document.getElementById('totalDeben').innerText='$'+totalDeben.toLocaleString('es-MX');
   var totalCaja=0; pagados.forEach(function(v){ totalCaja+=v._tarifaKigo; });
   document.getElementById('totalCaja').innerText='$'+totalCaja.toLocaleString('es-MX');
+  // INGRESOS TIPO A1 - Solo Valor Historial, solo A1, solo desde el corte
+  var nombresA1 = getNombresA1();
+  var ingresosA1 = 0;
+  ventasAll.forEach(function(v){
+    if(!esDesdeCorte(v._fecha)) return;
+    if(nombresA1.indexOf(v._repartidor.toLowerCase().trim())===-1) return;
+    if(repSel!=='todos' && v._repartidor!==repSel) return;
+    ingresosA1 += v._valorHistorial;
+  });
+  document.getElementById('totalIngresosA1').innerText='$'+ingresosA1.toLocaleString('es-MX');
+  // PAGO DE NÓMINA - Solo pagos a A1 desde el corte
+  var pagoNomina = 0;
+  pagadosNomina.forEach(function(p){
+    if(repSel!=='todos' && (p.nombre||'')!==repSel) return;
+    pagoNomina += (p.total||0);
+  });
+  document.getElementById('totalPagoNomina').innerText='$'+pagoNomina.toLocaleString('es-MX');
+  // TOTAL INGRESOS - (Ingresos pagados + Ingresos A1) - Pago de Nómina = Total en caja
+  var totalIngresosGeneral = totalPagadoRep + ingresosA1 - pagoNomina;
+  document.getElementById('totalIngresosGeneral').innerText='$'+totalIngresosGeneral.toLocaleString('es-MX');
   renderRepartidores(filtradas); renderChart();
 }
 function enviarResumenWA(rep, info){
