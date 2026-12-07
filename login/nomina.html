@@ -41,25 +41,26 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
 .pill{padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap;display:inline-block}
 .pill-si{background:#dcfce7;color:#166534}
 .pill-no{background:#f3f4f6;color:#6b7280}
-/* CORREGIDO - LISTADO IZQUIERDO SIN TEXTO ENCIMA DE OTRO */
 .tabla-izq-wrap{overflow-x:auto}
 .tabla-izq{min-width:430px}
 .tabla-izq th{font-size:9px;padding:8px 5px;white-space:normal;line-height:1.2}
-.tabla-izq td{font-size:11px;padding:8px 5px;white-space:normal;word-break:break-word;line-height:1.3;vertical-align:top}
+.tabla-izq td{font-size:11px;padding:8px 5px;white-space:normal;word-break:break-word;line-height:1.3;vertical-align:middle}
 .tabla-izq .col-empleado{width:110px}
-.tabla-izq .col-dias{width:58px}
-.tabla-izq .col-sabdom{width:68px}
-.tabla-izq .col-auxilio{width:70px}
+.tabla-izq .col-sabdom{width:175px}
 .tabla-izq .col-total{width:105px}
-.tabla-izq .col-accion{width:86px}
+.tabla-izq .col-accion{width:110px}
 .nombre-emp{display:flex;align-items:flex-start;gap:5px;line-height:1.2;font-size:11px}
 .nombre-emp .material-icons{font-size:14px;flex-shrink:0;margin-top:1px}
 .badge-a1{display:inline-block;background:#e0e7ff;color:#3730a3;padding:2px 6px;border-radius:99px;font-size:9px;font-weight:800;margin-top:4px}
 .input-mini{width:58px!important;height:32px!important;font-size:11px!important;padding:0 6px!important}
-.input-aux{width:68px!important;height:32px!important;font-size:11px!important;padding:0 6px!important}
+.input-aux{width:70px!important;height:32px!important;font-size:11px!important;padding:0 6px!important}
+/* SÁBADO ARRIBA + AUXILIO AL LADO, DOMINGO ABAJO + AUXILIO AL LADO */
+.dia-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.dia-row:last-child{margin-bottom:0}
+.dia-row .lbl-aux{font-size:9px;color:#888;font-weight:700;white-space:nowrap}
 .check-col{display:flex;flex-direction:column;gap:6px}
-.detalle-total{display:block;font-size:9px;color:#888;font-weight:600;line-height:1.3;margin-top:4px;white-space:normal}
-.acciones-col{display:flex;flex-direction:column;gap:5px}
+/* BOTÓN PAGAR EN UN SOLO REGLÓN */
+.acciones-col{display:flex;flex-direction:row;gap:5px;align-items:center;white-space:nowrap}
 .btn-mini{height:30px!important;padding:0 10px!important;font-size:11px!important;justify-content:center}
 .total-box-mini{padding:6px 8px!important;font-size:11px!important}
 @media(max-width:1100px){.wrap{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start;gap:12px}}
@@ -86,13 +87,10 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
   <div class="card" style="border-left:4px solid #111"><small>TOTAL YA PAGADO</small><b id="totalYaPagado">$0</b><small>En el mes seleccionado</small></div>
 </div>
 
+<!-- VALORES GENERALES - SOLO VALOR POR DÍA Y AUXILIO DE TRANSPORTE -->
 <div style="max-width:1350px;margin:0 auto 12px;background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:14px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
   <span style="font-size:12px;font-weight:800">Valores generales:</span>
   <label style="font-size:12px;font-weight:700">Valor por día $ <input id="valorDia" class="input" type="number" value="150" oninput="render()"></label>
-  <label style="font-size:12px;font-weight:700">Extra Sábado $ <input id="extraSabado" class="input" type="number" value="50" oninput="render()"></label>
-  <label style="font-size:12px;font-weight:700">Transporte Sábado $ <input id="transporteSabado" class="input" type="number" value="40" oninput="render()"></label>
-  <label style="font-size:12px;font-weight:700">Transporte Domingo $ <input id="transporteDomingo" class="input" type="number" value="40" oninput="render()"></label>
-  <label style="font-size:12px;font-weight:700">Extra Domingo $ <input id="extraDomingo" class="input" type="number" value="80" oninput="render()"></label>
   <label style="font-size:12px;font-weight:700">Auxilio transporte $ <input id="auxilioGeneral" class="input" type="number" value="100" oninput="aplicarAuxilioGeneral()"></label>
 </div>
 
@@ -100,10 +98,10 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
   <!-- IZQUIERDA: POR PAGAR - SOLO A1 -->
   <div class="card">
     <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">list</span> Por pagar <span style="background:#e0e7ff;color:#3730a3;padding:3px 8px;border-radius:99px;font-size:10px">Solo Tipo A1</span></h3>
-    <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Solo repartidores con Prestación de Servicio Tipo A1. Se agregan desde Repartidores.</p>
+    <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Solo repartidores con Prestación de Servicio Tipo A1. Selecciona sábado / domingo y su auxilio.</p>
     <div class="tabla-izq-wrap">
     <table class="table tabla-izq">
-      <thead><tr><th class="col-empleado">Empleado</th><th class="col-dias">Días</th><th class="col-sabdom">Sáb / Dom</th><th class="col-auxilio">Auxilio</th><th class="col-total">Total</th><th class="col-accion"></th></tr></thead>
+      <thead><tr><th class="col-empleado">Empleado</th><th class="col-sabdom">Sáb / Dom + Auxilio</th><th class="col-total">Total</th><th class="col-accion"></th></tr></thead>
       <tbody id="tablaNomina"></tbody>
     </table>
     </div>
@@ -175,22 +173,21 @@ function esA1(rep){
 }
 function getValores(){
   return {
-    vd: parseFloat(document.getElementById('valorDia').value)||0,
-    es: parseFloat(document.getElementById('extraSabado').value)||0,
-    ed: parseFloat(document.getElementById('extraDomingo').value)||0,
-    ts: parseFloat(document.getElementById('transporteSabado').value)||0,
-    td: parseFloat(document.getElementById('transporteDomingo').value)||0
+    vd: parseFloat(document.getElementById('valorDia').value)||0
   };
 }
+function getAuxilioGeneral(){
+  return parseFloat(document.getElementById('auxilioGeneral').value)||0;
+}
+// NUEVO CÁLCULO: Sábado = Valor día + Auxilio sábado, Domingo = Valor día + Auxilio domingo
 function calcular(e){
   let v = getValores();
-  let base = (e.dias * v.vd);
-  let extraSab = e.sabado ? v.es : 0;
-  let extraDom = e.domingo ? v.ed : 0;
-  let transpSab = e.sabado ? v.ts : 0;
-  let transpDom = e.domingo ? v.td : 0;
-  let aux = parseFloat(e.auxilio)||0;
-  return { base, extraSab, extraDom, transpSab, transpDom, aux, total: base + extraSab + extraDom + transpSab + transpDom + aux };
+  let auxSab = e.sabado ? (parseFloat(e.auxilioSabado)||0) : 0;
+  let auxDom = e.domingo ? (parseFloat(e.auxilioDomingo)||0) : 0;
+  let dias = (e.sabado?1:0) + (e.domingo?1:0);
+  let base = dias * v.vd;
+  let aux = auxSab + auxDom;
+  return { base, dias, auxSab, auxDom, aux, total: base + aux, extraSab:0, extraDom:0, transpSab:auxSab, transpDom:auxDom };
 }
 function cambiarMes(){
   let mes = document.getElementById('mesNomina').value;
@@ -199,26 +196,27 @@ function cambiarMes(){
 function cargarNominaMes(mes){
   db.ref('nomina/'+mes).once('value', function(s){
     let d = s.val()||{};
-    if(d.empleados) empleados = d.empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1 || repartidoresA1.length===0);
+    if(d.empleados) empleados = d.empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1 || repartidoresA1.length===0).map(normalizarEmpleado);
     if(d.pagados) pagados = d.pagados;
     else pagados = [];
     if(d.valorDia) document.getElementById('valorDia').value = d.valorDia;
-    if(d.extraSabado) document.getElementById('extraSabado').value = d.extraSabado;
-    if(d.extraDomingo) document.getElementById('extraDomingo').value = d.extraDomingo;
-    if(d.transporteSabado) document.getElementById('transporteSabado').value = d.transporteSabado;
-    if(d.transporteDomingo) document.getElementById('transporteDomingo').value = d.transporteDomingo;
     render(); renderPagados(); renderStats();
   });
 }
-// SOLO A1: Aquí se filtra, el resto no entra a nómina
+function normalizarEmpleado(e){
+  let auxG = getAuxilioGeneral();
+  // Compatibilidad con datos viejos que tenían auxilio general
+  let auxSab = e.auxilioSabado!=null ? e.auxilioSabado : (e.auxilio!=null ? e.auxilio : auxG);
+  let auxDom = e.auxilioDomingo!=null ? e.auxilioDomingo : (e.auxilio!=null ? e.auxilio : auxG);
+  return { nombre:e.nombre, sabado:!!e.sabado, domingo:!!e.domingo, auxilioSabado:auxSab, auxilioDomingo:auxDom, dias:e.dias||0, auxilio:e.auxilio||0 };
+}
 function sincronizarA1(){
   if(!repartidoresA1.length) return;
-  // Quitar los que ya no son A1
   empleados = empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1);
-  // Agregar los A1 que falten
+  let auxG = getAuxilioGeneral();
   repartidoresA1.forEach(n=>{
     if(!empleados.find(e=> e.nombre===n)){
-      empleados.push({ nombre:n, dias:0, sabado:false, domingo:false, auxilio:100 });
+      empleados.push({ nombre:n, sabado:false, domingo:false, auxilioSabado:auxG, auxilioDomingo:auxG });
     }
   });
   render();
@@ -226,11 +224,11 @@ function sincronizarA1(){
 db.ref('repartidores').on('value', function(s){
   let data = s.val()||{};
   let todos = Object.keys(data).map(k=> data[k]);
-  // FILTRO A1 - Solo estos van a nómina
   repartidoresA1 = todos.filter(r=> esA1(r)).map(r=> (r.nombre||'').trim()).filter(Boolean);
   repartidoresA1.sort();
   if(empleados.length===0 && pagados.length===0){
-    empleados = repartidoresA1.map(n=> ({ nombre:n, dias:0, sabado:false, domingo:false, auxilio:100 }));
+    let auxG = getAuxilioGeneral();
+    empleados = repartidoresA1.map(n=> ({ nombre:n, sabado:false, domingo:false, auxilioSabado:auxG, auxilioDomingo:auxG }));
     render();
   } else {
     sincronizarA1();
@@ -241,7 +239,7 @@ db.ref('nomina').on('value', function(s){
   let mes = document.getElementById('mesNomina').value;
   if(todosPagadosHistorial[mes]){
     let d = todosPagadosHistorial[mes];
-    if(d.empleados) empleados = d.empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1 || repartidoresA1.length===0);
+    if(d.empleados) empleados = d.empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1 || repartidoresA1.length===0).map(normalizarEmpleado);
     if(d.pagados) pagados = d.pagados;
     render(); renderPagados();
   }
@@ -253,17 +251,18 @@ function render(){
   let tbody = document.getElementById('tablaNomina');
   let totalPagar = 0, totalAux = 0;
   if(!empleados.length){
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999">No hay repartidores con contrato Tipo A1.<br><span style="font-size:11px">Ponle Tipo A1 en Repartidores y aparecerá aquí.</span></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999">No hay repartidores con contrato Tipo A1.<br><span style="font-size:11px">Ponle Tipo A1 en Repartidores y aparecerá aquí.</span></td></tr>';
   } else {
     tbody.innerHTML = empleados.map((e,i)=>{
       let c = calcular(e);
       totalPagar += c.total; totalAux += c.aux;
       return '<tr>'
       +'<td class="col-empleado"><div class="nombre-emp"><span class="material-icons">person</span><span>'+e.nombre+'</span></div><span class="badge-a1">Tipo A1</span></td>'
-      +'<td class="col-dias"><input class="input input-mini" type="number" min="0" max="31" value="'+e.dias+'" onchange="cambiarDias('+i+',this.value)"></td>'
-      +'<td class="col-sabdom"><div class="check-col"><label class="check"><input type="checkbox" '+(e.sabado?'checked':'')+' onchange="cambiarCheck('+i+',\'sabado\',this.checked)"> Sáb</label><label class="check"><input type="checkbox" '+(e.domingo?'checked':'')+' onchange="cambiarCheck('+i+',\'domingo\',this.checked)"> Dom</label></div></td>'
-      +'<td class="col-auxilio"><input class="input input-aux" type="number" value="'+e.auxilio+'" onchange="cambiarAuxilio('+i+',this.value)"></td>'
-      +'<td class="col-total"><span class="total-box total-box-mini">$'+c.total.toLocaleString('es-MX')+'</span><span class="detalle-total">Días $'+c.base+'<br>Extras $'+(c.extraSab+c.extraDom)+'<br>Transp $'+(c.transpSab+c.transpDom)+'</span></td>'
+      +'<td class="col-sabdom"><div class="check-col">'
+      +'<div class="dia-row"><label class="check"><input type="checkbox" '+(e.sabado?'checked':'')+' onchange="cambiarCheck('+i+',\'sabado\',this.checked)"> Sáb</label><span class="lbl-aux">Auxilio $</span><input class="input input-aux" type="number" value="'+(e.auxilioSabado||0)+'" onchange="cambiarAuxilioDia('+i+',\'auxilioSabado\',this.value)"></div>'
+      +'<div class="dia-row"><label class="check"><input type="checkbox" '+(e.domingo?'checked':'')+' onchange="cambiarCheck('+i+',\'domingo\',this.checked)"> Dom</label><span class="lbl-aux">Auxilio $</span><input class="input input-aux" type="number" value="'+(e.auxilioDomingo||0)+'" onchange="cambiarAuxilioDia('+i+',\'auxilioDomingo\',this.value)"></div>'
+      +'</div></td>'
+      +'<td class="col-total"><span class="total-box total-box-mini">$'+c.total.toLocaleString('es-MX')+'</span></td>'
       +'<td class="col-accion"><div class="acciones-col"><button class="btn btn-pagar btn-mini" onclick="pagarEmpleado('+i+')">Pagar</button><button class="btn btn-gris btn-mini" onclick="eliminarEmpleado('+i+')">X</button></div></td>'
       +'</tr>';
     }).join('');
@@ -274,43 +273,45 @@ function render(){
   let yaPagado = pagados.reduce((s,p)=> s + (p.total||0), 0);
   document.getElementById('totalYaPagado').innerText = '$'+yaPagado.toLocaleString('es-MX');
 }
-function cambiarDias(i,v){ empleados[i].dias = parseInt(v)||0; render(); }
 function cambiarCheck(i,campo,v){ empleados[i][campo]=v; render(); }
-function cambiarAuxilio(i,v){ empleados[i].auxilio = parseFloat(v)||0; render(); }
+function cambiarAuxilioDia(i,campo,v){ empleados[i][campo] = parseFloat(v)||0; render(); }
 function aplicarAuxilioGeneral(){
-  let v = parseFloat(document.getElementById('auxilioGeneral').value)||0;
-  empleados.forEach(e=> e.auxilio=v);
+  let v = getAuxilioGeneral();
+  empleados.forEach(e=>{ e.auxilioSabado=v; e.auxilioDomingo=v; });
   render();
 }
 function eliminarEmpleado(i){ if(confirm('¿Quitar a '+empleados[i].nombre+' de la nómina? Para que no vuelva a aparecer, quítale el Tipo A1 en Repartidores.')){ empleados.splice(i,1); render(); } }
 function pagarEmpleado(i){
   let e = empleados[i];
   let c = calcular(e);
-  if(c.total<=0) return alert('Primero pon días o auxilio para poder pagar');
+  if(c.total<=0) return alert('Primero selecciona Sábado o Domingo para poder pagar');
   if(!confirm('¿Pagar $'+c.total.toLocaleString('es-MX')+' a '+e.nombre+'?')) return;
   let v = getValores();
   let pago = {
     nombre: e.nombre,
-    dias: e.dias,
+    dias: c.dias,
     sabado: e.sabado,
     domingo: e.domingo,
-    auxilio: parseFloat(e.auxilio)||0,
+    auxilio: c.aux,
+    auxilioSabado: c.auxSab,
+    auxilioDomingo: c.auxDom,
     base: c.base,
-    extraSabado: c.extraSab,
-    extraDomingo: c.extraDom,
-    transporteSabado: c.transpSab,
-    transporteDomingo: c.transpDom,
-    totalTransporte: c.transpSab + c.transpDom,
+    extraSabado: 0,
+    extraDomingo: 0,
+    transporteSabado: c.auxSab,
+    transporteDomingo: c.auxDom,
+    totalTransporte: c.aux,
     total: c.total,
     fecha: new Date().toISOString().slice(0,10),
     hora: new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),
     mes: document.getElementById('mesNomina').value
   };
   pagados.unshift(pago);
-  empleados[i] = { nombre: e.nombre, dias:0, sabado:false, domingo:false, auxilio: parseFloat(e.auxilio)||0 };
+  let auxG = getAuxilioGeneral();
+  empleados[i] = { nombre: e.nombre, sabado:false, domingo:false, auxilioSabado: auxG, auxilioDomingo: auxG };
   render(); renderPagados(); renderStats();
   guardarNomina(true);
-  let msg = '*KIGO XPRESS - NÓMINA PAGADA*\n\n*Empleado:* '+pago.nombre+'\n*Días:* '+pago.dias+' x $'+v.vd+' = $'+pago.base+'\n*Sábado:* '+(pago.sabado?'Sí - Extra $'+pago.extraSabado+' + Transporte $'+pago.transporteSabado:'No')+'\n*Domingo:* '+(pago.domingo?'Sí - Extra $'+pago.extraDomingo+' + Transporte $'+pago.transporteDomingo:'No')+'\n*Auxilio transporte:* $'+pago.auxilio+'\n\n*TOTAL PAGADO: $'+pago.total+'*';
+  let msg = '*KIGO XPRESS - NÓMINA PAGADA*\n\n*Empleado:* '+pago.nombre+'\n*Días:* '+pago.dias+' x $'+v.vd+' = $'+pago.base+'\n*Sábado:* '+(pago.sabado?'Sí - Día $'+v.vd+' + Auxilio $'+pago.auxilioSabado:'No')+'\n*Domingo:* '+(pago.domingo?'Sí - Día $'+v.vd+' + Auxilio $'+pago.auxilioDomingo:'No')+'\n*Auxilio transporte total:* $'+pago.auxilio+'\n\n*TOTAL PAGADO: $'+pago.total+'*';
   window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
 }
 function renderPagados(){
@@ -319,7 +320,7 @@ function renderPagados(){
   if(!pagados.length){ tbody.innerHTML=''; return; }
   tbody.innerHTML = pagados.map((p,i)=>{
     return '<tr><td>'+p.nombre+'<br><small style="color:#888;font-weight:600">'+(p.fecha||'')+' '+(p.hora||'')+'</small></td>'
-    +'<td>'+p.dias+' días<br><small>$'+(p.base||0)+'</small></td>'
+    +'<td>'+(p.dias||0)+' días<br><small>$'+(p.base||0)+'</small></td>'
     +'<td><span class="pill '+(p.sabado?'pill-si':'pill-no')+'">SÁB '+(p.sabado?'SÍ':'NO')+'</span><br><span class="pill '+(p.domingo?'pill-si':'pill-no')+'">DOM '+(p.domingo?'SÍ':'NO')+'</span></td>'
     +'<td>Aux $'+(p.auxilio||0)+'<br><small>Transp $'+(p.totalTransporte||0)+'</small></td>'
     +'<td><b>$'+(p.total||0).toLocaleString('es-MX')+'</b></td>'
@@ -357,8 +358,8 @@ function renderStats(){
   let total = filtrados.reduce((s,p)=> s+(p.total||0),0);
   let ingresos = filtrados.reduce((s,p)=> s+(p.base||0),0);
   let auxilio = filtrados.reduce((s,p)=> s+(p.auxilio||0),0);
-  let transSab = filtrados.reduce((s,p)=> s+(p.transporteSabado||0),0);
-  let transDom = filtrados.reduce((s,p)=> s+(p.transporteDomingo||0),0);
+  let transSab = filtrados.reduce((s,p)=> s+(p.transporteSabado||p.auxilioSabado||0),0);
+  let transDom = filtrados.reduce((s,p)=> s+(p.transporteDomingo||p.auxilioDomingo||0),0);
   let extraSab = filtrados.reduce((s,p)=> s+(p.extraSabado||0),0);
   let extraDom = filtrados.reduce((s,p)=> s+(p.extraDomingo||0),0);
   let dias = filtrados.reduce((s,p)=> s+(p.dias||0),0);
@@ -387,8 +388,7 @@ function guardarNomina(silencioso){
   let mes = document.getElementById('mesNomina').value;
   let v = getValores();
   db.ref('nomina/'+mes).set({
-    valorDia: v.vd, extraSabado: v.es, extraDomingo: v.ed,
-    transporteSabado: v.ts, transporteDomingo: v.td,
+    valorDia: v.vd,
     empleados: empleados, pagados: pagados,
     totalPendiente: empleados.reduce((s,e)=> s+calcular(e).total,0),
     totalPagado: pagados.reduce((s,p)=> s+(p.total||0),0),
