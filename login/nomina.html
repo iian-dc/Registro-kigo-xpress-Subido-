@@ -76,7 +76,7 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
 
 <div class="cards">
   <div class="card" style="border-left:4px solid #4f46e5"><small>TOTAL PERSONAL EN NÓMINA</small><b id="totalPersonal">0</b><small id="subPersonal">Solo contrato Tipo A1</small></div>
-  <div class="card" style="border-left:4px solid #06b6d4"><small>INGRESOS</small><b id="totalIngresos" style="color:#0891b2">$0</b><small>Historial repartidores A1</small></div>
+  <div class="card" style="border-left:4px solid #06b6d4"><small>INGRESOS</small><b id="totalIngresos" style="color:#0891b2">$0</b><small>Suma de Valor del Historial - A1</small></div>
   <div class="card" style="border-left:4px solid #111"><small>PAGO DE NÓMINA</small><b id="totalYaPagado">$0</b><small>En el mes seleccionado</small></div>
   <div class="card" style="border-left:4px solid #16a34a"><small>SALDO TOTAL</small><b id="totalSaldo" style="color:#16a34a">$0</b><small>Ingresos - Pago de nómina</small></div>
 </div>
@@ -88,7 +88,6 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
 </div>
 
 <div class="wrap">
-  <!-- IZQUIERDA: POR PAGAR - SOLO A1 -->
   <div class="card">
     <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">list</span> Por pagar <span style="background:#e0e7ff;color:#3730a3;padding:3px 8px;border-radius:99px;font-size:10px">Solo Tipo A1</span></h3>
     <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Solo repartidores con Prestación de Servicio Tipo A1. Selecciona abajo y se muestra su información.</p>
@@ -108,7 +107,6 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
     </div>
   </div>
 
-  <!-- DERECHA: YA PAGADO -->
   <div class="card">
     <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">check_circle</span> Ya pagado</h3>
     <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Historial de lo que ya le pagaste a cada repartidor.</p>
@@ -183,17 +181,17 @@ function agregarSeleccionado(){
   empleados.push({ nombre:n, sabado:false, domingo:false, auxilioSabado:auxG, auxilioDomingo:auxG });
   render(); actualizarSelectA1(); guardarNomina(true);
 }
-// INGRESOS EN GENERAL - Suma del historial de ventas de los A1
+// CORREGIDO - INGRESOS = SUMA DE VALOR DEL HISTORIAL (precio || valor) SOLO A1
+// Igualito que en Historial: const valorServicio = parseFloat(v.precio || v.valor || 0)
 function calcularIngresosA1(){
   ingresosTotalesA1 = 0;
   if(!window._ventas) return;
   window._ventas.forEach(p=>{
-    let nombreRep = (p.repartidor || p.nombreRepartidor || p.repartidorNombre || '').toString().toLowerCase().trim();
+    let nombreRep = (p.repartidor || '').toString().toLowerCase().trim();
     let esA1Nombre = repartidoresA1.some(n=> n.toLowerCase().trim()===nombreRep);
     if(!esA1Nombre) return;
-    // Campos posibles de ingreso en el historial
-    let ingreso = p.ingreso!=null ? parseFloat(p.ingreso) : (p.total!=null ? parseFloat(p.total) : (p.monto!=null ? parseFloat(p.monto) : (p.precio!=null ? parseFloat(p.precio) : (p.valor!=null ? parseFloat(p.valor) : (p.ganancia!=null ? parseFloat(p.ganancia) : 0)))));
-    if(!isNaN(ingreso)) ingresosTotalesA1 += ingreso;
+    let valorServicio = parseFloat(p.precio || p.valor || 0);
+    if(!isNaN(valorServicio)) ingresosTotalesA1 += valorServicio;
   });
 }
 db.ref('ventas').on('value', function(s){
@@ -224,7 +222,6 @@ db.ref('nomina').on('value', function(s){
 cargarNominaMes(document.getElementById('mesNomina').value);
 
 function getPagoNominaTotal(){
-  // Pago de nómina = suma de todos los pagos del historial + los del mes actual si no están en historial
   let total = 0;
   Object.keys(todosPagadosHistorial).forEach(k=>{
     (todosPagadosHistorial[k].pagados||[]).forEach(p=> total += (p.total||0));
@@ -252,13 +249,10 @@ function render(){
     }).join('');
   }
   document.getElementById('totalPersonal').innerText = empleados.length;
-  // INGRESOS = Historial A1
   calcularIngresosA1();
   document.getElementById('totalIngresos').innerText = '$'+ingresosTotalesA1.toLocaleString('es-MX');
-  // PAGO DE NÓMINA = Se descuenta de ingresos
   let pagoNomina = getPagoNominaTotal();
   document.getElementById('totalYaPagado').innerText = '$'+pagoNomina.toLocaleString('es-MX');
-  // SALDO TOTAL = Ingresos - Pago de nómina
   let saldo = ingresosTotalesA1 - pagoNomina;
   document.getElementById('totalSaldo').innerText = '$'+saldo.toLocaleString('es-MX');
 }
