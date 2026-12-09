@@ -84,7 +84,8 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
 <div style="max-width:1350px;margin:0 auto 12px;background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:14px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
   <span style="font-size:12px;font-weight:800">Valores generales:</span>
   <label style="font-size:12px;font-weight:700">Valor por día $ <input id="valorDia" class="input" type="number" value="150" oninput="render()"></label>
-  <label style="font-size:12px;font-weight:700">Auxilio transporte $ <input id="auxilioGeneral" class="input" type="number" value="100" oninput="aplicarAuxilioGeneral()"></label>
+  <label style="font-size:12px;font-weight:700">Auxilio transporte $ <input id="auxilioGeneral" class="input" type="number" min="50" value="100" oninput="aplicarAuxilioGeneral()"></label>
+  <small style="font-size:10px;color:#888;font-weight:700">Mínimo $50</small>
 </div>
 
 <div class="wrap">
@@ -127,6 +128,7 @@ const db=firebase.database();
 // Si quieres cambiar la fecha de corte, cambia solo esta línea: YYYY-MM-DD
 const FECHA_CORTE = '2026-12-07';
 const CORTE_TIMESTAMP = new Date(FECHA_CORTE + 'T00:00:00').getTime();
+const AUXILIO_MINIMO = 50;
 
 let empleados = [];
 let pagados = [];
@@ -141,19 +143,25 @@ function esA1(rep){
 // ¿Es de ahora en adelante? Solo ventas / pagos con fecha >= corte
 function esDesdeCorte(fechaStr, timestamp){
   if(fechaStr){
-    // fecha viene como YYYY-MM-DD
     if(fechaStr >= FECHA_CORTE) return true;
     return false;
   }
   if(timestamp && timestamp >= CORTE_TIMESTAMP) return true;
   return false;
 }
+// AUXILIO MÍNIMO 50 - Si ponen menos de 50, lo sube a 50
+function normalizarAuxilio(v){
+  let n = parseFloat(v);
+  if(isNaN(n) || n < AUXILIO_MINIMO) return AUXILIO_MINIMO;
+  return n;
+}
 function getValores(){ return { vd: parseFloat(document.getElementById('valorDia').value)||0 }; }
-function getAuxilioGeneral(){ return parseFloat(document.getElementById('auxilioGeneral').value)||0; }
+function getAuxilioGeneral(){ return normalizarAuxilio(document.getElementById('auxilioGeneral').value); }
 function calcular(e){
   let v = getValores();
-  let auxSab = e.sabado ? (parseFloat(e.auxilioSabado)||0) : 0;
-  let auxDom = e.domingo ? (parseFloat(e.auxilioDomingo)||0) : 0;
+  // Auxilio por día: si está marcado Sáb/Dom, mínimo 50. Si no está marcado, 0.
+  let auxSab = e.sabado ? normalizarAuxilio(e.auxilioSabado) : 0;
+  let auxDom = e.domingo ? normalizarAuxilio(e.auxilioDomingo) : 0;
   let dias = (e.sabado?1:0) + (e.domingo?1:0);
   let base = dias * v.vd;
   let aux = auxSab + auxDom;
@@ -165,7 +173,6 @@ function cargarNominaMes(mes){
     let d = s.val()||{};
     if(d.empleados) empleados = d.empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1 || repartidoresA1.length===0).map(normalizarEmpleado);
     else empleados = [];
-    // Ya pagado: solo muestra pagos desde el corte, lo viejo ya no se muestra
     if(d.pagados) pagados = d.pagados.filter(p=> esDesdeCorte(p.fecha, p.timestamp));
     else pagados = [];
     if(d.valorDia) document.getElementById('valorDia').value = d.valorDia;
@@ -174,8 +181,8 @@ function cargarNominaMes(mes){
 }
 function normalizarEmpleado(e){
   let auxG = getAuxilioGeneral();
-  let auxSab = e.auxilioSabado!=null ? e.auxilioSabado : (e.auxilio!=null ? e.auxilio : auxG);
-  let auxDom = e.auxilioDomingo!=null ? e.auxilioDomingo : (e.auxilio!=null ? e.auxilio : auxG);
+  let auxSab = e.auxilioSabado!=null ? normalizarAuxilio(e.auxilioSabado) : (e.auxilio!=null ? normalizarAuxilio(e.auxilio) : auxG);
+  let auxDom = e.auxilioDomingo!=null ? normalizarAuxilio(e.auxilioDomingo) : (e.auxilio!=null ? normalizarAuxilio(e.auxilio) : auxG);
   return { nombre:e.nombre, sabado:!!e.sabado, domingo:!!e.domingo, auxilioSabado:auxSab, auxilioDomingo:auxDom, dias:e.dias||0, auxilio:e.auxilio||0 };
 }
 function actualizarSelectA1(){
@@ -197,12 +204,10 @@ function agregarSeleccionado(){
   empleados.push({ nombre:n, sabado:false, domingo:false, auxilioSabado:auxG, auxilioDomingo:auxG });
   render(); actualizarSelectA1(); guardarNomina(true);
 }
-// INGRESOS DESDE AHORA - Solo Valor (precio || valor) de ventas con fecha >= corte y repartidor A1
 function calcularIngresosA1(){
   ingresosTotalesA1 = 0;
   if(!window._ventas) return;
   window._ventas.forEach(p=>{
-    // 1. Solo desde el corte, lo viejo no cuenta
     if(!esDesdeCorte(p.fecha, p.timestamp)) return;
     let nombreRep = (p.repartidor || '').toString().toLowerCase().trim();
     let esA1Nombre = repartidoresA1.some(n=> n.toLowerCase().trim()===nombreRep);
@@ -232,7 +237,6 @@ db.ref('nomina').on('value', function(s){
   if(todosPagadosHistorial[mes]){
     let d = todosPagadosHistorial[mes];
     if(d.empleados) empleados = d.empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1 || repartidoresA1.length===0).map(normalizarEmpleado);
-    // Solo pagos desde el corte
     if(d.pagados) pagados = d.pagados.filter(p=> esDesdeCorte(p.fecha, p.timestamp));
     render(); renderPagados(); actualizarSelectA1();
   }
@@ -240,7 +244,6 @@ db.ref('nomina').on('value', function(s){
 cargarNominaMes(document.getElementById('mesNomina').value);
 
 function getPagoNominaTotal(){
-  // Solo pagos desde el corte, lo viejo ya no cuenta
   let total = 0;
   Object.keys(todosPagadosHistorial).forEach(k=>{
     (todosPagadosHistorial[k].pagados||[]).forEach(p=>{
@@ -261,26 +264,38 @@ function render(){
       return '<tr>'
       +'<td class="col-empleado"><div class="nombre-emp"><span class="material-icons">person</span><span>'+e.nombre+'</span></div><span class="badge-a1">Tipo A1</span></td>'
       +'<td class="col-sabdom"><div class="check-col">'
-      +'<div class="dia-row"><input type="checkbox" '+(e.sabado?'checked':'')+' onchange="cambiarCheck('+i+',\'sabado\',this.checked)"><label class="check">Sáb</label><span class="lbl-aux">Auxilio $</span><input class="input input-aux" type="number" value="'+(e.auxilioSabado||0)+'" onchange="cambiarAuxilioDia('+i+',\'auxilioSabado\',this.value)"></div>'
-      +'<div class="dia-row"><input type="checkbox" '+(e.domingo?'checked':'')+' onchange="cambiarCheck('+i+',\'domingo\',this.checked)"><label class="check">Dom</label><span class="lbl-aux">Auxilio $</span><input class="input input-aux" type="number" value="'+(e.auxilioDomingo||0)+'" onchange="cambiarAuxilioDia('+i+',\'auxilioDomingo\',this.value)"></div>'
+      +'<div class="dia-row"><input type="checkbox" '+(e.sabado?'checked':'')+' onchange="cambiarCheck('+i+',\'sabado\',this.checked)"><label class="check">Sáb</label><span class="lbl-aux">Auxilio $</span><input class="input input-aux" type="number" min="50" value="'+(e.auxilioSabado||50)+'" onchange="cambiarAuxilioDia('+i+',\'auxilioSabado\',this.value)"></div>'
+      +'<div class="dia-row"><input type="checkbox" '+(e.domingo?'checked':'')+' onchange="cambiarCheck('+i+',\'domingo\',this.checked)"><label class="check">Dom</label><span class="lbl-aux">Auxilio $</span><input class="input input-aux" type="number" min="50" value="'+(e.auxilioDomingo||50)+'" onchange="cambiarAuxilioDia('+i+',\'auxilioDomingo\',this.value)"></div>'
       +'</div></td>'
       +'<td class="col-total"><span class="total-box total-box-mini">$'+c.total.toLocaleString('es-MX')+'</span></td>'
       +'<td class="col-accion"><div class="acciones-col"><button class="btn btn-pagar btn-mini" onclick="pagarEmpleado('+i+')">Pagar</button><button class="btn btn-gris btn-mini" onclick="limpiarEmpleado('+i+')" title="Limpiar y devolver al listado">X</button></div></td>'
       +'</tr>';
     }).join('');
   }
-  document.getElementById('totalPersonal').innerText = empleados.length;
+  // 1. TOTAL PERSONAL = Solo cantidad de personal con contrato Tipo A1
+  document.getElementById('totalPersonal').innerText = repartidoresA1.length;
   calcularIngresosA1();
   document.getElementById('totalIngresos').innerText = '$'+ingresosTotalesA1.toLocaleString('es-MX');
   let pagoNomina = getPagoNominaTotal();
+  // Si el mes actual no está en el historial, suma también los pagados locales para que descuente al instante
+  if(!todosPagadosHistorial[document.getElementById('mesNomina').value]){
+    pagoNomina = pagados.filter(p=> esDesdeCorte(p.fecha, p.timestamp)).reduce((s,p)=> s + (p.total||0), 0);
+  } else {
+    // Ya incluye el mes actual desde Firebase, pero si acabas de pagar y aún no llega, asegura el descuento
+    let localMes = pagados.filter(p=> esDesdeCorte(p.fecha, p.timestamp)).reduce((s,p)=> s + (p.total||0), 0);
+    let firebaseMes = (todosPagadosHistorial[document.getElementById('mesNomina').value].pagados||[]).filter(p=> esDesdeCorte(p.fecha, p.timestamp)).reduce((s,p)=> s + (p.total||0), 0);
+    if(localMes > firebaseMes) pagoNomina = pagoNomina - firebaseMes + localMes;
+  }
   document.getElementById('totalYaPagado').innerText = '$'+pagoNomina.toLocaleString('es-MX');
   let saldo = ingresosTotalesA1 - pagoNomina;
   document.getElementById('totalSaldo').innerText = '$'+saldo.toLocaleString('es-MX');
 }
 function cambiarCheck(i,campo,v){ empleados[i][campo]=v; render(); }
-function cambiarAuxilioDia(i,campo,v){ empleados[i][campo] = parseFloat(v)||0; render(); }
+function cambiarAuxilioDia(i,campo,v){ empleados[i][campo] = normalizarAuxilio(v); render(); }
 function aplicarAuxilioGeneral(){
   let v = getAuxilioGeneral();
+  // Si ponen menos de 50, lo corrige a 50 en el input
+  document.getElementById('auxilioGeneral').value = v;
   empleados.forEach(e=>{ e.auxilioSabado=v; e.auxilioDomingo=v; });
   render();
 }
@@ -308,13 +323,13 @@ function pagarEmpleado(i){
     timestamp: ahora.getTime(),
     mes: document.getElementById('mesNomina').value
   };
+  // 3. SIN WHATSAPP - Solo lo pasa al lado derecho a Ya pagado y se descuenta de Ingresos
   pagados.unshift(pago);
-  let auxG = getAuxilioGeneral();
-  empleados[i] = { nombre: e.nombre, sabado:false, domingo:false, auxilioSabado: auxG, auxilioDomingo: auxG };
+  // Lo quita de Por pagar para que ya no aparezca ahí, queda solo en Ya pagado
+  empleados.splice(i,1);
   render(); renderPagados(); actualizarSelectA1();
   guardarNomina(true);
-  let msg = '*KIGO XPRESS - NÓMINA PAGADA*\n\n*Empleado:* '+pago.nombre+'\n*Días:* '+pago.dias+' x $'+v.vd+' = $'+pago.base+'\n*Sábado:* '+(pago.sabado?'Sí - Día $'+v.vd+' + Auxilio $'+pago.auxilioSabado:'No')+'\n*Domingo:* '+(pago.domingo?'Sí - Día $'+v.vd+' + Auxilio $'+pago.auxilioDomingo:'No')+'\n*Auxilio transporte total:* $'+pago.auxilio+'\n\n*TOTAL PAGADO: $'+pago.total+'*';
-  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+  // Ya no abre WhatsApp
 }
 function renderPagados(){
   let tbody = document.getElementById('tablaPagados');
