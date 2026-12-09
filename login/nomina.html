@@ -57,6 +57,21 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
 .btn-mini{height:30px!important;padding:0 10px!important;font-size:11px!important;justify-content:center}
 .total-box-mini{padding:6px 8px!important;font-size:11px!important}
 .select-a1{flex:1;min-width:160px;height:36px}
+.modal-confirm{position:fixed;inset:0;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-confirm.show{display:flex}
+.modal-confirm-card{background:#fff;border-radius:20px;width:100%;max-width:340px;padding:22px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.25);animation:popConfirm 0.25s ease}
+@keyframes popConfirm{0%{transform:scale(0.85);opacity:0}100%{transform:scale(1);opacity:1}}
+.modal-confirm-icon{width:56px;height:56px;border-radius:50%;background:#fef3c7;color:#d97706;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:28px}
+.modal-confirm-icon.verde{background:#dcfce7;color:#16a34a}
+.modal-confirm-icon.rojo{background:#fee2e2;color:#dc2626}
+.modal-confirm-card h3{font-size:15px;font-weight:800;color:#111;margin-bottom:6px}
+.modal-confirm-card p{font-size:12px;color:#666;margin-bottom:16px;line-height:1.4}
+.modal-confirm-btns{display:flex;gap:8px}
+.btn-confirm{flex:1;height:40px;border-radius:12px;border:none;font-weight:800;font-size:12px;cursor:pointer}
+.btn-confirm-cancel{background:#f3f4f6;color:#333}
+.btn-confirm-yes{background:#E10600;color:#fff}
+.btn-confirm-yes.verde{background:#16a34a;color:#fff}
+.btn-confirm-yes.negro{background:#111;color:#fff}
 @media(max-width:1100px){.wrap{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start;gap:12px}.cards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){body{padding:8px}.card{padding:12px}.top{padding:12px}.tabla-izq{min-width:460px}.cards{grid-template-columns:1fr 1fr}}
 </style>
@@ -84,8 +99,7 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
 <div style="max-width:1350px;margin:0 auto 12px;background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:14px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
   <span style="font-size:12px;font-weight:800">Valores generales:</span>
   <label style="font-size:12px;font-weight:700">Valor por día $ <input id="valorDia" class="input" type="number" value="150" oninput="render()"></label>
-  <label style="font-size:12px;font-weight:700">Auxilio transporte $ <input id="auxilioGeneral" class="input" type="number" min="50" value="100" oninput="aplicarAuxilioGeneral()"></label>
-  <small style="font-size:10px;color:#888;font-weight:700">Mínimo $50</small>
+  <label style="font-size:12px;font-weight:700">Auxilio transporte $ <input id="auxilioGeneral" class="input" type="number" min="50" value="50" oninput="aplicarAuxilioGeneral()"></label>
 </div>
 
 <div class="wrap">
@@ -119,47 +133,73 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
   </div>
 </div>
 
+<!-- TARJETA DE CONFIRMACIÓN EN EL CENTRO -->
+<div class="modal-confirm" id="modalConfirm">
+  <div class="modal-confirm-card" id="cardConfirm">
+    <div class="modal-confirm-icon verde" id="iconConfirm"><span class="material-icons" style="font-size:28px">payments</span></div>
+    <h3 id="tituloConfirm">¿Confirmar pago?</h3>
+    <p id="textoConfirm">¿Seguro que quieres pagar?</p>
+    <div class="modal-confirm-btns">
+      <button class="btn-confirm btn-confirm-cancel" onclick="cerrarConfirm()">Cancelar</button>
+      <button class="btn-confirm btn-confirm-yes verde" id="btnConfirmSi">Sí, pagar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
-
-// CORTE - DESDE AQUÍ EMPIEZA A SUMAR, LO VIEJO YA NO CUENTA
-// Si quieres cambiar la fecha de corte, cambia solo esta línea: YYYY-MM-DD
 const FECHA_CORTE = '2026-12-07';
 const CORTE_TIMESTAMP = new Date(FECHA_CORTE + 'T00:00:00').getTime();
 const AUXILIO_MINIMO = 50;
-
 let empleados = [];
 let pagados = [];
 let todosPagadosHistorial = {};
 let repartidoresA1 = [];
 let ingresosTotalesA1 = 0;
+let callbackConfirm = null;
 
 function esA1(rep){
   let t = rep.tipoContrato || rep.contrato || rep.tipo_contrato || '';
   return t === 'Prestación de Servicio Tipo A1';
 }
-// ¿Es de ahora en adelante? Solo ventas / pagos con fecha >= corte
 function esDesdeCorte(fechaStr, timestamp){
-  if(fechaStr){
-    if(fechaStr >= FECHA_CORTE) return true;
-    return false;
-  }
+  if(fechaStr){ if(fechaStr >= FECHA_CORTE) return true; return false; }
   if(timestamp && timestamp >= CORTE_TIMESTAMP) return true;
   return false;
 }
-// AUXILIO MÍNIMO 50 - Si ponen menos de 50, lo sube a 50
 function normalizarAuxilio(v){
   let n = parseFloat(v);
   if(isNaN(n) || n < AUXILIO_MINIMO) return AUXILIO_MINIMO;
   return n;
 }
+// TARJETA EN EL CENTRO - Reemplaza todos los confirm() del navegador
+function mostrarConfirm(titulo, texto, textoBoton, color, icono, onSi){
+  document.getElementById('tituloConfirm').innerText = titulo;
+  document.getElementById('textoConfirm').innerText = texto;
+  let btn = document.getElementById('btnConfirmSi');
+  btn.innerText = textoBoton;
+  btn.className = 'btn-confirm btn-confirm-yes ' + color;
+  let icon = document.getElementById('iconConfirm');
+  icon.className = 'modal-confirm-icon ' + color;
+  icon.innerHTML = '<span class="material-icons" style="font-size:28px">'+icono+'</span>';
+  callbackConfirm = onSi;
+  document.getElementById('modalConfirm').classList.add('show');
+}
+function cerrarConfirm(){
+  document.getElementById('modalConfirm').classList.remove('show');
+  callbackConfirm = null;
+}
+document.getElementById('btnConfirmSi').onclick = function(){
+  let cb = callbackConfirm;
+  cerrarConfirm();
+  if(cb) cb();
+};
 function getValores(){ return { vd: parseFloat(document.getElementById('valorDia').value)||0 }; }
 function getAuxilioGeneral(){ return normalizarAuxilio(document.getElementById('auxilioGeneral').value); }
 function calcular(e){
   let v = getValores();
-  // Auxilio por día: si está marcado Sáb/Dom, mínimo 50. Si no está marcado, 0.
   let auxSab = e.sabado ? normalizarAuxilio(e.auxilioSabado) : 0;
   let auxDom = e.domingo ? normalizarAuxilio(e.auxilioDomingo) : 0;
   let dias = (e.sabado?1:0) + (e.domingo?1:0);
@@ -198,8 +238,8 @@ function actualizarSelectA1(){
 function agregarSeleccionado(){
   let sel = document.getElementById('selectA1');
   let n = sel.value;
-  if(!n) return alert('Selecciona un repartidor Tipo A1');
-  if(empleados.find(e=> e.nombre===n)) return alert('Ya está en la lista');
+  if(!n){ mostrarConfirm('Selecciona repartidor','Selecciona un repartidor Tipo A1 para agregarlo.','Entendido','negro','person',()=>{}); return; }
+  if(empleados.find(e=> e.nombre===n)){ mostrarConfirm('Ya está en la lista', n+' ya está en la lista de Por pagar.','Entendido','negro','person',()=>{}); return; }
   let auxG = getAuxilioGeneral();
   empleados.push({ nombre:n, sabado:false, domingo:false, auxilioSabado:auxG, auxilioDomingo:auxG });
   render(); actualizarSelectA1(); guardarNomina(true);
@@ -242,7 +282,6 @@ db.ref('nomina').on('value', function(s){
   }
 });
 cargarNominaMes(document.getElementById('mesNomina').value);
-
 function getPagoNominaTotal(){
   let total = 0;
   Object.keys(todosPagadosHistorial).forEach(k=>{
@@ -272,16 +311,13 @@ function render(){
       +'</tr>';
     }).join('');
   }
-  // 1. TOTAL PERSONAL = Solo cantidad de personal con contrato Tipo A1
   document.getElementById('totalPersonal').innerText = repartidoresA1.length;
   calcularIngresosA1();
   document.getElementById('totalIngresos').innerText = '$'+ingresosTotalesA1.toLocaleString('es-MX');
   let pagoNomina = getPagoNominaTotal();
-  // Si el mes actual no está en el historial, suma también los pagados locales para que descuente al instante
   if(!todosPagadosHistorial[document.getElementById('mesNomina').value]){
     pagoNomina = pagados.filter(p=> esDesdeCorte(p.fecha, p.timestamp)).reduce((s,p)=> s + (p.total||0), 0);
   } else {
-    // Ya incluye el mes actual desde Firebase, pero si acabas de pagar y aún no llega, asegura el descuento
     let localMes = pagados.filter(p=> esDesdeCorte(p.fecha, p.timestamp)).reduce((s,p)=> s + (p.total||0), 0);
     let firebaseMes = (todosPagadosHistorial[document.getElementById('mesNomina').value].pagados||[]).filter(p=> esDesdeCorte(p.fecha, p.timestamp)).reduce((s,p)=> s + (p.total||0), 0);
     if(localMes > firebaseMes) pagoNomina = pagoNomina - firebaseMes + localMes;
@@ -294,42 +330,41 @@ function cambiarCheck(i,campo,v){ empleados[i][campo]=v; render(); }
 function cambiarAuxilioDia(i,campo,v){ empleados[i][campo] = normalizarAuxilio(v); render(); }
 function aplicarAuxilioGeneral(){
   let v = getAuxilioGeneral();
-  // Si ponen menos de 50, lo corrige a 50 en el input
   document.getElementById('auxilioGeneral').value = v;
   empleados.forEach(e=>{ e.auxilioSabado=v; e.auxilioDomingo=v; });
   render();
 }
 function limpiarEmpleado(i){
   let nombre = empleados[i].nombre;
-  if(!confirm('¿Limpiar la información de '+nombre+' y devolverlo al listado?')) return;
-  empleados.splice(i,1);
-  render(); actualizarSelectA1(); guardarNomina(true);
+  mostrarConfirm('¿Limpiar información?','¿Limpiar la información de '+nombre+' y devolverlo al listado?','Sí, limpiar','rojo','cleaning_services',()=>{
+    empleados.splice(i,1);
+    render(); actualizarSelectA1(); guardarNomina(true);
+  });
 }
 function pagarEmpleado(i){
   let e = empleados[i];
   let c = calcular(e);
-  if(c.total<=0) return alert('Primero selecciona Sábado o Domingo para poder pagar');
-  if(!confirm('¿Pagar $'+c.total.toLocaleString('es-MX')+' a '+e.nombre+'?')) return;
-  let v = getValores();
-  let ahora = new Date();
-  let pago = {
-    nombre: e.nombre, dias: c.dias, sabado: e.sabado, domingo: e.domingo,
-    auxilio: c.aux, auxilioSabado: c.auxSab, auxilioDomingo: c.auxDom,
-    base: c.base, extraSabado: 0, extraDomingo: 0,
-    transporteSabado: c.auxSab, transporteDomingo: c.auxDom, totalTransporte: c.aux,
-    total: c.total,
-    fecha: ahora.toISOString().slice(0,10),
-    hora: ahora.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),
-    timestamp: ahora.getTime(),
-    mes: document.getElementById('mesNomina').value
-  };
-  // 3. SIN WHATSAPP - Solo lo pasa al lado derecho a Ya pagado y se descuenta de Ingresos
-  pagados.unshift(pago);
-  // Lo quita de Por pagar para que ya no aparezca ahí, queda solo en Ya pagado
-  empleados.splice(i,1);
-  render(); renderPagados(); actualizarSelectA1();
-  guardarNomina(true);
-  // Ya no abre WhatsApp
+  if(c.total<=0){ mostrarConfirm('Falta seleccionar','Primero selecciona Sábado o Domingo para poder pagar','Entendido','negro','warning',()=>{}); return; }
+  // TARJETA EN EL CENTRO PARA CONFIRMAR EL PAGO
+  mostrarConfirm('¿Confirmar pago?','¿Pagar $'+c.total.toLocaleString('es-MX')+' a '+e.nombre+'?\nSe moverá a Ya pagado y se descontará de Ingresos.','Sí, pagar','verde','payments',()=>{
+    let v = getValores();
+    let ahora = new Date();
+    let pago = {
+      nombre: e.nombre, dias: c.dias, sabado: e.sabado, domingo: e.domingo,
+      auxilio: c.aux, auxilioSabado: c.auxSab, auxilioDomingo: c.auxDom,
+      base: c.base, extraSabado: 0, extraDomingo: 0,
+      transporteSabado: c.auxSab, transporteDomingo: c.auxDom, totalTransporte: c.aux,
+      total: c.total,
+      fecha: ahora.toISOString().slice(0,10),
+      hora: ahora.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),
+      timestamp: ahora.getTime(),
+      mes: document.getElementById('mesNomina').value
+    };
+    pagados.unshift(pago);
+    empleados.splice(i,1);
+    render(); renderPagados(); actualizarSelectA1();
+    guardarNomina(true);
+  });
 }
 function renderPagados(){
   let tbody = document.getElementById('tablaPagados');
@@ -344,7 +379,12 @@ function renderPagados(){
     +'<td><button class="btn btn-gris" onclick="eliminarPago('+i+')">X</button></td></tr>';
   }).join('');
 }
-function eliminarPago(i){ if(confirm('¿Eliminar este pago del historial?')){ pagados.splice(i,1); renderPagados(); render(); guardarNomina(true); } }
+function eliminarPago(i){
+  let p = pagados[i];
+  mostrarConfirm('¿Eliminar pago?','¿Eliminar este pago de $'+(p.total||0).toLocaleString('es-MX')+' de '+p.nombre+' del historial?','Sí, eliminar','rojo','delete',()=>{
+    pagados.splice(i,1); renderPagados(); render(); guardarNomina(true);
+  });
+}
 function guardarNomina(silencioso){
   let mes = document.getElementById('mesNomina').value;
   let v = getValores();
@@ -354,7 +394,7 @@ function guardarNomina(silencioso){
     totalPendiente: empleados.reduce((s,e)=> s+calcular(e).total,0),
     totalPagado: pagados.reduce((s,p)=> s+(p.total||0),0),
     fechaGuardado: new Date().toISOString()
-  }).then(()=>{ if(!silencioso) alert('Nómina guardada para '+mes); });
+  }).then(()=>{ if(!silencioso) mostrarConfirm('Nómina guardada','Nómina guardada para '+mes,'Entendido','verde','check_circle',()=>{}); });
 }
 render(); renderPagados();
 </script>
