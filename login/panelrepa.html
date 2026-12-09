@@ -37,6 +37,8 @@ body{background:#f6f7f9}
 .badge{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:800;display:inline-flex;align-items:center;gap:4px}
 .badge.pendiente{background:#fef3c7;color:#92400e}
 .badge.pagado{background:#dcfce7;color:#166534}
+.badge.entregado{background:#dcfce7;color:#166534}
+.badge.cancelado{background:#fee2e2;color:#991b1b}
 .badge-a1{background:#e0e7ff;color:#3730a3;padding:4px 10px;border-radius:99px;font-size:10px;font-weight:800;display:inline-block;margin-top:4px}
 .badge-a2{background:#f3f4f6;color:#374151;padding:4px 10px;border-radius:99px;font-size:10px;font-weight:800;display:inline-block;margin-top:4px}
 .box-nomina-a1{background:#eef2ff;border:1px solid #c7d2fe;border-radius:14px;padding:12px;margin-top:12px;display:none}
@@ -91,27 +93,39 @@ body{background:#f6f7f9}
 
 <div class="filtro-bar"><span>Filtrar por mes:</span><select id="filtroMes" onchange="cambiarFiltroMes()"><option value="todos">Todos los meses</option></select><span style="color:#9ca3af">← Desliza las tarjetas →</span></div>
 
-<div class="cards">
+<!-- TARJETAS A2 - Como estaba, no se toca -->
+<div class="cards" id="cardsA2">
   <div class="card" style="border-left:4px solid #f59e0b"><small>CUANTO DEBES</small><b id="debe" style="color:#d97706">$0</b><small id="debeDet">0 mandados / 0 transportes</small></div>
   <div class="card" style="border-left:4px solid #16a34a"><small>VALOR PAGADO</small><b id="pagado" style="color:#16a34a">$0</b><small>Ya en caja Kigo</small></div>
-  <div class="card"><small>SERVICIOS TOTALES</small><b id="totalServ">0</b><small id="mesDet">0 en este mes</small></div>
+  <div class="card"><small>SERVICIOS TOTALES</small><b id="totalServ" >0</b><small id="mesDet">0 en este mes</small></div>
   <div class="card" style="border-left:4px solid #111"><small>INGRESOS TOTALES</small><b id="ingresosTotales" style="color:#111">$0</b><small>Cliente - Tarifa Kigo</small></div>
   <div class="card" style="border-left:4px solid #ef4444"><small>GASTOS</small><b id="gastosTotales" style="color:#ef4444">$0</b><small id="gastosDet">0 gastos en filtro</small></div>
   <div class="card" style="border-left:4px solid #2563eb"><small>TOTAL (INGRESOS - GASTOS)</small><b id="totalFinal" style="color:#2563eb">$0</b><small>Lo que te queda</small></div>
 </div>
 
+<!-- TARJETAS A1 - Solo cuando es Tipo A1 -->
+<div class="cards" id="cardsA1" style="display:none">
+  <div class="card" style="border-left:4px solid #16a34a"><small>INGRESOS RECIBIDOS</small><b id="a1IngresosRecibidos" style="color:#16a34a">$0</b><small>Total de ingresos</small></div>
+  <div class="card" style="border-left:4px solid #4f46e5"><small>VALOR SÁBADO</small><b id="a1ValorSabado" style="color:#4f46e5">$0</b><small id="a1DetSabado">Día trabajado + Auxilio transporte</small></div>
+  <div class="card" style="border-left:4px solid #06b6d4"><small>VALOR DOMINGO</small><b id="a1ValorDomingo" style="color:#06b6d4">$0</b><small id="a1DetDomingo">Día trabajado + Auxilio transporte</small></div>
+  <div class="card" style="border-left:4px solid #111"><small>SERVICIOS TOTALES</small><b id="a1TotalServ">0</b><small id="a1MesDet">0 en este mes</small></div>
+</div>
+
 <div class="profile">
   <div class="card" style="min-width:0;flex:1">
-    <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">receipt_long</span> Ingresar Gasto</h3>
-    <p style="font-size:10px;color:#6b7280;margin-top:4px">Ingresa fecha para ver ingresos reales por mes/semana.</p>
-    <input id="gastoDesc" class="inp" placeholder="Descripción Ej: Gasolina">
-    <input id="gastoMonto" type="number" class="inp" placeholder="$ Monto">
-    <input id="gastoFecha" type="date" class="inp" placeholder="Fecha">
-    <button onclick="guardarGasto()" class="btn" style="background:#111;color:#fff;margin-top:10px"><span class="material-icons" style="font-size:16px">save</span> Guardar Gasto</button>
-    <p id="msgGasto" style="font-size:11px;color:#16a34a;margin-top:8px;display:none"></p>
-    <!-- SOLO A1 - Se muestra solo si es Tipo A1, es el reflejo de Nómina -->
+    <!-- SOLO A2 - Ingresar Gasto -->
+    <div id="boxGasto">
+      <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">receipt_long</span> Ingresar Gasto</h3>
+      <p style="font-size:10px;color:#6b7280;margin-top:4px">Ingresa fecha para ver ingresos reales por mes/semana.</p>
+      <input id="gastoDesc" class="inp" placeholder="Descripción Ej: Gasolina">
+      <input id="gastoMonto" type="number" class="inp" placeholder="$ Monto">
+      <input id="gastoFecha" type="date" class="inp" placeholder="Fecha">
+      <button onclick="guardarGasto()" class="btn" style="background:#111;color:#fff;margin-top:10px"><span class="material-icons" style="font-size:16px">save</span> Guardar Gasto</button>
+      <p id="msgGasto" style="font-size:11px;color:#16a34a;margin-top:8px;display:none"></p>
+    </div>
+    <!-- SOLO A1 - Reflejo de Nómina -->
     <div id="boxNominaA1" class="box-nomina-a1">
-      <h4 style="font-size:12px;font-weight:800;color:#3730a3;display:flex;align-items:center;gap:6px"><span class="material-icons" style="font-size:16px">payments</span> Mi Nómina - Tipo A1 <span style="background:#3730a3;color:#fff;padding:2px 7px;border-radius:99px;font-size:9px">SALARIO FIJO</span></h4>
+      <h4 style="font-size:12px;font-weight:800;color:#3730a3;display:flex;align-items:center;gap:6px"><span class="material-icons" style="font-size:16px">payments</span> Mi Nómina - Tipo A1</h4>
       <p style="font-size:10px;color:#4338ca;font-weight:700;margin-top:4px">Nosotros te pagamos a ti. No pagas por pedido. Reflejo de Nómina.</p>
       <div style="margin-top:8px">
         <div class="fila-nomina"><span>Días trabajados</span><b id="nomA1Dias">0 días</b></div>
@@ -127,7 +141,8 @@ body{background:#f6f7f9}
       </div>
       <small id="nomA1Msg" style="font-size:10px;color:#6b7280;font-weight:700;display:block;margin-top:6px">Aún no te han agregado a Nómina este mes.</small>
     </div>
-    <div style="margin-top:16px;border-top:1px solid #eef0f3;padding-top:12px">
+    <!-- SOLO A2 - Listado de Gastos -->
+    <div id="boxListaGastos" style="margin-top:16px;border-top:1px solid #eef0f3;padding-top:12px">
       <h4 style="font-size:11px;font-weight:800;display:flex;align-items:center;gap:6px"><span class="material-icons" style="font-size:14px">list</span> LISTADO DE GASTOS</h4>
       <div id="listaGastos" style="margin-top:8px;max-height:260px;overflow:auto"></div>
       <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #e5e7eb;display:flex;justify-content:space-between;font-size:11px;font-weight:800">
@@ -138,7 +153,7 @@ body{background:#f6f7f9}
   <div class="card" style="min-width:0;flex:1">
     <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">list_alt</span> Mis servicios por fecha</h3>
     <div class="paginacion" id="paginacionTop"></div>
-    <div class="table-wrap"><table class="table"><thead><tr><th>Fecha</th><th>Servicio</th><th>Cliente $</th><th>Tarifa Kigo</th><th>Ganancia</th><th>Estado</th></tr></thead><tbody id="tablaMis"></tbody></table></div>
+    <div class="table-wrap"><table class="table"><thead id="theadMis"><tr><th>Fecha</th><th>Servicio</th><th>Cliente $</th><th>Tarifa Kigo</th><th>Ganancia</th><th>Estado</th></tr></thead><tbody id="tablaMis"></tbody></table></div>
     <div class="paginacion" id="paginacionBottom"></div>
   </div>
 </div>
@@ -207,7 +222,6 @@ function esMiVenta(v){
   }
   return false;
 }
-// TIPO DE CONTRATO - A1 = Salario fijo, nosotros le pagamos. A2 = Actual, él paga por pedido.
 function getTipoContrato(){
   let t = (repartidorActual && (repartidorActual.tipoContrato || repartidorActual.contrato || repartidorActual.tipo_contrato || repartidorActual.tipo || '')) || '';
   t = String(t);
@@ -265,17 +279,30 @@ function closeConfig(){ document.getElementById('modalConfig').classList.remove(
 function iniciar(){
   document.getElementById('pNombre').innerText=repartidorActual.nombre||'Repartidor';
   document.getElementById('pMoto').innerText=repartidorActual.moto||'';
-  // TIPO DE CONTRATO DEBAJO DE LA MOTO
   let tipo = getTipoContrato();
   let elTipo = document.getElementById('pTipoContrato');
   elTipo.innerText = 'Tipo de contrato: ' + tipo;
   elTipo.className = tipo === 'A1' ? 'badge-a1' : 'badge-a2';
-  if(tipo === 'A1') elTipo.innerText = 'Tipo de contrato: A1 - Salario fijo';
+  // A1 - Solo Tipo de contrato A1, sin Salario fijo
   document.getElementById('pUsuario').innerText='@'+(repartidorActual.usuario||repartidorActual.nombre||'');
   document.getElementById('pEstado').innerText='Estado: '+(repartidorActual.estado||'Activo');
   document.getElementById('cambiarUsuario').placeholder='Usuario actual: '+(repartidorActual.usuario||'');
   if(repartidorActual.foto) document.getElementById('pAvatar').src=repartidorActual.foto;
   document.getElementById('gastoFecha').value=new Date().toISOString().slice(0,10);
+  // A1: oculta Gasto y Listado de gastos, muestra Nómina A1 y tarjetas A1. A2: todo como estaba.
+  if(esA1()){
+    document.getElementById('cardsA2').style.display='none';
+    document.getElementById('cardsA1').style.display='flex';
+    document.getElementById('boxGasto').style.display='none';
+    document.getElementById('boxListaGastos').style.display='none';
+    document.getElementById('boxNominaA1').classList.add('show');
+  } else {
+    document.getElementById('cardsA2').style.display='flex';
+    document.getElementById('cardsA1').style.display='none';
+    document.getElementById('boxGasto').style.display='block';
+    document.getElementById('boxListaGastos').style.display='block';
+    document.getElementById('boxNominaA1').classList.remove('show');
+  }
   cargarCache();
   cargarVentas();
   cargarGastos();
@@ -287,6 +314,7 @@ let gastosRaw={};
 let paginaActual=1;
 const POR_PAGINA=50;
 let listaFiltradaActual=[];
+let nominaA1Actual = { vd:150, auxSab:50, auxDom:50, sabado:false, domingo:false, total:0, pagado:0 };
 function cambiarFiltroMes(){ paginaActual=1; renderStats(); cargarNominaA1(); }
 function cambiarPagina(nueva){
   var totalPaginas=Math.max(1, Math.ceil(listaFiltradaActual.length/POR_PAGINA));
@@ -308,13 +336,30 @@ function renderPaginacion(){
 function renderTablaServicios(){
   var inicio=(paginaActual-1)*POR_PAGINA;
   var pagina=listaFiltradaActual.slice(inicio, inicio+POR_PAGINA);
-  const tbody=document.getElementById('tablaMis'); tbody.innerHTML='';
+  const tbody=document.getElementById('tablaMis');
+  const thead=document.getElementById('theadMis');
+  if(esA1()){
+    // A1 - Solo Fecha, Tipo de servicio, Estado Entregado / Cancelado
+    thead.innerHTML='<tr><th>Fecha</th><th>Tipo de servicio</th><th>Estado</th></tr>';
+    tbody.innerHTML='';
+    pagina.forEach(v=>{
+      let estRaw = (v.estado||v._estado||'').toString().toLowerCase();
+      let esCancelado = estRaw.includes('cancel');
+      let estadoTxt = esCancelado ? 'CANCELADO' : 'ENTREGADO';
+      let clase = esCancelado ? 'cancelado' : 'entregado';
+      tbody.innerHTML+=`<tr><td>${v._fecha}</td><td class="${v._esTrans?'td-transporte':'td-mandado'}">${v._esTrans?'transporte':'mandado'}</td><td><span class="badge ${clase}">${estadoTxt}</span></td></tr>`;
+    });
+    if(!pagina.length) tbody.innerHTML='<tr><td colspan="3" style="text-align:center;color:#9ca3af">Sin servicios</td></tr>';
+    return;
+  }
+  // A2 - Como estaba
+  thead.innerHTML='<tr><th>Fecha</th><th>Servicio</th><th>Cliente $</th><th>Tarifa Kigo</th><th>Ganancia</th><th>Estado</th></tr>';
+  tbody.innerHTML='';
   pagina.forEach(v=>{
     tbody.innerHTML+=`<tr><td>${v._fecha}</td><td class="${v._esTrans?'td-transporte':'td-mandado'}">${v._esTrans?'transporte':'mandado'}</td><td>${fmt(v._precioCli)}</td><td>${fmt(v._tarifa)}</td><td style="color:#111">${fmt(v._ganancia)}</td><td><span class="badge ${v._estado==='pagado'?'pagado':'pendiente'}">${v._estado.toUpperCase()}</span></td></tr>`;
   });
   if(!pagina.length) tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:#9ca3af">Sin servicios</td></tr>';
 }
-// NÓMINA A1 - Reflejo de lo que está en Nómina: días, Sáb, Dom, ingresos independientes, auxilio
 function cargarNominaA1(){
   let box = document.getElementById('boxNominaA1');
   if(!esA1()){ box.classList.remove('show'); return; }
@@ -329,13 +374,13 @@ function cargarNominaA1(){
       (d.pagados||[]).forEach(p=>{ if(normalizarRep(p.nombre)===normalizarRep(repartidorActual.nombre)) pagadoA1 += (p.total||0); });
       (d.empleados||[]).forEach(e=>{ if(normalizarRep(e.nombre)===normalizarRep(repartidorActual.nombre)){ encontrado = e; encontrado._valorDia = d.valorDia||150; mesEncontrado=m; } });
     });
-    // Si no hay en empleados, busca en pagados para mostrar lo último pagado
     if(!encontrado){
       Object.keys(data).forEach(m=>{
         (data[m].pagados||[]).forEach(p=>{ if(normalizarRep(p.nombre)===normalizarRep(repartidorActual.nombre) && !encontrado){ encontrado = { sabado:p.sabado, domingo:p.domingo, auxilioSabado:p.auxilioSabado, auxilioDomingo:p.auxilioDomingo }; encontrado._valorDia = data[m].valorDia||150; } });
       });
     }
     if(!encontrado && pagadoA1===0){
+      nominaA1Actual = { vd:150, auxSab:50, auxDom:50, sabado:false, domingo:false, total:0, pagado:0 };
       document.getElementById('nomA1Dias').innerText='0 días';
       document.getElementById('nomA1Sab').innerText='No';
       document.getElementById('nomA1Dom').innerText='No';
@@ -347,6 +392,7 @@ function cargarNominaA1(){
       document.getElementById('nomA1Total').innerText='$0';
       document.getElementById('nomA1Pagado').innerText='$0';
       document.getElementById('nomA1Msg').innerText='Aún no te han agregado a Nómina este mes.';
+      renderTarjetasA1(0,0,0);
       return;
     }
     let vd = encontrado._valorDia||150;
@@ -356,6 +402,7 @@ function cargarNominaA1(){
     let ingSab = encontrado.sabado ? vd : 0;
     let ingDom = encontrado.domingo ? vd : 0;
     let total = (dias*vd) + auxSab + auxDom;
+    nominaA1Actual = { vd:vd, auxSab:auxSab, auxDom:auxDom, sabado:!!encontrado.sabado, domingo:!!encontrado.domingo, total:total, pagado:pagadoA1 };
     document.getElementById('nomA1Dias').innerText=dias+' días';
     document.getElementById('nomA1Sab').innerText=encontrado.sabado?'Sí - $'+ingSab:'No';
     document.getElementById('nomA1Dom').innerText=encontrado.domingo?'Sí - $'+ingDom:'No';
@@ -367,7 +414,25 @@ function cargarNominaA1(){
     document.getElementById('nomA1Total').innerText=fmt(total);
     document.getElementById('nomA1Pagado').innerText=fmt(pagadoA1);
     document.getElementById('nomA1Msg').innerText= mesEncontrado ? 'Reflejo de Nómina - Mes: '+mesEncontrado : 'Reflejo de Nómina - Último pago registrado.';
+    renderTarjetasA1(total, pagadoA1, listaFiltradaActual.length);
   });
+}
+function renderTarjetasA1(totalNomina, pagadoA1, totalServicios){
+  if(!esA1()) return;
+  let vd = nominaA1Actual.vd||150;
+  let valorSab = nominaA1Actual.sabado ? (vd + (nominaA1Actual.auxSab||50)) : 0;
+  let valorDom = nominaA1Actual.domingo ? (vd + (nominaA1Actual.auxDom||50)) : 0;
+  // Ingresos recibidos = Total de ingresos de Nómina (lo que ya recibió + lo que va a recibir)
+  let ingresosRecibidos = Math.max(totalNomina, pagadoA1);
+  if(totalNomina===0 && pagadoA1>0) ingresosRecibidos = pagadoA1;
+  document.getElementById('a1IngresosRecibidos').innerText = fmt(ingresosRecibidos);
+  document.getElementById('a1ValorSabado').innerText = fmt(valorSab);
+  document.getElementById('a1DetSabado').innerText = nominaA1Actual.sabado ? 'Día $'+vd+' + Auxilio $'+(nominaA1Actual.auxSab||50) : 'Día trabajado + Auxilio transporte';
+  document.getElementById('a1ValorDomingo').innerText = fmt(valorDom);
+  document.getElementById('a1DetDomingo').innerText = nominaA1Actual.domingo ? 'Día $'+vd+' + Auxilio $'+(nominaA1Actual.auxDom||50) : 'Día trabajado + Auxilio transporte';
+  document.getElementById('a1TotalServ').innerText = totalServicios.toLocaleString('es-MX');
+  let mesSel = document.getElementById('filtroMes').value;
+  document.getElementById('a1MesDet').innerText = mesSel==='todos' ? totalServicios+' total' : totalServicios+' en '+formatoMesAnioCorto(mesSel);
 }
 function cargarVentas(){
   db.ref('ventas').on('value', snap=>{
@@ -446,24 +511,25 @@ function renderStats(){
   let gastos=0;
   listaG.forEach(g=> gastos+=parseFloat(g.monto||0));
   let totalFinal = ingresos - gastos;
-  // A1 - Salario fijo: NO debe por pedido, nosotros le pagamos a él
   if(esA1()){
-    debe = 0;
-    document.getElementById('debe').innerText=fmt(0);
-    document.getElementById('debeDet').innerText='Tipo A1 - Salario fijo, no pagas por pedido';
+    // A1 - Solo tarjetas A1, no debe por pedido
+    renderTarjetasA1(nominaA1Actual.total||0, nominaA1Actual.pagado||0, lista.length);
   } else {
     document.getElementById('debe').innerText=fmt(debe);
     document.getElementById('debeDet').innerText=mandados+' mandados x $5 / '+transportes+' transportes x $10';
+    document.getElementById('pagado').innerText=fmt(pagado);
+    document.getElementById('totalServ').innerText=lista.length.toLocaleString('es-MX');
+    document.getElementById('mesDet').innerText= mesSel==='todos'? lista.length+' total' : lista.length+' en '+formatoMesAnioCorto(mesSel);
+    document.getElementById('ingresosTotales').innerText=fmt(ingresos);
+    document.getElementById('gastosTotales').innerText=fmt(gastos);
+    document.getElementById('gastosDet').innerText=listaG.length+' gastos en filtro';
+    document.getElementById('totalFinal').innerText=fmt(totalFinal);
+    document.getElementById('pIngMes').innerText='Ingresos mes ('+formatoMesAnioCorto(mesSel)+'): '+fmt(ingresos)+' - Gastos '+fmt(gastos)+' = '+fmt(totalFinal);
+    document.getElementById('totalListaGastos').innerText=fmt(gastos);
   }
-  document.getElementById('pagado').innerText=fmt(pagado);
-  document.getElementById('totalServ').innerText=lista.length.toLocaleString('es-MX');
-  document.getElementById('mesDet').innerText= mesSel==='todos'? lista.length+' total' : lista.length+' en '+formatoMesAnioCorto(mesSel);
-  document.getElementById('ingresosTotales').innerText=fmt(ingresos);
-  document.getElementById('gastosTotales').innerText=fmt(gastos);
-  document.getElementById('gastosDet').innerText=listaG.length+' gastos en filtro';
-  document.getElementById('totalFinal').innerText=fmt(totalFinal);
-  document.getElementById('pIngMes').innerText='Ingresos mes ('+formatoMesAnioCorto(mesSel)+'): '+fmt(ingresos)+' - Gastos '+fmt(gastos)+' = '+fmt(totalFinal);
-  document.getElementById('totalListaGastos').innerText=fmt(gastos);
+  if(esA1()){
+    document.getElementById('pIngMes').innerText='Nómina A1 - Total a recibir: '+fmt(nominaA1Actual.total||0);
+  }
   listaFiltradaActual=lista.slice().sort((a,b)=> (b._fecha||'').localeCompare(a._fecha||''));
   var totalPaginas=Math.max(1, Math.ceil(listaFiltradaActual.length/POR_PAGINA));
   if(paginaActual>totalPaginas) paginaActual=totalPaginas;
@@ -472,6 +538,7 @@ function renderStats(){
   renderListaGastos();
 }
 function renderListaGastos(){
+  if(esA1()) return;
   const mesSel=document.getElementById('filtroMes').value;
   let listaG=gastosAll;
   if(mesSel!=='todos') listaG=gastosAll.filter(g=>g._mes===mesSel || g.mes===mesSel);
@@ -530,11 +597,11 @@ function actualizarCredenciales(){
   });
 }
 function pagarWA(){
-  const debe=document.getElementById('debe').innerText;
-  const det=document.getElementById('debeDet').innerText;
-  const ing=document.getElementById('ingresosTotales').innerText;
-  const gastos=document.getElementById('gastosTotales').innerText;
-  const total=document.getElementById('totalFinal').innerText;
+  const debe=document.getElementById('debe') ? document.getElementById('debe').innerText : '$0';
+  const det=document.getElementById('debeDet') ? document.getElementById('debeDet').innerText : '';
+  const ing=document.getElementById('ingresosTotales') ? document.getElementById('ingresosTotales').innerText : '';
+  const gastos=document.getElementById('gastosTotales') ? document.getElementById('gastosTotales').innerText : '';
+  const total=document.getElementById('totalFinal') ? document.getElementById('totalFinal').innerText : '';
   const mes=document.getElementById('filtroMes').value;
   const mesTexto = formatoMesAnioCorto(mes);
   const msg=`Hola Kigo, soy ${repartidorActual.nombre}. Mes: ${mesTexto}. Deuda ${debe} - ${det}. Ingresos: ${ing}, Gastos: ${gastos}, Me queda: ${total}.`;
