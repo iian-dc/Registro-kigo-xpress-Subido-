@@ -37,6 +37,13 @@ body{background:#f6f7f9}
 .badge{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:800;display:inline-flex;align-items:center;gap:4px}
 .badge.pendiente{background:#fef3c7;color:#92400e}
 .badge.pagado{background:#dcfce7;color:#166534}
+.badge-a1{background:#e0e7ff;color:#3730a3;padding:4px 10px;border-radius:99px;font-size:10px;font-weight:800;display:inline-block;margin-top:4px}
+.badge-a2{background:#f3f4f6;color:#374151;padding:4px 10px;border-radius:99px;font-size:10px;font-weight:800;display:inline-block;margin-top:4px}
+.box-nomina-a1{background:#eef2ff;border:1px solid #c7d2fe;border-radius:14px;padding:12px;margin-top:12px;display:none}
+.box-nomina-a1.show{display:block}
+.fila-nomina{display:flex;justify-content:space-between;font-size:11px;font-weight:700;padding:5px 0;border-bottom:1px solid #e0e7ff}
+.fila-nomina:last-child{border:none}
+.fila-nomina.total{font-size:13px;font-weight:800;color:#3730a3;padding-top:8px}
 .paginacion{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
 .paginacion .info{font-size:11px;font-weight:800;color:#6b7280}
 .btn-pag{height:32px;padding:0 14px;border:1px solid #e5e7eb;background:#fff;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px}
@@ -73,7 +80,7 @@ body{background:#f6f7f9}
 <div class="top">
   <div class="top-info">
     <img id="pAvatar" class="avatar" src="https://cdn-icons-png.flaticon.com/512/1077/1077114.png">
-    <div style="min-width:0"><b id="pNombre" style="font-size:18px">Cargando...</b><p style="font-size:11px;color:#6b7280" id="pMoto"></p><p style="font-size:11px;color:#6b7280" id="pUsuario"></p></div>
+    <div style="min-width:0"><b id="pNombre" style="font-size:18px">Cargando...</b><p style="font-size:11px;color:#6b7280" id="pMoto"></p><span id="pTipoContrato" class="badge-a2">Tipo de contrato: A2</span><p style="font-size:11px;color:#6b7280" id="pUsuario"></p></div>
   </div>
   <div class="top-actions">
     <button onclick="location.href='panelrepa-estadisticas.html'" class="btn-top" style="border:1px solid #E10600;background:#E10600;color:#fff"><span class="material-icons" style="font-size:18px">bar_chart</span> Estadísticas</button>
@@ -102,6 +109,24 @@ body{background:#f6f7f9}
     <input id="gastoFecha" type="date" class="inp" placeholder="Fecha">
     <button onclick="guardarGasto()" class="btn" style="background:#111;color:#fff;margin-top:10px"><span class="material-icons" style="font-size:16px">save</span> Guardar Gasto</button>
     <p id="msgGasto" style="font-size:11px;color:#16a34a;margin-top:8px;display:none"></p>
+    <!-- SOLO A1 - Se muestra solo si es Tipo A1, es el reflejo de Nómina -->
+    <div id="boxNominaA1" class="box-nomina-a1">
+      <h4 style="font-size:12px;font-weight:800;color:#3730a3;display:flex;align-items:center;gap:6px"><span class="material-icons" style="font-size:16px">payments</span> Mi Nómina - Tipo A1 <span style="background:#3730a3;color:#fff;padding:2px 7px;border-radius:99px;font-size:9px">SALARIO FIJO</span></h4>
+      <p style="font-size:10px;color:#4338ca;font-weight:700;margin-top:4px">Nosotros te pagamos a ti. No pagas por pedido. Reflejo de Nómina.</p>
+      <div style="margin-top:8px">
+        <div class="fila-nomina"><span>Días trabajados</span><b id="nomA1Dias">0 días</b></div>
+        <div class="fila-nomina"><span>Sábados</span><b id="nomA1Sab">No</b></div>
+        <div class="fila-nomina"><span>Domingos</span><b id="nomA1Dom">No</b></div>
+        <div class="fila-nomina"><span>Ingresos Sábado (independiente)</span><b id="nomA1IngSab">$0</b></div>
+        <div class="fila-nomina"><span>Ingresos Domingo (independiente)</span><b id="nomA1IngDom">$0</b></div>
+        <div class="fila-nomina"><span>Auxilio transporte Sábado</span><b id="nomA1AuxSab">$0</b></div>
+        <div class="fila-nomina"><span>Auxilio transporte Domingo</span><b id="nomA1AuxDom">$0</b></div>
+        <div class="fila-nomina"><span>Auxilio transporte total</span><b id="nomA1AuxTotal">$0</b></div>
+        <div class="fila-nomina total"><span>Total a recibir</span><b id="nomA1Total">$0</b></div>
+        <div class="fila-nomina"><span>Ya pagado en Nómina</span><b id="nomA1Pagado">$0</b></div>
+      </div>
+      <small id="nomA1Msg" style="font-size:10px;color:#6b7280;font-weight:700;display:block;margin-top:6px">Aún no te han agregado a Nómina este mes.</small>
+    </div>
     <div style="margin-top:16px;border-top:1px solid #eef0f3;padding-top:12px">
       <h4 style="font-size:11px;font-weight:800;display:flex;align-items:center;gap:6px"><span class="material-icons" style="font-size:14px">list</span> LISTADO DE GASTOS</h4>
       <div id="listaGastos" style="margin-top:8px;max-height:260px;overflow:auto"></div>
@@ -161,8 +186,6 @@ if(!repartidorKey &&!repartidorNombre){
   alert('Debes iniciar sesión desde el login');
   window.location.href='index.html';
 }
-// SOLO CORREGIDO - ANTES: usaba rep.includes(nombre) y eso mezclaba repartidores con nombres parecidos.
-// AHORA: solo es mio si coincide EXACTO con mi nombre, mi usuario o mi llave. Sin includes.
 function normalizarRep(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/[_-]+/g,' ').replace(/\s+/g,' '); }
 function misClavesRep(){
   const s = new Set();
@@ -184,6 +207,15 @@ function esMiVenta(v){
   }
   return false;
 }
+// TIPO DE CONTRATO - A1 = Salario fijo, nosotros le pagamos. A2 = Actual, él paga por pedido.
+function getTipoContrato(){
+  let t = (repartidorActual && (repartidorActual.tipoContrato || repartidorActual.contrato || repartidorActual.tipo_contrato || repartidorActual.tipo || '')) || '';
+  t = String(t);
+  if(t.toLowerCase().includes('a1') || t === 'Prestación de Servicio Tipo A1') return 'A1';
+  if(t.toLowerCase().includes('a2') || t === 'Prestación de Servicio Tipo A2') return 'A2';
+  return 'A2';
+}
+function esA1(){ return getTipoContrato() === 'A1'; }
 let renderTimer=null;
 function pedirRender(){
   if(renderTimer) clearTimeout(renderTimer);
@@ -201,7 +233,6 @@ function cargarCache(){
     if(!raw) return false;
     var d=JSON.parse(raw);
     if(!d || !d.ventas) return false;
-    // SOLO CORREGIDO - El cache tambien se vuelve a filtrar, por si antes quedo guardado mezclado
     ventasAll=(d.ventas||[]).filter(esMiVenta);
     gastosAll=d.gastos||[];
     initFiltroMes();
@@ -234,6 +265,12 @@ function closeConfig(){ document.getElementById('modalConfig').classList.remove(
 function iniciar(){
   document.getElementById('pNombre').innerText=repartidorActual.nombre||'Repartidor';
   document.getElementById('pMoto').innerText=repartidorActual.moto||'';
+  // TIPO DE CONTRATO DEBAJO DE LA MOTO
+  let tipo = getTipoContrato();
+  let elTipo = document.getElementById('pTipoContrato');
+  elTipo.innerText = 'Tipo de contrato: ' + tipo;
+  elTipo.className = tipo === 'A1' ? 'badge-a1' : 'badge-a2';
+  if(tipo === 'A1') elTipo.innerText = 'Tipo de contrato: A1 - Salario fijo';
   document.getElementById('pUsuario').innerText='@'+(repartidorActual.usuario||repartidorActual.nombre||'');
   document.getElementById('pEstado').innerText='Estado: '+(repartidorActual.estado||'Activo');
   document.getElementById('cambiarUsuario').placeholder='Usuario actual: '+(repartidorActual.usuario||'');
@@ -242,6 +279,7 @@ function iniciar(){
   cargarCache();
   cargarVentas();
   cargarGastos();
+  cargarNominaA1();
 }
 let ventasAll=[];
 let gastosAll=[];
@@ -249,7 +287,7 @@ let gastosRaw={};
 let paginaActual=1;
 const POR_PAGINA=50;
 let listaFiltradaActual=[];
-function cambiarFiltroMes(){ paginaActual=1; renderStats(); }
+function cambiarFiltroMes(){ paginaActual=1; renderStats(); cargarNominaA1(); }
 function cambiarPagina(nueva){
   var totalPaginas=Math.max(1, Math.ceil(listaFiltradaActual.length/POR_PAGINA));
   if(nueva<1) nueva=1;
@@ -275,6 +313,61 @@ function renderTablaServicios(){
     tbody.innerHTML+=`<tr><td>${v._fecha}</td><td class="${v._esTrans?'td-transporte':'td-mandado'}">${v._esTrans?'transporte':'mandado'}</td><td>${fmt(v._precioCli)}</td><td>${fmt(v._tarifa)}</td><td style="color:#111">${fmt(v._ganancia)}</td><td><span class="badge ${v._estado==='pagado'?'pagado':'pendiente'}">${v._estado.toUpperCase()}</span></td></tr>`;
   });
   if(!pagina.length) tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:#9ca3af">Sin servicios</td></tr>';
+}
+// NÓMINA A1 - Reflejo de lo que está en Nómina: días, Sáb, Dom, ingresos independientes, auxilio
+function cargarNominaA1(){
+  let box = document.getElementById('boxNominaA1');
+  if(!esA1()){ box.classList.remove('show'); return; }
+  box.classList.add('show');
+  let mesSel = document.getElementById('filtroMes').value;
+  let mesesAConsultar = mesSel !== 'todos' ? [mesSel] : [new Date().toISOString().slice(0,7)];
+  db.ref('nomina').once('value', snap=>{
+    let data = snap.val()||{};
+    let encontrado = null; let pagadoA1 = 0; let mesEncontrado = '';
+    mesesAConsultar.forEach(m=>{
+      let d = data[m]; if(!d) return;
+      (d.pagados||[]).forEach(p=>{ if(normalizarRep(p.nombre)===normalizarRep(repartidorActual.nombre)) pagadoA1 += (p.total||0); });
+      (d.empleados||[]).forEach(e=>{ if(normalizarRep(e.nombre)===normalizarRep(repartidorActual.nombre)){ encontrado = e; encontrado._valorDia = d.valorDia||150; mesEncontrado=m; } });
+    });
+    // Si no hay en empleados, busca en pagados para mostrar lo último pagado
+    if(!encontrado){
+      Object.keys(data).forEach(m=>{
+        (data[m].pagados||[]).forEach(p=>{ if(normalizarRep(p.nombre)===normalizarRep(repartidorActual.nombre) && !encontrado){ encontrado = { sabado:p.sabado, domingo:p.domingo, auxilioSabado:p.auxilioSabado, auxilioDomingo:p.auxilioDomingo }; encontrado._valorDia = data[m].valorDia||150; } });
+      });
+    }
+    if(!encontrado && pagadoA1===0){
+      document.getElementById('nomA1Dias').innerText='0 días';
+      document.getElementById('nomA1Sab').innerText='No';
+      document.getElementById('nomA1Dom').innerText='No';
+      document.getElementById('nomA1IngSab').innerText='$0';
+      document.getElementById('nomA1IngDom').innerText='$0';
+      document.getElementById('nomA1AuxSab').innerText='$0';
+      document.getElementById('nomA1AuxDom').innerText='$0';
+      document.getElementById('nomA1AuxTotal').innerText='$0';
+      document.getElementById('nomA1Total').innerText='$0';
+      document.getElementById('nomA1Pagado').innerText='$0';
+      document.getElementById('nomA1Msg').innerText='Aún no te han agregado a Nómina este mes.';
+      return;
+    }
+    let vd = encontrado._valorDia||150;
+    let dias = (encontrado.sabado?1:0)+(encontrado.domingo?1:0);
+    let auxSab = encontrado.sabado ? Math.max(50, parseFloat(encontrado.auxilioSabado||50)) : 0;
+    let auxDom = encontrado.domingo ? Math.max(50, parseFloat(encontrado.auxilioDomingo||50)) : 0;
+    let ingSab = encontrado.sabado ? vd : 0;
+    let ingDom = encontrado.domingo ? vd : 0;
+    let total = (dias*vd) + auxSab + auxDom;
+    document.getElementById('nomA1Dias').innerText=dias+' días';
+    document.getElementById('nomA1Sab').innerText=encontrado.sabado?'Sí - $'+ingSab:'No';
+    document.getElementById('nomA1Dom').innerText=encontrado.domingo?'Sí - $'+ingDom:'No';
+    document.getElementById('nomA1IngSab').innerText=fmt(ingSab);
+    document.getElementById('nomA1IngDom').innerText=fmt(ingDom);
+    document.getElementById('nomA1AuxSab').innerText=fmt(auxSab);
+    document.getElementById('nomA1AuxDom').innerText=fmt(auxDom);
+    document.getElementById('nomA1AuxTotal').innerText=fmt(auxSab+auxDom);
+    document.getElementById('nomA1Total').innerText=fmt(total);
+    document.getElementById('nomA1Pagado').innerText=fmt(pagadoA1);
+    document.getElementById('nomA1Msg').innerText= mesEncontrado ? 'Reflejo de Nómina - Mes: '+mesEncontrado : 'Reflejo de Nómina - Último pago registrado.';
+  });
 }
 function cargarVentas(){
   db.ref('ventas').on('value', snap=>{
@@ -353,8 +446,15 @@ function renderStats(){
   let gastos=0;
   listaG.forEach(g=> gastos+=parseFloat(g.monto||0));
   let totalFinal = ingresos - gastos;
-  document.getElementById('debe').innerText=fmt(debe);
-  document.getElementById('debeDet').innerText=mandados+' mandados x $5 / '+transportes+' transportes x $10';
+  // A1 - Salario fijo: NO debe por pedido, nosotros le pagamos a él
+  if(esA1()){
+    debe = 0;
+    document.getElementById('debe').innerText=fmt(0);
+    document.getElementById('debeDet').innerText='Tipo A1 - Salario fijo, no pagas por pedido';
+  } else {
+    document.getElementById('debe').innerText=fmt(debe);
+    document.getElementById('debeDet').innerText=mandados+' mandados x $5 / '+transportes+' transportes x $10';
+  }
   document.getElementById('pagado').innerText=fmt(pagado);
   document.getElementById('totalServ').innerText=lista.length.toLocaleString('es-MX');
   document.getElementById('mesDet').innerText= mesSel==='todos'? lista.length+' total' : lista.length+' en '+formatoMesAnioCorto(mesSel);
