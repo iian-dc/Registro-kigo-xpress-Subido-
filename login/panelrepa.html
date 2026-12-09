@@ -54,8 +54,6 @@ body{background:#f6f7f9}
 .inp{width:100%;height:40px;border:1px solid #e5e7eb;border-radius:10px;padding:0 12px;margin-top:8px;font-size:12px;font-weight:600;outline:none}
 .btn{width:100%;height:42px;border:none;border-radius:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 .btn-foto{height:38px;padding:0 10px;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #e5e7eb;background:#fff;color:#111;flex:1;white-space:nowrap}
-.btn-foto.rojo{background:#E10600;border-color:#E10600;color:#fff}
-.btn-foto.negro{background:#111;border-color:#111;color:#fff}
 .preview-foto{width:70px;height:70px;border-radius:14px;object-fit:cover;display:none;margin-top:8px;border:1px solid #e5e7eb}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:99}
 .modal-bg.open{display:block}
@@ -72,13 +70,13 @@ body{background:#f6f7f9}
   .filtro-bar{padding:0 12px}
   .filtro-bar select{flex:1;min-width:0}
   .cards{gap:8px;padding:0 12px 4px;margin:8px auto}
-  .card{padding:12px 10px;border-radius:14px;min-width:150px}
-  .card b{font-size:18px;margin-top:4px}
-  .card small{font-size:9.5px;line-height:1.3}
+  .card{padding:10px 10px;border-radius:12px;min-width:135px}
+  .card b{font-size:16px;margin-top:3px}
+  .card small{font-size:9px;line-height:1.2}
   .profile{padding:0 12px;gap:8px}
   .table td{font-size:11px;padding:8px 6px}
   .table th{padding:6px}
-  .historial-item{flex-direction:column;gap:4px}
+  .historial-item{flex-direction:column;gap:4px;padding:8px 0}
   .historial-item .monto-hist{font-size:13px}
 }
 </style>
@@ -108,11 +106,14 @@ body{background:#f6f7f9}
   <div class="card" style="border-left:4px solid #2563eb"><small>TOTAL (INGRESOS - GASTOS)</small><b id="totalFinal" style="color:#2563eb">$0</b><small>Lo que te queda</small></div>
 </div>
 
+<!-- TARJETAS A1 - Servicios a la izquierda, Ingresos a la derecha -->
 <div class="cards" id="cardsA1" style="display:none">
-  <div class="card" style="border-left:4px solid #16a34a"><small>INGRESOS RECIBIDOS</small><b id="a1IngresosRecibidos" style="color:#16a34a">$0</b><small>Total de ingresos</small></div>
-  <div class="card" style="border-left:4px solid #4f46e5"><small>VALOR SÁBADO</small><b id="a1ValorSabado" style="color:#4f46e5">$0</b><small id="a1DetSabado">Día trabajado + Auxilio transporte</small></div>
-  <div class="card" style="border-left:4px solid #06b6d4"><small>VALOR DOMINGO</small><b id="a1ValorDomingo" style="color:#06b6d4">$0</b><small id="a1DetDomingo">Día trabajado + Auxilio transporte</small></div>
   <div class="card" style="border-left:4px solid #111"><small>SERVICIOS TOTALES</small><b id="a1TotalServ">0</b><small id="a1MesDet">0 en este mes</small></div>
+  <div class="card" style="border-left:4px solid #4f46e5"><small>VALOR SÁBADO</small><b id="a1ValorSabado" style="color:#4f46e5">$0</b><small>Lo que se paga en Nómina</small></div>
+  <div class="card" style="border-left:4px solid #f59e0b"><small>AUXILIO TRANSPORTE SÁBADO</small><b id="a1AuxSabado" style="color:#d97706">$0</b><small>Solo auxilio sábado</small></div>
+  <div class="card" style="border-left:4px solid #06b6d4"><small>VALOR DOMINGO</small><b id="a1ValorDomingo" style="color:#06b6d4">$0</b><small>Lo que se paga en Nómina</small></div>
+  <div class="card" style="border-left:4px solid #f59e0b"><small>AUXILIO TRANSPORTE DOMINGO</small><b id="a1AuxDomingo" style="color:#d97706">$0</b><small>Solo auxilio domingo</small></div>
+  <div class="card" style="border-left:4px solid #16a34a"><small>INGRESOS RECIBIDOS</small><b id="a1IngresosRecibidos" style="color:#16a34a">$0</b><small>Total de ingresos</small></div>
 </div>
 
 <div class="profile">
@@ -133,6 +134,7 @@ body{background:#f6f7f9}
       <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #e5e7eb;display:flex;justify-content:space-between;font-size:11px;font-weight:800">
         <span>Total recibido:</span><span id="totalHistorialPagos" style="color:#16a34a">$0</span>
       </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:#6b7280;font-weight:700;margin-top:4px"><span>Fecha de pago:</span><span id="fechaUltimoPago">-</span></div>
     </div>
     <div id="boxListaGastos" style="margin-top:16px;border-top:1px solid #eef0f3;padding-top:12px">
       <h4 style="font-size:11px;font-weight:800;display:flex;align-items:center;gap:6px"><span class="material-icons" style="font-size:14px">list</span> LISTADO DE GASTOS</h4>
@@ -158,8 +160,6 @@ body{background:#f6f7f9}
   </div>
   <div style="padding:10px 0;border-bottom:1px solid #f3f4f6">
     <h4 style="font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px"><span class="material-icons" style="font-size:16px">person</span> Mi perfil - Fotos</h4>
-
-    <!-- FOTO DE PERFIL - Desde teléfono y también tomar foto -->
     <label style="font-size:11px;font-weight:800;margin-top:10px;display:block">Foto de perfil</label>
     <input type="file" id="filePerfil" accept="image/*" style="display:none" onchange="previewFoto(this,'previewPerfil','foto')">
     <input type="file" id="filePerfilCamara" accept="image/*" capture="user" style="display:none" onchange="previewFoto(this,'previewPerfil','foto')">
@@ -169,8 +169,6 @@ body{background:#f6f7f9}
       <button class="btn-foto" onclick="document.getElementById('filePerfilCamara').click()"><span class="material-icons" style="font-size:16px">photo_camera</span> Tomar foto</button>
     </div>
     <button class="btn" style="background:#E10600;color:#fff;height:38px;margin-top:8px" onclick="subirFoto('foto')">Subir foto de perfil</button>
-
-    <!-- FOTO DE MOTO - Desde teléfono y también tomar foto -->
     <label style="font-size:11px;font-weight:800;margin-top:14px;display:block">Foto de moto</label>
     <input type="file" id="fileMoto" accept="image/*" style="display:none" onchange="previewFoto(this,'previewMoto','fotoMoto')">
     <input type="file" id="fileMotoCamara" accept="image/*" capture="environment" style="display:none" onchange="previewFoto(this,'previewMoto','fotoMoto')">
@@ -405,29 +403,32 @@ function cargarNominaA1(){
 function renderHistorialPagos(historial, total){
   let cont = document.getElementById('listaHistorialPagos');
   document.getElementById('totalHistorialPagos').innerText = fmt(total);
+  document.getElementById('fechaUltimoPago').innerText = historial.length ? (historial[0].fecha||'') + ' ' + (historial[0].hora||'') : '-';
   if(!historial.length){
     cont.innerHTML = '<p style="font-size:11px;color:#9ca3af;text-align:center;padding:14px">Aún no tienes pagos en Nómina.</p>';
     return;
   }
   cont.innerHTML = historial.map(p=>{
-    let detalle = [];
-    if(p.sabado) detalle.push('Sáb');
-    if(p.domingo) detalle.push('Dom');
-    return `<div class="historial-item"><div><b>${p.nombre||''}</b><div style="font-size:10px;color:#6b7280">${p.fecha||''} ${p.hora||''} ${p.mes? '• '+p.mes : ''}</div><div style="font-size:10px;color:#6b7280;margin-top:2px">${(p.dias||0)} días • ${detalle.join(' / ')||'Sin día'} • Auxilio $${p.auxilio||0}</div></div><b class="monto-hist" style="color:#16a34a;white-space:nowrap">${fmt(p.total||0)}</b></div>`;
+    let fechaPago = (p.fecha||'') + (p.hora ? ' ' + p.hora : '');
+    let fechaSab = p.sabado ? (p.fechaSabado || p.fecha || '') : '';
+    let fechaDom = p.domingo ? (p.fechaDomingo || p.fecha || '') : '';
+    let auxTotal = p.auxilio!=null ? p.auxilio : ((p.auxilioSabado||0)+(p.auxilioDomingo||0));
+    return `<div class="historial-item"><div style="min-width:0"><b style="font-size:11px">Fecha de pago: ${fechaPago}</b><div style="font-size:10px;color:#6b7280;margin-top:2px">${p.sabado ? 'Sábado fecha: '+fechaSab+' • ' : ''}${p.domingo ? 'Domingo fecha: '+fechaDom+' • ' : ''}${(p.dias||0)} días</div><div style="font-size:10px;color:#6b7280">Auxilio transporte: ${fmt(auxTotal)}${p.auxilioSabado!=null ? ' (Sáb '+fmt(p.auxilioSabado)+' / Dom '+fmt(p.auxilioDomingo)+')' : ''}</div></div><b class="monto-hist" style="color:#16a34a;white-space:nowrap">Total: ${fmt(p.total||0)}</b></div>`;
   }).join('');
 }
 function renderTarjetasA1(totalNomina, pagadoA1, totalServicios){
   if(!esA1()) return;
   let vd = nominaA1Actual.vd||150;
+  // Valor Sábado / Domingo = lo que se paga en Nómina por ese día (día + auxilio). Solo el total, sin desglose abajo.
   let valorSab = nominaA1Actual.sabado ? (vd + (nominaA1Actual.auxSab||50)) : 0;
   let valorDom = nominaA1Actual.domingo ? (vd + (nominaA1Actual.auxDom||50)) : 0;
   let ingresosRecibidos = Math.max(totalNomina, pagadoA1);
   if(totalNomina===0 && pagadoA1>0) ingresosRecibidos = pagadoA1;
   document.getElementById('a1IngresosRecibidos').innerText = fmt(ingresosRecibidos);
   document.getElementById('a1ValorSabado').innerText = fmt(valorSab);
-  document.getElementById('a1DetSabado').innerText = nominaA1Actual.sabado ? 'Día $'+vd+' + Auxilio $'+(nominaA1Actual.auxSab||50) : 'Día trabajado + Auxilio transporte';
+  document.getElementById('a1AuxSabado').innerText = fmt(nominaA1Actual.sabado ? (nominaA1Actual.auxSab||50) : 0);
   document.getElementById('a1ValorDomingo').innerText = fmt(valorDom);
-  document.getElementById('a1DetDomingo').innerText = nominaA1Actual.domingo ? 'Día $'+vd+' + Auxilio $'+(nominaA1Actual.auxDom||50) : 'Día trabajado + Auxilio transporte';
+  document.getElementById('a1AuxDomingo').innerText = fmt(nominaA1Actual.domingo ? (nominaA1Actual.auxDom||50) : 0);
   document.getElementById('a1TotalServ').innerText = totalServicios.toLocaleString('es-MX');
   let mesSel = document.getElementById('filtroMes').value;
   document.getElementById('a1MesDet').innerText = mesSel==='todos' ? totalServicios+' total' : totalServicios+' en '+formatoMesAnioCorto(mesSel);
@@ -566,7 +567,6 @@ function eliminarGasto(id){
   if(!confirm('¿Eliminar este gasto?')) return;
   db.ref(`gastos/${repartidorKey}/${id}`).remove();
 }
-// FOTOS - Desde teléfono o tomar foto, con vista previa
 function previewFoto(input, previewId, campo){
   let file = input.files[0];
   if(!file) return;
@@ -578,7 +578,6 @@ function previewFoto(input, previewId, campo){
     img.style.display = 'block';
   };
   reader.readAsDataURL(file);
-  // Limpia el otro input para que no se confunda
   if(campo==='foto'){
     if(input.id==='filePerfil') document.getElementById('filePerfilCamara').value='';
     else document.getElementById('filePerfil').value='';
@@ -590,7 +589,6 @@ function previewFoto(input, previewId, campo){
 function subirFoto(campo){
   let file = fotoSeleccionada[campo];
   if(!file){
-    // Si no usó vista previa, toma el que tenga algo
     let ids = campo==='foto' ? ['filePerfil','filePerfilCamara'] : ['fileMoto','fileMotoCamara'];
     for(let id of ids){ let inp=document.getElementById(id); if(inp.files[0]){ file=inp.files[0]; break; } }
   }
