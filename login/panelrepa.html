@@ -53,6 +53,10 @@ body{background:#f6f7f9}
 .btn-pag.activo{background:#111;color:#fff;border-color:#111}
 .inp{width:100%;height:40px;border:1px solid #e5e7eb;border-radius:10px;padding:0 12px;margin-top:8px;font-size:12px;font-weight:600;outline:none}
 .btn{width:100%;height:42px;border:none;border-radius:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-foto{height:38px;padding:0 10px;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #e5e7eb;background:#fff;color:#111;flex:1;white-space:nowrap}
+.btn-foto.rojo{background:#E10600;border-color:#E10600;color:#fff}
+.btn-foto.negro{background:#111;border-color:#111;color:#fff}
+.preview-foto{width:70px;height:70px;border-radius:14px;object-fit:cover;display:none;margin-top:8px;border:1px solid #e5e7eb}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:99}
 .modal-bg.open{display:block}
 .modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.95);width:92%;max-width:380px;background:#fff;border-radius:18px;padding:18px;z-index:100;display:none;max-height:85vh;overflow:auto}
@@ -122,7 +126,6 @@ body{background:#f6f7f9}
       <button onclick="guardarGasto()" class="btn" style="background:#111;color:#fff;margin-top:10px"><span class="material-icons" style="font-size:16px">save</span> Guardar Gasto</button>
       <p id="msgGasto" style="font-size:11px;color:#16a34a;margin-top:8px;display:none"></p>
     </div>
-    <!-- SOLO A1 - Historial de pagos, adaptable celular y computador -->
     <div id="boxHistorialA1" class="historial-a1">
       <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">history</span> Historial de pagos</h3>
       <p style="font-size:10px;color:#6b7280;margin-top:4px">Lo que ya te pagaron en Nómina.</p>
@@ -155,12 +158,28 @@ body{background:#f6f7f9}
   </div>
   <div style="padding:10px 0;border-bottom:1px solid #f3f4f6">
     <h4 style="font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px"><span class="material-icons" style="font-size:16px">person</span> Mi perfil - Fotos</h4>
+
+    <!-- FOTO DE PERFIL - Desde teléfono y también tomar foto -->
     <label style="font-size:11px;font-weight:800;margin-top:10px;display:block">Foto de perfil</label>
-    <input type="file" id="filePerfil" accept="image/*" style="font-size:11px;margin-top:6px">
-    <button class="btn" style="background:#E10600;color:#fff;height:38px;margin-top:8px" onclick="subirFoto('foto')">Subir foto</button>
-    <label style="font-size:11px;font-weight:800;margin-top:12px;display:block">Foto de moto</label>
-    <input type="file" id="fileMoto" accept="image/*" style="font-size:11px;margin-top:6px">
-    <button class="btn" style="background:#111;color:#fff;height:38px;margin-top:8px" onclick="subirFoto('fotoMoto')">Subir moto</button>
+    <input type="file" id="filePerfil" accept="image/*" style="display:none" onchange="previewFoto(this,'previewPerfil','foto')">
+    <input type="file" id="filePerfilCamara" accept="image/*" capture="user" style="display:none" onchange="previewFoto(this,'previewPerfil','foto')">
+    <img id="previewPerfil" class="preview-foto" src="">
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <button class="btn-foto" onclick="document.getElementById('filePerfil').click()"><span class="material-icons" style="font-size:16px">folder_open</span> Desde teléfono</button>
+      <button class="btn-foto" onclick="document.getElementById('filePerfilCamara').click()"><span class="material-icons" style="font-size:16px">photo_camera</span> Tomar foto</button>
+    </div>
+    <button class="btn" style="background:#E10600;color:#fff;height:38px;margin-top:8px" onclick="subirFoto('foto')">Subir foto de perfil</button>
+
+    <!-- FOTO DE MOTO - Desde teléfono y también tomar foto -->
+    <label style="font-size:11px;font-weight:800;margin-top:14px;display:block">Foto de moto</label>
+    <input type="file" id="fileMoto" accept="image/*" style="display:none" onchange="previewFoto(this,'previewMoto','fotoMoto')">
+    <input type="file" id="fileMotoCamara" accept="image/*" capture="environment" style="display:none" onchange="previewFoto(this,'previewMoto','fotoMoto')">
+    <img id="previewMoto" class="preview-foto" src="">
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <button class="btn-foto" onclick="document.getElementById('fileMoto').click()"><span class="material-icons" style="font-size:16px">folder_open</span> Desde teléfono</button>
+      <button class="btn-foto" onclick="document.getElementById('fileMotoCamara').click()"><span class="material-icons" style="font-size:16px">photo_camera</span> Tomar foto</button>
+    </div>
+    <button class="btn" style="background:#111;color:#fff;height:38px;margin-top:8px" onclick="subirFoto('fotoMoto')">Subir foto de moto</button>
   </div>
   <div style="margin-top:14px">
     <h4 style="font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px"><span class="material-icons" style="font-size:16px">lock</span> Cambiar usuario y contraseña</h4>
@@ -301,6 +320,7 @@ let paginaActual=1;
 const POR_PAGINA=50;
 let listaFiltradaActual=[];
 let nominaA1Actual = { vd:150, auxSab:50, auxDom:50, sabado:false, domingo:false, total:0, pagado:0 };
+let fotoSeleccionada = { foto:null, fotoMoto:null };
 function cambiarFiltroMes(){ paginaActual=1; renderStats(); cargarNominaA1(); }
 function cambiarPagina(nueva){
   var totalPaginas=Math.max(1, Math.ceil(listaFiltradaActual.length/POR_PAGINA));
@@ -347,7 +367,6 @@ function renderTablaServicios(){
 function cargarNominaA1(){
   if(!esA1()) return;
   let mesSel = document.getElementById('filtroMes').value;
-  let mesesAConsultar = mesSel !== 'todos' ? [mesSel] : Object.keys({}) ;
   db.ref('nomina').once('value', snap=>{
     let data = snap.val()||{};
     let encontrado = null; let pagadoA1 = 0; let historial = [];
@@ -547,10 +566,35 @@ function eliminarGasto(id){
   if(!confirm('¿Eliminar este gasto?')) return;
   db.ref(`gastos/${repartidorKey}/${id}`).remove();
 }
+// FOTOS - Desde teléfono o tomar foto, con vista previa
+function previewFoto(input, previewId, campo){
+  let file = input.files[0];
+  if(!file) return;
+  fotoSeleccionada[campo] = file;
+  let reader = new FileReader();
+  reader.onload = function(e){
+    let img = document.getElementById(previewId);
+    img.src = e.target.result;
+    img.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+  // Limpia el otro input para que no se confunda
+  if(campo==='foto'){
+    if(input.id==='filePerfil') document.getElementById('filePerfilCamara').value='';
+    else document.getElementById('filePerfil').value='';
+  } else {
+    if(input.id==='fileMoto') document.getElementById('fileMotoCamara').value='';
+    else document.getElementById('fileMoto').value='';
+  }
+}
 function subirFoto(campo){
-  const inputId = campo==='foto'? 'filePerfil' : 'fileMoto';
-  const file=document.getElementById(inputId).files[0];
-  if(!file){ alert('Selecciona imagen'); return; }
+  let file = fotoSeleccionada[campo];
+  if(!file){
+    // Si no usó vista previa, toma el que tenga algo
+    let ids = campo==='foto' ? ['filePerfil','filePerfilCamara'] : ['fileMoto','fileMotoCamara'];
+    for(let id of ids){ let inp=document.getElementById(id); if(inp.files[0]){ file=inp.files[0]; break; } }
+  }
+  if(!file){ alert('Primero selecciona desde teléfono o toma una foto'); return; }
   const ref=storage.ref(`repartidores/${repartidorKey}/${campo}_${Date.now()}`);
   ref.put(file).then(s=>s.ref.getDownloadURL()).then(url=>{
     return db.ref(`repartidores/${repartidorKey}/${campo}`).set(url);
