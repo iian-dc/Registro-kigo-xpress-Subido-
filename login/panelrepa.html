@@ -106,14 +106,13 @@ body{background:#f6f7f9}
   <div class="card" style="border-left:4px solid #2563eb"><small>TOTAL (INGRESOS - GASTOS)</small><b id="totalFinal" style="color:#2563eb">$0</b><small>Lo que te queda</small></div>
 </div>
 
-<!-- TARJETAS A1 - Servicios a la izquierda, Ingresos a la derecha -->
 <div class="cards" id="cardsA1" style="display:none">
   <div class="card" style="border-left:4px solid #111"><small>SERVICIOS TOTALES</small><b id="a1TotalServ">0</b><small id="a1MesDet">0 en este mes</small></div>
-  <div class="card" style="border-left:4px solid #4f46e5"><small>VALOR SÁBADO</small><b id="a1ValorSabado" style="color:#4f46e5">$0</b><small>Lo que se paga en Nómina</small></div>
-  <div class="card" style="border-left:4px solid #f59e0b"><small>AUXILIO TRANSPORTE SÁBADO</small><b id="a1AuxSabado" style="color:#d97706">$0</b><small>Solo auxilio sábado</small></div>
-  <div class="card" style="border-left:4px solid #06b6d4"><small>VALOR DOMINGO</small><b id="a1ValorDomingo" style="color:#06b6d4">$0</b><small>Lo que se paga en Nómina</small></div>
-  <div class="card" style="border-left:4px solid #f59e0b"><small>AUXILIO TRANSPORTE DOMINGO</small><b id="a1AuxDomingo" style="color:#d97706">$0</b><small>Solo auxilio domingo</small></div>
-  <div class="card" style="border-left:4px solid #16a34a"><small>INGRESOS RECIBIDOS</small><b id="a1IngresosRecibidos" style="color:#16a34a">$0</b><small>Total de ingresos</small></div>
+  <div class="card" style="border-left:4px solid #4f46e5"><small>VALOR SÁBADO</small><b id="a1ValorSabado" style="color:#4f46e5">$0</b><small>Suma de lo pagado los sábados</small></div>
+  <div class="card" style="border-left:4px solid #f59e0b"><small>AUXILIO TRANSPORTE SÁBADO</small><b id="a1AuxSabado" style="color:#d97706">$0</b><small>Suma auxilio sábados</small></div>
+  <div class="card" style="border-left:4px solid #06b6d4"><small>VALOR DOMINGO</small><b id="a1ValorDomingo" style="color:#06b6d4">$0</b><small>Suma de lo pagado los domingos</small></div>
+  <div class="card" style="border-left:4px solid #f59e0b"><small>AUXILIO TRANSPORTE DOMINGO</small><b id="a1AuxDomingo" style="color:#d97706">$0</b><small>Suma auxilio domingos</small></div>
+  <div class="card" style="border-left:4px solid #16a34a"><small>INGRESOS RECIBIDOS</small><b id="a1IngresosRecibidos" style="color:#16a34a">$0</b><small>Total de los 4</small></div>
 </div>
 
 <div class="profile">
@@ -317,7 +316,7 @@ let gastosRaw={};
 let paginaActual=1;
 const POR_PAGINA=50;
 let listaFiltradaActual=[];
-let nominaA1Actual = { vd:150, auxSab:50, auxDom:50, sabado:false, domingo:false, total:0, pagado:0 };
+let nominaA1Actual = { vd:150, valorSab:0, auxSab:0, valorDom:0, auxDom:0, total:0, pagado:0 };
 let fotoSeleccionada = { foto:null, fotoMoto:null };
 function cambiarFiltroMes(){ paginaActual=1; renderStats(); cargarNominaA1(); }
 function cambiarPagina(nueva){
@@ -367,37 +366,47 @@ function cargarNominaA1(){
   let mesSel = document.getElementById('filtroMes').value;
   db.ref('nomina').once('value', snap=>{
     let data = snap.val()||{};
-    let encontrado = null; let pagadoA1 = 0; let historial = [];
+    let historial = [];
     let meses = mesSel !== 'todos' ? [mesSel] : Object.keys(data).sort().reverse();
     meses.forEach(m=>{
       let d = data[m]; if(!d) return;
       (d.pagados||[]).forEach(p=>{
         if(normalizarRep(p.nombre)===normalizarRep(repartidorActual.nombre)){
-          pagadoA1 += (p.total||0);
           historial.push({...p, mes:m});
         }
       });
-      (d.empleados||[]).forEach(e=>{ if(normalizarRep(e.nombre)===normalizarRep(repartidorActual.nombre) && !encontrado){ encontrado = e; encontrado._valorDia = d.valorDia||150; } });
     });
     historial.sort((a,b)=> (b.fecha||'').localeCompare(a.fecha||'') || (b.timestamp||0)-(a.timestamp||0));
-    if(!encontrado && historial.length>0){
-      let p = historial[0];
-      encontrado = { sabado:p.sabado, domingo:p.domingo, auxilioSabado:p.auxilioSabado, auxilioDomingo:p.auxilioDomingo, _valorDia:150 };
+    // CORREGIDO - Suma lo que REALMENTE se pagó en Nómina, no lo de Por pagar
+    let valorSab=0, auxSab=0, valorDom=0, auxDom=0, totalPagado=0;
+    historial.forEach(p=>{
+      let dias = parseInt(p.dias||0) || ((p.sabado?1:0)+(p.domingo?1:0)) || 1;
+      let valorPorDia = dias>0 ? (parseFloat(p.base||0)/dias) : 0;
+      // Si no viene base, usa total - auxilio repartido
+      if(!valorPorDia && p.total){
+        let auxT = parseFloat(p.auxilio||0);
+        valorPorDia = dias>0 ? (parseFloat(p.total)-auxT)/dias : 0;
+      }
+      if(p.sabado){
+        valorSab += valorPorDia;
+        auxSab += parseFloat(p.auxilioSabado!=null ? p.auxilioSabado : (p.auxilio||0)/dias);
+      }
+      if(p.domingo){
+        valorDom += valorPorDia;
+        auxDom += parseFloat(p.auxilioDomingo!=null ? p.auxilioDomingo : (p.auxilio||0)/dias);
+      }
+      totalPagado += parseFloat(p.total||0);
+    });
+    // Total ingresos = suma de los 4
+    let totalIngresos = valorSab + auxSab + valorDom + auxDom;
+    // Si por redondeo no cuadra, usa el total pagado real
+    if(Math.abs(totalIngresos - totalPagado) > 1 && totalPagado>0){
+      // Ajusta: el total real es el que manda
+      totalIngresos = totalPagado;
     }
-    if(!encontrado && pagadoA1===0){
-      nominaA1Actual = { vd:150, auxSab:50, auxDom:50, sabado:false, domingo:false, total:0, pagado:0 };
-      renderTarjetasA1(0,0,listaFiltradaActual.length);
-      renderHistorialPagos([],0);
-      return;
-    }
-    let vd = (encontrado && encontrado._valorDia) || 150;
-    let dias = ((encontrado && encontrado.sabado)?1:0)+((encontrado && encontrado.domingo)?1:0);
-    let auxSab = (encontrado && encontrado.sabado) ? Math.max(50, parseFloat(encontrado.auxilioSabado||50)) : 0;
-    let auxDom = (encontrado && encontrado.domingo) ? Math.max(50, parseFloat(encontrado.auxilioDomingo||50)) : 0;
-    let total = (dias*vd) + auxSab + auxDom;
-    nominaA1Actual = { vd:vd, auxSab:auxSab, auxDom:auxDom, sabado:!!(encontrado && encontrado.sabado), domingo:!!(encontrado && encontrado.domingo), total:total, pagado:pagadoA1 };
-    renderTarjetasA1(total, pagadoA1, listaFiltradaActual.length);
-    renderHistorialPagos(historial, pagadoA1);
+    nominaA1Actual = { vd: valorSab>0 ? valorSab : 150, valorSab:valorSab, auxSab:auxSab, valorDom:valorDom, auxDom:auxDom, total:totalIngresos, pagado:totalPagado };
+    renderTarjetasA1(totalIngresos, totalPagado, listaFiltradaActual.length);
+    renderHistorialPagos(historial, totalPagado);
   });
 }
 function renderHistorialPagos(historial, total){
@@ -416,19 +425,13 @@ function renderHistorialPagos(historial, total){
     return `<div class="historial-item"><div style="min-width:0"><b style="font-size:11px">Fecha de pago: ${fechaPago}</b><div style="font-size:10px;color:#6b7280;margin-top:2px">${p.sabado ? 'Sábado fecha: '+fechaSab+' • ' : ''}${p.domingo ? 'Domingo fecha: '+fechaDom+' • ' : ''}${(p.dias||0)} días</div><div style="font-size:10px;color:#6b7280">Auxilio transporte: ${fmt(auxTotal)}${p.auxilioSabado!=null ? ' (Sáb '+fmt(p.auxilioSabado)+' / Dom '+fmt(p.auxilioDomingo)+')' : ''}</div></div><b class="monto-hist" style="color:#16a34a;white-space:nowrap">Total: ${fmt(p.total||0)}</b></div>`;
   }).join('');
 }
-function renderTarjetasA1(totalNomina, pagadoA1, totalServicios){
+function renderTarjetasA1(totalIngresos, totalPagado, totalServicios){
   if(!esA1()) return;
-  let vd = nominaA1Actual.vd||150;
-  // Valor Sábado / Domingo = lo que se paga en Nómina por ese día (día + auxilio). Solo el total, sin desglose abajo.
-  let valorSab = nominaA1Actual.sabado ? (vd + (nominaA1Actual.auxSab||50)) : 0;
-  let valorDom = nominaA1Actual.domingo ? (vd + (nominaA1Actual.auxDom||50)) : 0;
-  let ingresosRecibidos = Math.max(totalNomina, pagadoA1);
-  if(totalNomina===0 && pagadoA1>0) ingresosRecibidos = pagadoA1;
-  document.getElementById('a1IngresosRecibidos').innerText = fmt(ingresosRecibidos);
-  document.getElementById('a1ValorSabado').innerText = fmt(valorSab);
-  document.getElementById('a1AuxSabado').innerText = fmt(nominaA1Actual.sabado ? (nominaA1Actual.auxSab||50) : 0);
-  document.getElementById('a1ValorDomingo').innerText = fmt(valorDom);
-  document.getElementById('a1AuxDomingo').innerText = fmt(nominaA1Actual.domingo ? (nominaA1Actual.auxDom||50) : 0);
+  document.getElementById('a1ValorSabado').innerText = fmt(nominaA1Actual.valorSab||0);
+  document.getElementById('a1AuxSabado').innerText = fmt(nominaA1Actual.auxSab||0);
+  document.getElementById('a1ValorDomingo').innerText = fmt(nominaA1Actual.valorDom||0);
+  document.getElementById('a1AuxDomingo').innerText = fmt(nominaA1Actual.auxDom||0);
+  document.getElementById('a1IngresosRecibidos').innerText = fmt(totalIngresos||totalPagado||0);
   document.getElementById('a1TotalServ').innerText = totalServicios.toLocaleString('es-MX');
   let mesSel = document.getElementById('filtroMes').value;
   document.getElementById('a1MesDet').innerText = mesSel==='todos' ? totalServicios+' total' : totalServicios+' en '+formatoMesAnioCorto(mesSel);
