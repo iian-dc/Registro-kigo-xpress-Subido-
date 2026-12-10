@@ -32,6 +32,7 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
 .btn-gris{background:#f3f4f6;color:#111}
 .btn-pagar{background:#111;color:#fff}
 .btn-estadisticas{background:#111;color:#fff}
+.btn-gastos{background:#E10600;color:#fff}
 .total-box{background:#111;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;white-space:nowrap;display:inline-block}
 select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;font-weight:800;font-size:12px}
 .pill{padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap;display:inline-block}
@@ -80,12 +81,13 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
 
 <div class="top">
   <div style="display:flex;align-items:center;gap:12px">
-    <button class="btn-x" onclick="location.href='presupuesto.html'"><span class="material-icons" style="font-size:18px">close</span></button>
+    <button class="btn-x" onclick="location.href='admin.html'"><span class="material-icons" style="font-size:18px">close</span></button>
     <div><h1 style="font-size:18px;font-weight:800;display:flex;align-items:center;gap:6px"><span class="material-icons">payments</span> Nómina Kigo Xpress</h1><small style="color:#6b7280;font-weight:700">Sin salario fijo - Se paga por días trabajados + sábado / domingo + auxilio de transporte</small></div>
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <input type="hidden" id="mesNomina" value="2026-12">
     <button class="btn btn-estadisticas" onclick="location.href='nomina-estadisticas.html'"><span class="material-icons" style="font-size:16px">bar_chart</span> Estadísticas</button>
+    <button class="btn btn-gastos" onclick="location.href='gastos.html'"><span class="material-icons" style="font-size:16px">receipt</span> Gastos</button>
   </div>
 </div>
 
@@ -133,7 +135,6 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
   </div>
 </div>
 
-<!-- TARJETA DE CONFIRMACIÓN EN EL CENTRO -->
 <div class="modal-confirm" id="modalConfirm">
   <div class="modal-confirm-card" id="cardConfirm">
     <div class="modal-confirm-icon verde" id="iconConfirm"><span class="material-icons" style="font-size:28px">payments</span></div>
@@ -174,7 +175,6 @@ function normalizarAuxilio(v){
   if(isNaN(n) || n < AUXILIO_MINIMO) return AUXILIO_MINIMO;
   return n;
 }
-// TARJETA EN EL CENTRO - Reemplaza todos los confirm() del navegador
 function mostrarConfirm(titulo, texto, textoBoton, color, icono, onSi){
   document.getElementById('tituloConfirm').innerText = titulo;
   document.getElementById('textoConfirm').innerText = texto;
@@ -345,7 +345,6 @@ function pagarEmpleado(i){
   let e = empleados[i];
   let c = calcular(e);
   if(c.total<=0){ mostrarConfirm('Falta seleccionar','Primero selecciona Sábado o Domingo para poder pagar','Entendido','negro','warning',()=>{}); return; }
-  // TARJETA EN EL CENTRO PARA CONFIRMAR EL PAGO
   mostrarConfirm('¿Confirmar pago?','¿Pagar $'+c.total.toLocaleString('es-MX')+' a '+e.nombre+'?\nSe moverá a Ya pagado y se descontará de Ingresos.','Sí, pagar','verde','payments',()=>{
     let v = getValores();
     let ahora = new Date();
