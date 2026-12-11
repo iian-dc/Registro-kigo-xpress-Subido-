@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gastos - Kigo Xpress</title>
+<script src="https://www.gstatic.com/firebasejs/9.6.11/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.11/firebase-database-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Manrope',sans-serif}
+body{background:#f6f7f9;padding:14px;zoom:0.9}
+.material-icons{font-size:20px;vertical-align:middle}
+.top{max-width:1350px;margin:0 auto;background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.btn-x{width:36px;height:36px;background:#E10600;border:none;color:#fff;border-radius:10px;font-weight:900;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cards{max-width:1350px;margin:16px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:14px;min-width:0}
+.card b{font-size:22px;display:block;margin-top:6px;white-space:nowrap}
+.card small{color:#6b7280;font-size:10px;font-weight:800}
+.wrap{max-width:1350px;margin:0 auto;display:grid;grid-template-columns:1fr 1.2fr;gap:12px;align-items:start}
+.table{width:100%;border-collapse:collapse;margin-top:12px}
+.table th{font-size:10px;color:#6b7280;text-align:left;padding:10px 8px;border-bottom:1px solid #eef0f3;white-space:nowrap}
+.table td{font-size:12px;padding:10px 8px;border-bottom:1px solid #f3f4f6;font-weight:700;vertical-align:middle}
+.input{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;font-weight:800;font-size:12px;width:100%;outline:none}
+.input:focus{border-color:#E10600}
+select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;font-weight:800;font-size:12px;width:100%}
+.btn{height:36px;padding:0 14px;border-radius:10px;border:none;font-weight:800;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-rojo{background:#E10600;color:#fff}
+.btn-verde{background:#16a34a;color:#fff}
+.btn-gris{background:#f3f4f6;color:#111}
+.btn-negro{background:#111;color:#fff}
+.pill{padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap;display:inline-block}
+.pill-gas{background:#fee2e2;color:#991b1b}
+.pill-comida{background:#fef3c7;color:#92400e}
+.pill-rep{background:#e0e7ff;color:#3730a3}
+.pill-otros{background:#dcfce7;color:#166534}
+.badge-a1{display:inline-block;background:#e0e7ff;color:#3730a3;padding:2px 6px;border-radius:99px;font-size:9px;font-weight:800;margin-top:4px}
+.tipo-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.tipo-btn{width:100%;text-align:left;padding:12px;border-radius:12px;border:1.5px solid #eef0f3;background:#fafafa;font-size:12px;font-weight:800;color:#333;cursor:pointer;display:flex;align-items:center;gap:10px}
+.tipo-btn.active{border-color:#E10600;background:#E10600;color:#fff}
+.tipo-btn.active small{color:#fff}
+.tipo-btn small{display:block;font-size:10px;font-weight:600;color:#888}
+.modal-confirm{position:fixed;inset:0;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-confirm.show{display:flex}
+.modal-confirm-card{background:#fff;border-radius:20px;width:100%;max-width:340px;padding:22px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.25);animation:popConfirm 0.25s ease}
+@keyframes popConfirm{0%{transform:scale(0.85);opacity:0}100%{transform:scale(1);opacity:1}}
+.modal-confirm-icon{width:56px;height:56px;border-radius:50%;background:#fef3c7;color:#d97706;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:28px}
+.modal-confirm-icon.verde{background:#dcfce7;color:#16a34a}
+.modal-confirm-icon.rojo{background:#fee2e2;color:#dc2626}
+.modal-confirm-card h3{font-size:15px;font-weight:800;color:#111;margin-bottom:6px}
+.modal-confirm-card p{font-size:12px;color:#666;margin-bottom:16px;line-height:1.4}
+.modal-confirm-btns{display:flex;gap:8px}
+.btn-confirm{flex:1;height:40px;border-radius:12px;border:none;font-weight:800;font-size:12px;cursor:pointer}
+.btn-confirm-cancel{background:#f3f4f6;color:#333}
+.btn-confirm-yes{background:#E10600;color:#fff}
+.btn-confirm-yes.verde{background:#16a34a;color:#fff}
+.btn-confirm-yes.negro{background:#111;color:#fff}
+@media(max-width:1100px){.wrap{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start;gap:12px}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){body{padding:8px}.card{padding:12px}.top{padding:12px}.cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="btn-x" onclick="location.href='nomina.html'"><span class="material-icons" style="font-size:18px">close</span></button>
+    <div><h1 style="font-size:18px;font-weight:800;display:flex;align-items:center;gap:6px"><span class="material-icons">receipt</span> Gastos Kigo Xpress</h1><small style="color:#6b7280;font-weight:700">Solo contrato Tipo A1 - Gasolina, comida, repuestos y otros</small></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <input type="hidden" id="mesGasto" value="2026-12">
+    <button class="btn btn-negro" onclick="location.href='nomina-estadisticas.html'"><span class="material-icons" style="font-size:16px">bar_chart</span> Estadísticas</button>
+  </div>
+</div>
+
+<div class="cards">
+  <div class="card" style="border-left:4px solid #E10600"><small>TOTAL GASTOS DEL MES</small><b id="totalGastos" style="color:#E10600">$0</b><small id="subGastos">Solo Tipo A1</small></div>
+  <div class="card" style="border-left:4px solid #4f46e5"><small>CANTIDAD DE GASTOS</small><b id="totalCantidad">0</b><small>Registros este mes</small></div>
+  <div class="card" style="border-left:4px solid #16a34a"><small>GASTO PROMEDIO</small><b id="totalPromedio">$0</b><small>Total / Cantidad</small></div>
+</div>
+
+<div class="wrap">
+  <!-- LADO IZQUIERDO - REGISTRAR GASTO -->
+  <div class="card">
+    <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">add_circle</span> Registrar gasto <span style="background:#e0e7ff;color:#3730a3;padding:3px 8px;border-radius:99px;font-size:10px">Solo Tipo A1</span></h3>
+    <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Selecciona al repartidor al cual se le va a generar el gasto.</p>
+
+    <div style="margin-top:12px">
+      <div style="font-size:10px;font-weight:800;color:#6b7280;margin-bottom:6px">1. SELECCIONA REPARTIDOR TIPO A1</div>
+      <select id="selectRepartidor"><option value="">Selecciona repartidor...</option></select>
+      <div id="infoRepartidor" style="margin-top:6px"></div>
+    </div>
+
+    <div style="margin-top:14px">
+      <div style="font-size:10px;font-weight:800;color:#6b7280;margin-bottom:6px">2. TIPO DE GASTO</div>
+      <div class="tipo-list" id="listaTipos">
+        <button class="tipo-btn" data-tipo="Gasolina" onclick="seleccionarTipo('Gasolina',this)"><span class="material-icons">local_gas_station</span><span>Gasolina<small>Combustible para moto</small></span></button>
+        <button class="tipo-btn" data-tipo="Comida" onclick="seleccionarTipo('Comida',this)"><span class="material-icons">restaurant</span><span>Comida<small>Almuerzo / cena del repartidor</small></span></button>
+        <button class="tipo-btn" data-tipo="Repuestos" onclick="seleccionarTipo('Repuestos',this)"><span class="material-icons">build</span><span>Repuestos<small>Llanta, aceite, frenos, etc.</small></span></button>
+        <button class="tipo-btn" data-tipo="Otros" onclick="seleccionarTipo('Otros',this)"><span class="material-icons">more_horiz</span><span>Otros<small>Otros gastos adicionales</small></span></button>
+      </div>
+      <div id="wrapOtro" style="display:none;margin-top:8px">
+        <input id="detalleOtro" class="input" placeholder="¿Qué otro gasto? Ej: Parqueo, peaje...">
+      </div>
+    </div>
+
+    <div style="margin-top:14px">
+      <div style="font-size:10px;font-weight:800;color:#6b7280;margin-bottom:6px">3. MONTO DEL GASTO</div>
+      <input id="montoGasto" type="number" class="input" placeholder="$ 0.00" min="0">
+    </div>
+
+    <button class="btn btn-rojo" style="width:100%;justify-content:center;margin-top:14px;height:44px" onclick="guardarGasto()"><span class="material-icons">save</span> Guardar gasto</button>
+  </div>
+
+  <!-- LADO DERECHO - HISTORIAL -->
+  <div class="card">
+    <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">history</span> Historial de gastos</h3>
+    <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Fecha, repartidor, tipo de gasto y valor.</p>
+    <div style="overflow-x:auto"><table class="table" style="min-width:460px">
+      <thead><tr><th>Fecha</th><th>Repartidor</th><th>Tipo de gasto</th><th>Valor</th><th></th></tr></thead>
+      <tbody id="tablaGastos"></tbody>
+    </table></div>
+    <div id="vacioGastos" style="font-size:12px;color:#999;text-align:center;padding:16px;font-weight:600">Aún no hay gastos este mes.</div>
+  </div>
+</div>
+
+<div class="modal-confirm" id="modalConfirm">
+  <div class="modal-confirm-card" id="cardConfirm">
+    <div class="modal-confirm-icon verde" id="iconConfirm"><span class="material-icons" style="font-size:28px">receipt</span></div>
+    <h3 id="tituloConfirm">¿Confirmar gasto?</h3>
+    <p id="textoConfirm">¿Seguro que quieres guardar este gasto?</p>
+    <div class="modal-confirm-btns">
+      <button class="btn-confirm btn-confirm-cancel" onclick="cerrarConfirm()">Cancelar</button>
+      <button class="btn-confirm btn-confirm-yes verde" id="btnConfirmSi">Sí, guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+let repartidoresA1 = [];
+let gastos = [];
+let tipoSeleccionado = '';
+let callbackConfirm = null;
+
+function esA1(rep){
+  let t = rep.tipoContrato || rep.contrato || rep.tipo_contrato || '';
+  return t === 'Prestación de Servicio Tipo A1';
+}
+function mostrarConfirm(titulo, texto, textoBoton, color, icono, onSi){
+  document.getElementById('tituloConfirm').innerText = titulo;
+  document.getElementById('textoConfirm').innerText = texto;
+  let btn = document.getElementById('btnConfirmSi');
+  btn.innerText = textoBoton;
+  btn.className = 'btn-confirm btn-confirm-yes ' + color;
+  let icon = document.getElementById('iconConfirm');
+  icon.className = 'modal-confirm-icon ' + color;
+  icon.innerHTML = '<span class="material-icons" style="font-size:28px">'+icono+'</span>';
+  callbackConfirm = onSi;
+  document.getElementById('modalConfirm').classList.add('show');
+}
+function cerrarConfirm(){ document.getElementById('modalConfirm').classList.remove('show'); callbackConfirm = null; }
+document.getElementById('btnConfirmSi').onclick = function(){ let cb = callbackConfirm; cerrarConfirm(); if(cb) cb(); };
+
+function seleccionarTipo(tipo, el){
+  tipoSeleccionado = tipo;
+  document.querySelectorAll('.tipo-btn').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('wrapOtro').style.display = (tipo==='Otros') ? 'block' : 'none';
+}
+function actualizarSelect(){
+  let sel = document.getElementById('selectRepartidor');
+  let cur = sel.value;
+  sel.innerHTML = '<option value="">Selecciona repartidor...</option>';
+  repartidoresA1.forEach(n=>{ let o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); });
+  if(repartidoresA1.indexOf(cur)!==-1) sel.value = cur;
+}
+document.getElementById('selectRepartidor').onchange = function(){
+  let n = this.value;
+  document.getElementById('infoRepartidor').innerHTML = n ? '<span class="badge-a1">Tipo A1</span> <b style="font-size:12px">'+n+'</b>' : '';
+};
+function guardarGasto(){
+  let rep = document.getElementById('selectRepartidor').value;
+  let monto = parseFloat(document.getElementById('montoGasto').value)||0;
+  let detalle = document.getElementById('detalleOtro').value.trim();
+  if(!rep){ mostrarConfirm('Selecciona repartidor','Selecciona un repartidor Tipo A1 primero.','Entendido','negro','person',()=>{}); return; }
+  if(!tipoSeleccionado){ mostrarConfirm('Selecciona tipo','Selecciona si es Gasolina, Comida, Repuestos u Otros.','Entendido','negro','warning',()=>{}); return; }
+  if(monto<=0){ mostrarConfirm('Falta el monto','Escribe el monto del gasto.','Entendido','negro','warning',()=>{}); return; }
+  if(tipoSeleccionado==='Otros' && !detalle){ mostrarConfirm('Falta detalle','Escribe qué otro gasto es.','Entendido','negro','warning',()=>{}); return; }
+  let textoTipo = tipoSeleccionado === 'Otros' ? 'Otros - ' + detalle : tipoSeleccionado;
+  mostrarConfirm('¿Confirmar gasto?','¿Guardar gasto de $'+monto.toLocaleString('es-MX')+' de '+textoTipo+' para '+rep+'?','Sí, guardar','verde','receipt',()=>{
+    let ahora = new Date();
+    let gasto = {
+      repartidor: rep,
+      tipo: tipoSeleccionado,
+      detalle: detalle || '',
+      tipoMostrar: textoTipo,
+      monto: monto,
+      fecha: ahora.toISOString().slice(0,10),
+      hora: ahora.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),
+      timestamp: ahora.getTime(),
+      mes: document.getElementById('mesGasto').value
+    };
+    let mes = document.getElementById('mesGasto').value;
+    db.ref('gastos/'+mes).push(gasto).then(()=>{
+      document.getElementById('montoGasto').value='';
+      document.getElementById('detalleOtro').value='';
+      document.getElementById('wrapOtro').style.display='none';
+      document.querySelectorAll('.tipo-btn').forEach(b=>b.classList.remove('active'));
+      tipoSeleccionado='';
+    });
+  });
+}
+function pillTipo(tipo){
+  if(tipo==='Gasolina') return 'pill-gas';
+  if(tipo==='Comida') return 'pill-comida';
+  if(tipo==='Repuestos') return 'pill-rep';
+  return 'pill-otros';
+}
+function renderGastos(){
+  let tbody = document.getElementById('tablaGastos');
+  document.getElementById('vacioGastos').style.display = gastos.length ? 'none' : 'block';
+  let total = gastos.reduce((s,g)=> s + (parseFloat(g.monto)||0), 0);
+  document.getElementById('totalGastos').innerText = '$'+total.toLocaleString('es-MX');
+  document.getElementById('totalCantidad').innerText = gastos.length;
+  document.getElementById('totalPromedio').innerText = '$'+(gastos.length ? Math.round(total/gastos.length).toLocaleString('es-MX') : '0');
+  document.getElementById('subGastos').innerText = gastos.length + ' gastos - Solo Tipo A1';
+  if(!gastos.length){ tbody.innerHTML=''; return; }
+  tbody.innerHTML = gastos.map((g)=>{
+    return '<tr><td>'+(g.fecha||'')+'<br><small style="color:#888;font-weight:600">'+(g.hora||'')+'</small></td>'
+    +'<td>'+g.repartidor+'</td>'
+    +'<td><span class="pill '+pillTipo(g.tipo)+'">'+(g.tipoMostrar||g.tipo)+'</span></td>'
+    +'<td><b>$'+(parseFloat(g.monto)||0).toLocaleString('es-MX')+'</b></td>'
+    +'<td><button class="btn btn-gris" style="height:30px;padding:0 10px" onclick="eliminarGasto(\''+g.id+'\')">X</button></td></tr>';
+  }).join('');
+}
+function eliminarGasto(id){
+  let g = gastos.find(x=>x.id===id);
+  if(!g) return;
+  mostrarConfirm('¿Eliminar gasto?','¿Eliminar este gasto de $'+(parseFloat(g.monto)||0).toLocaleString('es-MX')+' de '+g.repartidor+'?','Sí, eliminar','rojo','delete',()=>{
+    let mes = document.getElementById('mesGasto').value;
+    db.ref('gastos/'+mes+'/'+id).remove();
+  });
+}
+db.ref('repartidores').on('value', function(s){
+  let data = s.val()||{};
+  let todos = Object.keys(data).map(k=> data[k]);
+  repartidoresA1 = todos.filter(r=> esA1(r)).map(r=> (r.nombre||'').trim()).filter(Boolean);
+  repartidoresA1.sort();
+  actualizarSelect();
+});
+db.ref('gastos').on('value', function(s){
+  let data = s.val()||{};
+  let mes = document.getElementById('mesGasto').value;
+  let lista = data[mes] || {};
+  gastos = Object.entries(lista).map(([id,v])=>({id, ...v})).sort((a,b)=> (b.timestamp||0)-(a.timestamp||0));
+  renderGastos();
+});
+renderGastos();
+</script>
+</body>
+</html>
