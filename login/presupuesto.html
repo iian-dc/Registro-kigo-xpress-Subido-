@@ -61,12 +61,12 @@ select{height:40px;border:1px solid #e5e7eb;border-radius:12px;padding:0 12px;fo
 <div class="filtros-bar"><span>Filtros:</span><select id="mesFiltro" onchange="render()"><option value="todos">Todos</option></select><select id="yearFiltro" onchange="render()"><option value="2026">2026</option></select><select id="repFiltro" onchange="render()"><option value="todos">Todos los repartidores</option></select></div>
 
 <div class="cards">
-  <div class="card" style="border-left:4px solid #4f46e5"><div class="ico" style="background:#e0e7ff"><span class="material-icons" style="color:#4f46e5">payments</span></div><small>INGRESOS QUE NOS HAN PAGADO LOS REPARTIDORES</small><b id="totalMes">$0</b><small id="countMes">0 servicios</small></div>
-  <div class="card" style="border-left:4px solid #f59e0b"><div class="ico" style="background:#fef3c7"><span class="material-icons" style="color:#d97706">warning</span></div><small>CUANTO NOS DEBEN</small><b id="totalDeben" style="color:#d97706">$0</b><small>Estado = debe</small></div>
-  <div class="card" style="border-left:4px solid #16a34a"><div class="ico" style="background:#dcfce7"><span class="material-icons" style="color:#16a34a">savings</span></div><small>CUANTO YA TENEMOS EN CAJA</small><b id="totalCaja" style="color:#16a34a">$0</b><small>Estado = pagado</small></div>
+  <div class="card" style="border-left:4px solid #4f46e5"><div class="ico" style="background:#e0e7ff"><span class="material-icons" style="color:#4f46e5">payments</span></div><small>PAGOS DE REPARTIDORES</small><b id="totalMes">$0</b><small id="countMes">0 servicios</small></div>
+  <div class="card" style="border-left:4px solid #f59e0b"><div class="ico" style="background:#fef3c7"><span class="material-icons" style="color:#d97706">warning</span></div><small>SALDO PENDIENTE</small><b id="totalDeben" style="color:#d97706">$0</b><small>Estado = debe</small></div>
   <div class="card" style="border-left:4px solid #06b6d4"><div class="ico" style="background:#cffafe"><span class="material-icons" style="color:#0891b2">person</span></div><small>INGRESOS TIPO A1</small><b id="totalIngresosA1" style="color:#0891b2">$0</b><small>Suma Valor Historial - Solo A1</small></div>
   <div class="card" style="border-left:4px solid #111"><div class="ico" style="background:#f3f4f6"><span class="material-icons" style="color:#111">payments</span></div><small>PAGO DE NÓMINA</small><b id="totalPagoNomina">$0</b><small>Pagado a A1 desde hoy</small></div>
-  <div class="card" style="border-left:4px solid #16a34a;background:#111"><div class="ico" style="background:#27272a"><span class="material-icons" style="color:#fff">account_balance_wallet</span></div><small style="color:#ccc">TOTAL INGRESOS</small><b id="totalIngresosGeneral" style="color:#fff">$0</b><small style="color:#ccc">Total que debemos tener en caja</small></div>
+  <div class="card" style="border-left:4px solid #E10600"><div class="ico" style="background:#fee2e2"><span class="material-icons" style="color:#E10600">receipt</span></div><small>GASTOS</small><b id="totalGastos" style="color:#E10600">$0</b><small>Gasolina, comida, repuestos</small></div>
+  <div class="card" style="border-left:4px solid #16a34a;background:#111"><div class="ico" style="background:#27272a"><span class="material-icons" style="color:#fff">account_balance_wallet</span></div><small style="color:#ccc">TOTAL DE INGRESOS</small><b id="totalIngresosGeneral" style="color:#fff">$0</b><small style="color:#ccc">Total que tenemos en caja</small></div>
 </div>
 
 <div class="wrap">
@@ -78,7 +78,6 @@ select{height:40px;border:1px solid #e5e7eb;border-radius:12px;padding:0 12px;fo
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
-// CORTE - Solo desde hoy, lo viejo ya no cuenta (igual que en Nómina)
 const FECHA_CORTE = '2026-12-07';
 const CORTE_TIMESTAMP = new Date(FECHA_CORTE + 'T00:00:00').getTime();
 function esDesdeCorte(fechaStr, timestamp){
@@ -86,7 +85,7 @@ function esDesdeCorte(fechaStr, timestamp){
   if(timestamp && timestamp >= CORTE_TIMESTAMP) return true;
   return false;
 }
-let ventasAll=[], chart=null, repartidoresDB={}, pagadosNomina=[];
+let ventasAll=[], chart=null, repartidoresDB={}, pagadosNomina=[], gastosAll=[];
 function esA1(rep){
   let t = rep.tipoContrato || rep.contrato || rep.tipo_contrato || '';
   return t === 'Prestación de Servicio Tipo A1';
@@ -116,7 +115,6 @@ function procesarVentas(data){
     else if(v.valorServicio) precioCliente = parseFloat(v.valorServicio);
     else if(v.monto) precioCliente = parseFloat(v.monto);
     if(isNaN(precioCliente)) precioCliente=0;
-    // Valor del Historial = precio || valor (igual que en Historial y en Nómina)
     var valorHistorial = parseFloat(v.precio || v.valor || 0);
     if(isNaN(valorHistorial)) valorHistorial = 0;
     var nombreRep = (v.repartidor || v.nombreRepartidor || v.repartidorNombre || v.nombre || 'Sin asignar').toString().trim();
@@ -133,13 +131,22 @@ function procesarVentas(data){
 }
 db.ref('repartidores').on('value', function(s){ repartidoresDB=s.val()||{}; render(); });
 db.ref('ventas').on('value', function(snap){ procesarVentas(snap.val()||{}); });
-// NÓMINA - Pago de nómina desde el corte
 db.ref('nomina').on('value', function(snap){
   var data = snap.val()||{};
   pagadosNomina = [];
   Object.keys(data).forEach(function(mesKey){
     (data[mesKey].pagados||[]).forEach(function(p){
       if(esDesdeCorte(p.fecha, p.timestamp)) pagadosNomina.push(p);
+    });
+  });
+  render();
+});
+db.ref('gastos').on('value', function(snap){
+  var data = snap.val()||{};
+  gastosAll = [];
+  Object.keys(data).forEach(function(mesKey){
+    Object.values(data[mesKey]||{}).forEach(function(g){
+      gastosAll.push(g);
     });
   });
   render();
@@ -173,27 +180,30 @@ function render(){
   var noPagados=filtradas.filter(function(v){ return v._esDebe; });
   var totalDeben=0; noPagados.forEach(function(v){ totalDeben+=v._tarifaKigo; });
   document.getElementById('totalDeben').innerText='$'+totalDeben.toLocaleString('es-MX');
-  var totalCaja=0; pagados.forEach(function(v){ totalCaja+=v._tarifaKigo; });
-  document.getElementById('totalCaja').innerText='$'+totalCaja.toLocaleString('es-MX');
-  // INGRESOS TIPO A1 - Solo Valor Historial, solo A1, solo desde el corte
-  var nombresA1 = getNombresA1();
   var ingresosA1 = 0;
   ventasAll.forEach(function(v){
     if(!esDesdeCorte(v._fecha)) return;
-    if(nombresA1.indexOf(v._repartidor.toLowerCase().trim())===-1) return;
+    if(getNombresA1().indexOf(v._repartidor.toLowerCase().trim())===-1) return;
     if(repSel!=='todos' && v._repartidor!==repSel) return;
     ingresosA1 += v._valorHistorial;
   });
   document.getElementById('totalIngresosA1').innerText='$'+ingresosA1.toLocaleString('es-MX');
-  // PAGO DE NÓMINA - Solo pagos a A1 desde el corte
   var pagoNomina = 0;
   pagadosNomina.forEach(function(p){
     if(repSel!=='todos' && (p.nombre||'')!==repSel) return;
     pagoNomina += (p.total||0);
   });
   document.getElementById('totalPagoNomina').innerText='$'+pagoNomina.toLocaleString('es-MX');
-  // TOTAL INGRESOS - (Ingresos pagados + Ingresos A1) - Pago de Nómina = Total en caja
-  var totalIngresosGeneral = totalPagadoRep + ingresosA1 - pagoNomina;
+  var totalGastos = 0;
+  gastosAll.forEach(function(g){
+    if(!esDesdeCorte(g.fecha, g.timestamp)) return;
+    if(repSel!=='todos' && (g.repartidor||'')!==repSel) return;
+    if(mesSel!=='todos' && (g.fecha||'').slice(0,7)!==mesSel) return;
+    if((g.fecha||'').indexOf(yearSel)!==0) return;
+    totalGastos += (parseFloat(g.monto||g.valor||0)||0);
+  });
+  document.getElementById('totalGastos').innerText='$'+totalGastos.toLocaleString('es-MX');
+  var totalIngresosGeneral = totalPagadoRep + ingresosA1 - pagoNomina - totalGastos;
   document.getElementById('totalIngresosGeneral').innerText='$'+totalIngresosGeneral.toLocaleString('es-MX');
   renderRepartidores(filtradas); renderChart();
 }
