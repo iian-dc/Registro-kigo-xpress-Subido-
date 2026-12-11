@@ -14,7 +14,7 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
 .material-icons{font-size:20px;vertical-align:middle}
 .top{max-width:1350px;margin:0 auto;background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center}
 .btn-x{width:36px;height:36px;background:#E10600;border:none;color:#fff;border-radius:10px;font-weight:900;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.cards{max-width:1350px;margin:16px auto;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cards{max-width:1350px;margin:16px auto;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .card{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:14px;min-width:0}
 .card b{font-size:22px;display:block;margin-top:6px;white-space:nowrap}
 .card small{color:#6b7280;font-size:10px;font-weight:800}
@@ -94,8 +94,9 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
 <div class="cards">
   <div class="card" style="border-left:4px solid #4f46e5"><small>TOTAL PERSONAL EN NÓMINA</small><b id="totalPersonal">0</b><small id="subPersonal">Solo contrato Tipo A1</small></div>
   <div class="card" style="border-left:4px solid #06b6d4"><small>INGRESOS</small><b id="totalIngresos" style="color:#0891b2">$0</b><small>Desde hoy - Solo A1</small></div>
+  <div class="card" style="border-left:4px solid #E10600"><small>GASTOS</small><b id="totalGastos" style="color:#E10600">$0</b><small>Desde hoy - Solo A1</small></div>
   <div class="card" style="border-left:4px solid #111"><small>PAGO DE NÓMINA</small><b id="totalYaPagado">$0</b><small>Desde hoy</small></div>
-  <div class="card" style="border-left:4px solid #16a34a"><small>SALDO TOTAL</small><b id="totalSaldo" style="color:#16a34a">$0</b><small>Ingresos - Pago de nómina</small></div>
+  <div class="card" style="border-left:4px solid #16a34a"><small>SALDO TOTAL</small><b id="totalSaldo" style="color:#16a34a">$0</b><small>Ingresos - Gastos - Pago de nómina</small></div>
 </div>
 
 <div style="max-width:1350px;margin:0 auto 12px;background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:14px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
@@ -159,6 +160,7 @@ let pagados = [];
 let todosPagadosHistorial = {};
 let repartidoresA1 = [];
 let ingresosTotalesA1 = 0;
+let totalGastosA1 = 0;
 let callbackConfirm = null;
 
 function esA1(rep){
@@ -256,10 +258,29 @@ function calcularIngresosA1(){
     if(!isNaN(valorServicio)) ingresosTotalesA1 += valorServicio;
   });
 }
+function calcularGastosA1(){
+  totalGastosA1 = 0;
+  if(!window._gastos) return;
+  window._gastos.forEach(g=>{
+    if(!esDesdeCorte(g.fecha, g.timestamp)) return;
+    let nombreRep = (g.repartidor || '').toString().toLowerCase().trim();
+    let esA1Nombre = repartidoresA1.some(n=> n.toLowerCase().trim()===nombreRep);
+    if(!esA1Nombre && repartidoresA1.length) return;
+    let m = parseFloat(g.monto || g.valor || 0);
+    if(!isNaN(m)) totalGastosA1 += m;
+  });
+}
 db.ref('ventas').on('value', function(s){
   let data = s.val()||{};
   window._ventas = Object.values(data);
   calcularIngresosA1();
+  render();
+});
+db.ref('gastos').on('value', function(s){
+  let data = s.val()||{};
+  window._gastos = [];
+  Object.keys(data).forEach(mes=>{ Object.values(data[mes]||{}).forEach(g=> window._gastos.push(g)); });
+  calcularGastosA1();
   render();
 });
 db.ref('repartidores').on('value', function(s){
@@ -269,6 +290,7 @@ db.ref('repartidores').on('value', function(s){
   repartidoresA1.sort();
   empleados = empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1);
   calcularIngresosA1();
+  calcularGastosA1();
   render(); actualizarSelectA1();
 });
 db.ref('nomina').on('value', function(s){
@@ -313,7 +335,9 @@ function render(){
   }
   document.getElementById('totalPersonal').innerText = repartidoresA1.length;
   calcularIngresosA1();
+  calcularGastosA1();
   document.getElementById('totalIngresos').innerText = '$'+ingresosTotalesA1.toLocaleString('es-MX');
+  document.getElementById('totalGastos').innerText = '$'+totalGastosA1.toLocaleString('es-MX');
   let pagoNomina = getPagoNominaTotal();
   if(!todosPagadosHistorial[document.getElementById('mesNomina').value]){
     pagoNomina = pagados.filter(p=> esDesdeCorte(p.fecha, p.timestamp)).reduce((s,p)=> s + (p.total||0), 0);
@@ -323,7 +347,7 @@ function render(){
     if(localMes > firebaseMes) pagoNomina = pagoNomina - firebaseMes + localMes;
   }
   document.getElementById('totalYaPagado').innerText = '$'+pagoNomina.toLocaleString('es-MX');
-  let saldo = ingresosTotalesA1 - pagoNomina;
+  let saldo = ingresosTotalesA1 - totalGastosA1 - pagoNomina;
   document.getElementById('totalSaldo').innerText = '$'+saldo.toLocaleString('es-MX');
 }
 function cambiarCheck(i,campo,v){ empleados[i][campo]=v; render(); }
