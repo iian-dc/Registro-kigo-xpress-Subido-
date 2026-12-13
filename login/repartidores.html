@@ -7,6 +7,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.6.11/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.6.11/firebase-database-compat.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Manrope',sans-serif}
 body{background:#f5f5f5;zoom:0.92}
@@ -42,15 +43,24 @@ body{background:#f5f5f5;zoom:0.92}
 .modal-bg.open{display:flex}
 .modal-card{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
 .modal-card h3{font-size:14px;font-weight:800;margin-bottom:12px;text-align:center}
+.modal-card.amplia{max-width:980px;padding:22px}
+.modal-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;align-items:start}
+.modal-col{min-width:0}
+.sec-titulo{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#111;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #E10600}
+.sec-titulo .material-icons{font-size:17px;color:#E10600}
+@media(max-width:820px){.modal-cols{grid-template-columns:1fr}.modal-card.amplia{max-width:460px}}
 .foto-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:10px}
 .foto-preview{width:82px;height:82px;border-radius:50%;object-fit:cover;background:#f3f4f6;border:2px solid #e5e7eb}
-.btn-foto{border:1px dashed #e5e7eb;background:#fafafa;border-radius:999px;padding:6px 12px;font-size:10px;font-weight:700;cursor:pointer}
-.modal-card input,.modal-card select{width:100%;padding:10px 12px;border-radius:999px;border:1px solid #e5e7eb;margin-bottom:8px;font-size:12px;outline:none}
-.grid2{display:flex;gap:8px}.grid2>div{flex:1}
+.modal-cols .foto-preview{width:130px;height:130px}
+.btn-foto{border:1px dashed #e5e7eb;background:#fafafa;border-radius:999px;padding:6px 12px;font-size:10px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.btn-foto .material-icons{font-size:14px}
+.modal-card input,.modal-card select{width:100%;padding:10px 12px;border-radius:999px;border:1px solid #e5e7eb;margin-bottom:8px;font-size:12px;outline:none;background:#fff}
+.grid2{display:flex;gap:8px}.grid2>div{flex:1;min-width:0}
 .label{font-size:9px;font-weight:800;color:#6b7280;margin:4px 0 2px 6px;text-transform:uppercase}
-.modal-actions{display:flex;gap:8px;margin-top:8px}
-.btn-save{flex:1;background:#E10600;color:#fff;border-radius:999px;padding:10px;border:none;font-weight:800;cursor:pointer}
-.btn-cancel{flex:1;background:#f3f4f6;border-radius:999px;padding:10px;border:none;font-weight:700;cursor:pointer}
+.modal-actions{display:flex;gap:8px;margin-top:16px}
+.btn-save{flex:1;background:#E10600;color:#fff;border-radius:999px;padding:12px;border:none;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-cancel{flex:1;background:#f3f4f6;border-radius:999px;padding:12px;border:none;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-save .material-icons,.btn-cancel .material-icons{font-size:16px}
 .podio{display:flex;gap:10px;justify-content:center;align-items:end;margin-bottom:16px;flex-wrap:wrap}
 .podio-card{background:#fff;border-radius:14px;padding:12px 10px;width:105px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08);border:1px solid #eee}
 .podio-card.oro{order:2;border:2px solid #FFD700;box-shadow:0 0 14px rgba(255,215,0,.5);transform:scale(1.08)}
@@ -81,20 +91,45 @@ body{background:#f5f5f5;zoom:0.92}
 </div>
 </div>
 
-<div id="modalBg" class="modal-bg"><div class="modal-card">
+<div id="modalBg" class="modal-bg"><div class="modal-card amplia">
 <h3 id="modalTitle">Editar repartidor</h3>
-<div class="foto-wrap"><img id="fotoPreview" class="foto-preview" src="https://i.pravatar.cc/100"><input type="file" id="fotoInput" accept="image/*" style="display:none"><button class="btn-foto" onclick="document.getElementById('fotoInput').click()">Subir foto desde galería</button></div>
-<div class="label">Datos personales</div>
-<input id="mNombre" placeholder="Nombre completo"><input id="mTelefono" placeholder="Teléfono"><input id="mMoto" placeholder="Moto"><input id="mDomicilio" placeholder="Domicilio">
+<div class="modal-cols">
+
+<div class="modal-col">
+<div class="sec-titulo"><span class="material-icons">person</span> Datos personales</div>
+<div class="label">Nombre completo</div>
+<input id="mNombre" placeholder="Nombre completo">
+<div class="label">Teléfono</div>
+<input id="mTelefono" placeholder="Teléfono">
+<div class="label">Moto</div>
+<input id="mMoto" placeholder="Moto">
+<div class="label">Domicilio</div>
+<input id="mDomicilio" placeholder="Domicilio">
+<div class="label">INE</div>
+<input id="mIne" placeholder="INE">
+</div>
+
+<div class="modal-col">
+<div class="sec-titulo"><span class="material-icons">badge</span> Imagen y contrato</div>
+<div class="foto-wrap"><img id="fotoPreview" class="foto-preview" src="https://i.pravatar.cc/100"><input type="file" id="fotoInput" accept="image/*" style="display:none"><button class="btn-foto" onclick="document.getElementById('fotoInput').click()"><span class="material-icons">photo_camera</span> Subir foto desde galería</button></div>
 <div class="label">Tipo de contrato</div>
 <select id="mTipoContrato"><option value="">Sin contrato</option><option value="Prestación de Servicio Tipo A1">Prestación de Servicio Tipo A1</option><option value="Prestación de Servicio Tipo A2">Prestación de Servicio Tipo A2</option><option value="Término Fijo">Término Fijo</option><option value="Otro">Otro</option></select>
-<div class="label">Acceso al panel - Usuario y Contraseña</div>
+</div>
+
+<div class="modal-col">
+<div class="sec-titulo"><span class="material-icons">lock</span> Acceso al panel</div>
+<div class="label">Usuario y contraseña</div>
 <div class="grid2"><div><input id="mUsuario" placeholder="Usuario (ej: Jose)"><small style="font-size:9px;color:#E10600">Usuario para login</small></div><div><input id="mPassword" placeholder="Contraseña (ej: 1111)"><small style="font-size:9px;color:#E10600">Contraseña para login</small></div></div>
+<div class="label">Estado de actividad</div>
 <select id="mEstado"><option value="Activo">Activo</option><option value="Inactivo">Inactivo</option><option value="En descanso">En descanso</option></select>
 <div class="label">Precios de servicios (lo que se cobra en historial)</div>
 <div class="grid2"><div><input id="mPrecioMandado" type="number" placeholder="Moto Mandado - Ej 40"><small style="font-size:9px;color:#9ca3af">Precio Mandado</small></div><div><input id="mPrecioTrans" type="number" placeholder="Transporte - Ej 60"><small style="font-size:9px;color:#9ca3af">Precio Transporte</small></div></div>
+<div class="label">Servicios</div>
 <input id="mServicios" type="number" disabled style="background:#f9fafb">
-<div class="modal-actions"><button class="btn-cancel" onclick="cerrarModal()">Cancelar</button><button class="btn-save" onclick="guardarModal()">Guardar</button></div>
+</div>
+
+</div>
+<div class="modal-actions"><button class="btn-cancel" onclick="cerrarModal()"><span class="material-icons">close</span> Cancelar</button><button class="btn-save" onclick="guardarModal()"><span class="material-icons">save</span> Guardar</button></div>
 </div></div>
 
 <div id="modalDelBg" class="modal-bg"><div class="modal-card" style="text-align:center"><h3>¿Eliminar repartidor?</h3><p style="font-size:11px;color:#6b7280;margin:8px 0 14px">Esta acción no se puede deshacer</p><div class="modal-actions"><button class="btn-cancel" onclick="cerrarDel()">No</button><button class="btn-save" onclick="confirmarEliminar()">Sí, eliminar</button></div></div></div>
@@ -109,13 +144,10 @@ function getServicios(r){return conteo[(r.nombre||'').toLowerCase().trim()]||0;}
 function getTipoContrato(r){ return r.tipoContrato || r.contrato || r.tipo_contrato || ''; }
 function esA1(r){ return getTipoContrato(r)==='Prestación de Servicio Tipo A1'; }
 function esA2(r){ return getTipoContrato(r)==='Prestación de Servicio Tipo A2'; }
-// CORREGIDO A1: Si es A1 y tenía 0, queda en 0. No se le pone 40 / 60.
 function getPrecioRep(r, esTrans){
   if(!r) return 0;
   var cands = esTrans ? [r.precioTransporte, r.tarifaTransporte, r.tarifaT, r.precioTrans, r.tarifaTrans] : [r.precioMandado, r.tarifaMandado, r.tarifaM, r.precioMoto, r.tarifaMoto];
   for(var i=0;i<cands.length;i++){ if(cands[i]!=null && cands[i]!=='' && !isNaN(parseInt(cands[i]))) return parseInt(cands[i]); }
-  // Si no tiene ningún precio guardado:
-  // A1 -> 0, A2 -> valor real (0 si no hay), otros -> 40 / 60 por defecto
   if(esA1(r) || esA2(r)) return 0;
   return esTrans?60:40;
 }
@@ -134,7 +166,6 @@ function ordenEstado(r){
 }
 function cambiarTipoContrato(id, valor){
   db.ref('repartidores/'+id).update({ tipoContrato: valor, contrato: valor });
-  // CORREGIDO: Al cambiar a A1 NO se corrigen los precios a 40 / 60, se dejan en 0 si estaban en 0
 }
 function cambiarTab(t){tabActual=t;document.getElementById('tabList').classList.toggle('active',t==='list');document.getElementById('tabRank').classList.toggle('active',t==='rank');document.getElementById('tablaList').style.display=t==='list'?'table':'none';document.getElementById('rankingView').style.display=t==='rank'?'block':'none';render();}
 function render(){
@@ -159,18 +190,17 @@ function render(){
   const rankList=document.getElementById('rankList');rankList.innerHTML='';lista.slice(3).forEach((r,i)=>{const foto=r.fotoBase64||r.foto||`https://i.pravatar.cc/100?u=${r.id}`;rankList.innerHTML+=`<div style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #f3f4f6"><div style="width:26px;height:26px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px">${i+4}</div><img class="avatar" src="${foto}"><div style="flex:1"><div style="font-weight:700">${r.nombre}</div><div style="font-size:10px;color:#6b7280">${r.serviciosReales} pedidos</div></div><span class="badge-estado ${r.estado==='Inactivo'?'inactivo':'activo'}">${r.estado}</span></div>`;});
  }
 }
-function abrirModalNuevo(){editId=null;fotoBase64=null;document.getElementById('modalTitle').innerText='Agregar repartidor';['mNombre','mTelefono','mMoto','mDomicilio','mPrecioMandado','mPrecioTrans','mUsuario','mPassword'].forEach(id=>document.getElementById(id).value='');document.getElementById('mTipoContrato').value='';document.getElementById('mPrecioMandado').value=0;document.getElementById('mPrecioTrans').value=0;document.getElementById('fotoPreview').src='https://i.pravatar.cc/100?u=new';document.getElementById('modalBg').classList.add('open');}
-function abrirEditar(id){const r=repartidores.find(x=>x.id===id);if(!r)return;editId=id;fotoBase64=r.fotoBase64||null;document.getElementById('modalTitle').innerText='Editar repartidor';document.getElementById('mNombre').value=r.nombre||'';document.getElementById('mTelefono').value=r.telefono||'';document.getElementById('mMoto').value=r.moto||'';document.getElementById('mDomicilio').value=r.domicilio||'';document.getElementById('mTipoContrato').value=getTipoContrato(r);document.getElementById('mUsuario').value=r.usuario||r.user||'';document.getElementById('mPassword').value=r.contraseña||r.password||'';document.getElementById('mEstado').value=r.estado||'Activo';document.getElementById('mPrecioMandado').value=getPrecioRep(r,false);document.getElementById('mPrecioTrans').value=getPrecioRep(r,true);document.getElementById('mServicios').value=getServicios(r);document.getElementById('fotoPreview').src=r.fotoBase64||r.foto||`https://i.pravatar.cc/100?u=${r.id}`;document.getElementById('modalBg').classList.add('open');}
+function abrirModalNuevo(){editId=null;fotoBase64=null;document.getElementById('modalTitle').innerText='Agregar repartidor';['mNombre','mTelefono','mMoto','mDomicilio','mIne','mPrecioMandado','mPrecioTrans','mUsuario','mPassword','mServicios'].forEach(id=>document.getElementById(id).value='');document.getElementById('mTipoContrato').value='';document.getElementById('mEstado').value='Activo';document.getElementById('mPrecioMandado').value=0;document.getElementById('mPrecioTrans').value=0;document.getElementById('fotoPreview').src='https://i.pravatar.cc/100?u=new';document.getElementById('modalBg').classList.add('open');}
+function abrirEditar(id){const r=repartidores.find(x=>x.id===id);if(!r)return;editId=id;fotoBase64=r.fotoBase64||null;document.getElementById('modalTitle').innerText='Editar repartidor';document.getElementById('mNombre').value=r.nombre||'';document.getElementById('mTelefono').value=r.telefono||'';document.getElementById('mMoto').value=r.moto||'';document.getElementById('mDomicilio').value=r.domicilio||'';document.getElementById('mIne').value=r.ine||r.INE||'';document.getElementById('mTipoContrato').value=getTipoContrato(r);document.getElementById('mUsuario').value=r.usuario||r.user||'';document.getElementById('mPassword').value=r.contraseña||r.password||'';document.getElementById('mEstado').value=r.estado||'Activo';document.getElementById('mPrecioMandado').value=getPrecioRep(r,false);document.getElementById('mPrecioTrans').value=getPrecioRep(r,true);document.getElementById('mServicios').value=getServicios(r);document.getElementById('fotoPreview').src=r.fotoBase64||r.foto||`https://i.pravatar.cc/100?u=${r.id}`;document.getElementById('modalBg').classList.add('open');}
 function cerrarModal(){document.getElementById('modalBg').classList.remove('open');editId=null;fotoBase64=null;}
 document.getElementById('fotoInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{fotoBase64=ev.target.result;document.getElementById('fotoPreview').src=fotoBase64;};rd.readAsDataURL(f);});
 function guardarModal(){
   let tipoContrato=document.getElementById('mTipoContrato').value;
-  // CORREGIDO: Para A1 y A2 el 0 sí es válido, no se cambia a 40 / 60
   let porDefecto = (tipoContrato==='Prestación de Servicio Tipo A1' || tipoContrato==='Prestación de Servicio Tipo A2') ? 0 : 40;
   let porDefectoT = (tipoContrato==='Prestación de Servicio Tipo A1' || tipoContrato==='Prestación de Servicio Tipo A2') ? 0 : 60;
   let pm=leerPrecioInput('mPrecioMandado', porDefecto);
   let pt=leerPrecioInput('mPrecioTrans', porDefectoT);
-  const data={nombre:document.getElementById('mNombre').value.trim(),telefono:document.getElementById('mTelefono').value.trim(),moto:document.getElementById('mMoto').value.trim(),domicilio:document.getElementById('mDomicilio').value.trim(),tipoContrato:tipoContrato,contrato:tipoContrato,usuario:document.getElementById('mUsuario').value.trim(),contraseña:document.getElementById('mPassword').value.trim(),password:document.getElementById('mPassword').value.trim(),estado:document.getElementById('mEstado').value,
+  const data={nombre:document.getElementById('mNombre').value.trim(),telefono:document.getElementById('mTelefono').value.trim(),moto:document.getElementById('mMoto').value.trim(),domicilio:document.getElementById('mDomicilio').value.trim(),ine:document.getElementById('mIne').value.trim(),tipoContrato:tipoContrato,contrato:tipoContrato,usuario:document.getElementById('mUsuario').value.trim(),contraseña:document.getElementById('mPassword').value.trim(),password:document.getElementById('mPassword').value.trim(),estado:document.getElementById('mEstado').value,
   precioMandado:pm, precioTransporte:pt,
   tarifaMandado:pm, tarifaTransporte:pt,
   tarifaM:pm, tarifaT:pt};
