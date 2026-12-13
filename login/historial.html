@@ -22,7 +22,9 @@ body{background:#f5f5f5;zoom:0.88}
 .search-box{border:1px solid #e5e7eb;border-radius:999px;padding:0 12px;height:34px;display:flex;align-items:center;gap:6px;flex:1;min-width:180px;background:#f9fafb}
 .search-box input{border:none;outline:none;font-size:11.5px;width:100%;background:transparent}
 .btn-buscar{background:#111;color:#fff;border-radius:999px;border:none;padding:0 14px;height:34px;font-weight:700;font-size:11px;cursor:pointer}
-.total-ped{background:#E10600;color:#fff;border-radius:999px;padding:7px 14px;font-size:11px;font-weight:800}
+.total-ped{background:#E10600;color:#fff;border-radius:999px;padding:7px 14px;font-size:11px;font-weight:800;white-space:nowrap}
+.top-totales{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.total-ing{background:#16a34a;color:#fff;border-radius:999px;padding:7px 14px;font-size:11px;font-weight:800;white-space:nowrap}
 .table-wrap{overflow-x:auto;padding:0}
 .table{width:100%;border-collapse:collapse;min-width:1020px}
 .table th{font-size:10px;font-weight:800;color:#6b7280;text-transform:uppercase;padding:10px 8px;background:#fafafa;border-bottom:1px solid #e5e7eb;white-space:nowrap;text-align:left}
@@ -44,7 +46,7 @@ body{background:#f5f5f5;zoom:0.88}
 </style>
 </head>
 <body>
-<div class="top"><div style="display:flex;gap:10px;align-items:center"><button class="btn-x" onclick="location.href='admin.html'">✕</button><div><div><div class="logo-text">Kigo <span class="red">X</span>press</div><div class="logo-sub">LA SOLUCIÓN A TU ALCANCE</div></div></div></div><div class="total-ped" id="totalPed">Total: 0</div></div>
+<div class="top"><div style="display:flex;gap:10px;align-items:center"><button class="btn-x" onclick="location.href='admin.html'">✕</button><div><div><div class="logo-text">Kigo <span class="red">X</span>press</div><div class="logo-sub">LA SOLUCIÓN A TU ALCANCE</div></div></div></div><div class="top-totales"><div class="total-ped" id="totalPed">Total: 0</div><div class="total-ing" id="totalIngresos">Ingresos: $0</div></div></div>
 <div class="main">
 <div class="head-sec"><div><h1 style="font-size:14px;font-weight:800">Historial de pedidos</h1><p style="font-size:11px;color:#6b7280">Valor = servicio | Pago = tarifa congelada por pedido</p></div><button class="btn-buscar" style="background:#fff;color:#111;border:1px solid #e5e7eb" onclick="location.reload()">Actualizar</button></div>
 <div class="filters"><div class="inp-f"><input type="date" id="fIni"><input type="date" id="fFin" style="margin-left:4px;border-left:1px solid #eee;padding-left:6px"></div><div class="inp-f"><select id="fMes"><option value="">Mes</option><option value="1">Enero</option><option value="2">Feb</option><option value="3">Mar</option><option value="4">Abr</option><option value="5">May</option><option value="6">Jun</option><option value="7">Jul</option><option value="8">Ago</option><option value="9">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dic</option></select></div><div class="inp-f"><select id="fRepartidor"><option value="">Todos los repartidores</option></select></div><div class="search-box"><input id="fBuscar" placeholder="Buscar aliado..."></div><button class="btn-buscar" onclick="aplicarFiltros()">Buscar</button></div>
@@ -84,7 +86,6 @@ function poblarFiltroRepartidor(){
   sel.innerHTML = '<option value="">Todos los repartidores</option>' + lista.map(n=>`<option value="${n}">${n}</option>`).join('');
   if(lista.includes(valorActual)) sel.value = valorActual;
 }
-// CORREGIDO - LEE TODOS LOS NOMBRES DE PRECIO QUE USA REPARTIDORES / ADMIN
 function leerPrecioRep(rep, esTrans){
   if(!rep) return null;
   var cands = esTrans ? [rep.tarifaTransporte, rep.tarifaT, rep.precioTransporte, rep.tarifaTrans, rep.precioTrans] : [rep.tarifaMandado, rep.tarifaM, rep.precioMandado, rep.tarifaMoto, rep.precioMoto];
@@ -92,13 +93,10 @@ function leerPrecioRep(rep, esTrans){
   return null;
 }
 function getTarifaCongelada(v){
-  // 1. Si el pedido ya tiene tarifa congelada, esa manda y no cambia
   if(v.tarifaCongelada!=null && v.tarifaCongelada!=='' && !isNaN(parseFloat(v.tarifaCongelada))) return parseFloat(v.tarifaCongelada);
-  // 2. Si admin lo guardó como pagaKigo / pagaKigoBase / pago, esa es su tarifa
   if(v.pagaKigo!=null && v.pagaKigo!=='' && !isNaN(parseFloat(v.pagaKigo))) return parseFloat(v.pagaKigo);
   if(v.pagaKigoBase!=null && v.pagaKigoBase!=='' && !isNaN(parseFloat(v.pagaKigoBase))) return parseFloat(v.pagaKigoBase);
   if(v.pago!=null && v.pago!=='' && !isNaN(parseFloat(v.pago)) && parseFloat(v.pago)>0) return parseFloat(v.pago);
-  // 3. Pedido viejo sin tarifa guardada: usa el precio ACTUAL del repartidor
   var actual = getTarifaActualParaNuevo(v.repartidor, v.tipo);
   if(actual!=null) return actual;
   var esTrans=(v.tipo||'').toLowerCase().includes('trans');
@@ -175,6 +173,8 @@ function render(){
  tbody.innerHTML='';
  const slice=filtradas.slice((pagina-1)*porPag, pagina*porPag);
  document.getElementById('totalPed').innerText=`Total: ${filtradas.length} pedidos`;
+ var ingresos=filtradas.reduce(function(suma,v){ return suma + (parseFloat(v.precio||v.valor||0)||0); },0);
+ document.getElementById('totalIngresos').innerText='Ingresos: $'+ingresos.toLocaleString('es-MX',{maximumFractionDigits:0});
  document.getElementById('footerInfo').innerText=`Mostrando ${slice.length} de ${filtradas.length}`;
  document.getElementById('pagNum').innerText=pagina;
  if(slice.length===0){
