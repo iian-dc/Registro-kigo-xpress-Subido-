@@ -84,6 +84,14 @@ body{background:#f5f5f5;zoom:0.92}
 .aviso-texto .material-icons{font-size:15px;color:#E10600}
 .btn-aviso{width:100%;background:#E10600;color:#fff;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 .btn-aviso .material-icons{font-size:16px}
+.aviso-card.ancha{max-width:720px;text-align:left;padding:22px}
+.ine-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:640px){.ine-cols{grid-template-columns:1fr}}
+.ine-info-foto{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#f3f4f6;border:2px solid #e5e7eb;display:block;margin:0 auto 10px}
+.ine-dato{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #f3f4f6;font-size:12px}
+.ine-dato span{color:#6b7280;font-weight:700;white-space:nowrap}
+.ine-dato b{text-align:right;word-break:break-word}
+.ine-notif{text-align:center;padding-top:6px}
 </style>
 </head>
 <body>
@@ -155,6 +163,31 @@ body{background:#f5f5f5;zoom:0.92}
   </div>
 </div>
 
+<div class="aviso-bg" id="ineInactivaBg">
+  <div class="aviso-card ancha">
+    <div class="ine-cols">
+      <div>
+        <div class="sec-titulo"><span class="material-icons">person</span> Ya tenemos registro de esta persona</div>
+        <img id="ineFoto" class="ine-info-foto" src="https://i.pravatar.cc/100">
+        <div class="ine-dato"><span>Nombre</span><b id="ineNombre">-</b></div>
+        <div class="ine-dato"><span>Teléfono</span><b id="ineTelefono">-</b></div>
+        <div class="ine-dato"><span>Moto</span><b id="ineMoto">-</b></div>
+        <div class="ine-dato"><span>Domicilio</span><b id="ineDomicilio">-</b></div>
+        <div class="ine-dato"><span>INE</span><b id="ineNumero">-</b></div>
+        <div class="ine-dato"><span>Tipo de contrato</span><b id="ineContrato">-</b></div>
+        <div class="ine-dato"><span>Usuario</span><b id="ineUsuario">-</b></div>
+        <div class="ine-dato"><span>Estado</span><b id="ineEstado" style="color:#E10600">Inactivo</b></div>
+      </div>
+      <div class="ine-notif">
+        <div class="aviso-ico"><span class="material-icons">person_off</span></div>
+        <div class="aviso-titulo">No puede trabajar con nosotros</div>
+        <div style="font-size:13px;color:#6b7280;line-height:1.5;margin-bottom:16px">Esta persona ya está registrada y se encuentra <b style="color:#E10600">inactiva</b>.<br>No se puede guardar de nuevo.</div>
+        <button class="btn-aviso" onclick="cerrarIneInactiva()"><span class="material-icons">check</span> Entendido</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig); const db=firebase.database();
@@ -196,6 +229,19 @@ function mostrarAviso(titulo, lineas, icono){
 }
 function cerrarAviso(){ document.getElementById('avisoBg').classList.remove('show'); }
 function normalizarIne(v){ return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+function mostrarIneInactiva(r){
+  document.getElementById('ineFoto').src=r.fotoBase64||r.foto||('https://i.pravatar.cc/100?u='+r.id);
+  document.getElementById('ineNombre').innerText=r.nombre||'-';
+  document.getElementById('ineTelefono').innerText=r.telefono||'-';
+  document.getElementById('ineMoto').innerText=r.moto||'-';
+  document.getElementById('ineDomicilio').innerText=r.domicilio||'-';
+  document.getElementById('ineNumero').innerText=r.ine||r.INE||'-';
+  document.getElementById('ineContrato').innerText=getTipoContrato(r)||'-';
+  document.getElementById('ineUsuario').innerText=r.usuario||r.user||'-';
+  document.getElementById('ineEstado').innerText=r.estado||'Inactivo';
+  document.getElementById('ineInactivaBg').classList.add('show');
+}
+function cerrarIneInactiva(){ document.getElementById('ineInactivaBg').classList.remove('show'); }
 function cambiarTab(t){tabActual=t;document.getElementById('tabList').classList.toggle('active',t==='list');document.getElementById('tabRank').classList.toggle('active',t==='rank');document.getElementById('tablaList').style.display=t==='list'?'table':'none';document.getElementById('rankingView').style.display=t==='rank'?'block':'none';render();}
 function render(){
  let lista=[...repartidores].map(r=>({...r,serviciosReales:getServicios(r)}));
@@ -268,11 +314,15 @@ function guardarModal(){
     var elIne=document.getElementById('mIne');
     elIne.style.borderColor='#E10600';
     elIne.style.boxShadow='0 0 0 2px rgba(225,6,0,.15)';
-    mostrarAviso('INE duplicada', [
-      'Este número de INE ya está registrado',
-      'Ya pertenece a: <b>'+(duplicado.nombre||'otro repartidor')+'</b>',
-      'No se puede guardar con una INE repetida'
-    ], 'badge');
+    if(duplicado.estado==='Inactivo'){
+      mostrarIneInactiva(duplicado);
+    } else {
+      mostrarAviso('INE duplicada', [
+        'Este número de INE ya está registrado',
+        'Ya pertenece a: <b>'+(duplicado.nombre||'otro repartidor')+'</b>',
+        'No se puede guardar con una INE repetida'
+      ], 'badge');
+    }
     return;
   }
   if(fotoBase64)data.fotoBase64=fotoBase64;
