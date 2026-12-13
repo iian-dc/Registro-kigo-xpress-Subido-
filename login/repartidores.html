@@ -190,7 +190,7 @@ function render(){
   const rankList=document.getElementById('rankList');rankList.innerHTML='';lista.slice(3).forEach((r,i)=>{const foto=r.fotoBase64||r.foto||`https://i.pravatar.cc/100?u=${r.id}`;rankList.innerHTML+=`<div style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #f3f4f6"><div style="width:26px;height:26px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px">${i+4}</div><img class="avatar" src="${foto}"><div style="flex:1"><div style="font-weight:700">${r.nombre}</div><div style="font-size:10px;color:#6b7280">${r.serviciosReales} pedidos</div></div><span class="badge-estado ${r.estado==='Inactivo'?'inactivo':'activo'}">${r.estado}</span></div>`;});
  }
 }
-function abrirModalNuevo(){editId=null;fotoBase64=null;document.getElementById('modalTitle').innerText='Agregar repartidor';['mNombre','mTelefono','mMoto','mDomicilio','mIne','mPrecioMandado','mPrecioTrans','mUsuario','mPassword','mServicios'].forEach(id=>document.getElementById(id).value='');document.getElementById('mTipoContrato').value='';document.getElementById('mEstado').value='Activo';document.getElementById('mPrecioMandado').value=0;document.getElementById('mPrecioTrans').value=0;document.getElementById('fotoPreview').src='https://i.pravatar.cc/100?u=new';document.getElementById('modalBg').classList.add('open');}
+function abrirModalNuevo(){editId=null;fotoBase64=null;document.getElementById('modalTitle').innerText='Agregar repartidor';['mNombre','mTelefono','mMoto','mDomicilio','mIne','mPrecioMandado','mPrecioTrans','mUsuario','mPassword','mServicios'].forEach(id=>{var el=document.getElementById(id);el.value='';el.style.borderColor='#e5e7eb';el.style.boxShadow='none';});document.getElementById('mTipoContrato').value='';document.getElementById('mTipoContrato').style.borderColor='#e5e7eb';document.getElementById('mEstado').value='Activo';document.getElementById('mPrecioMandado').value=0;document.getElementById('mPrecioTrans').value=0;document.getElementById('fotoPreview').src='https://i.pravatar.cc/100?u=new';document.getElementById('modalBg').classList.add('open');}
 function abrirEditar(id){const r=repartidores.find(x=>x.id===id);if(!r)return;editId=id;fotoBase64=r.fotoBase64||null;document.getElementById('modalTitle').innerText='Editar repartidor';document.getElementById('mNombre').value=r.nombre||'';document.getElementById('mTelefono').value=r.telefono||'';document.getElementById('mMoto').value=r.moto||'';document.getElementById('mDomicilio').value=r.domicilio||'';document.getElementById('mIne').value=r.ine||r.INE||'';document.getElementById('mTipoContrato').value=getTipoContrato(r);document.getElementById('mUsuario').value=r.usuario||r.user||'';document.getElementById('mPassword').value=r.contraseña||r.password||'';document.getElementById('mEstado').value=r.estado||'Activo';document.getElementById('mPrecioMandado').value=getPrecioRep(r,false);document.getElementById('mPrecioTrans').value=getPrecioRep(r,true);document.getElementById('mServicios').value=getServicios(r);document.getElementById('fotoPreview').src=r.fotoBase64||r.foto||`https://i.pravatar.cc/100?u=${r.id}`;document.getElementById('modalBg').classList.add('open');}
 function cerrarModal(){document.getElementById('modalBg').classList.remove('open');editId=null;fotoBase64=null;}
 document.getElementById('fotoInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{fotoBase64=ev.target.result;document.getElementById('fotoPreview').src=fotoBase64;};rd.readAsDataURL(f);});
@@ -204,7 +204,37 @@ function guardarModal(){
   precioMandado:pm, precioTransporte:pt,
   tarifaMandado:pm, tarifaTransporte:pt,
   tarifaM:pm, tarifaT:pt};
-  if(!data.nombre)return alert('Nombre requerido');if(!data.usuario)return alert('Usuario requerido');if(!data.contraseña)return alert('Contraseña requerida');if(fotoBase64)data.fotoBase64=fotoBase64;if(editId){db.ref('repartidores/'+editId).update(data).then(()=>cerrarModal());}else{db.ref('repartidores').push(data).then(()=>cerrarModal());}
+  var obligatorios=[
+    {id:'mNombre', nombre:'Nombre completo', valor:data.nombre},
+    {id:'mTelefono', nombre:'Teléfono', valor:data.telefono},
+    {id:'mMoto', nombre:'Moto', valor:data.moto},
+    {id:'mDomicilio', nombre:'Domicilio', valor:data.domicilio},
+    {id:'mIne', nombre:'INE', valor:data.ine},
+    {id:'mTipoContrato', nombre:'Tipo de contrato', valor:data.tipoContrato},
+    {id:'mUsuario', nombre:'Usuario', valor:data.usuario},
+    {id:'mPassword', nombre:'Contraseña', valor:data.contraseña},
+    {id:'mEstado', nombre:'Estado de actividad', valor:data.estado}
+  ];
+  var faltan=[];
+  obligatorios.forEach(function(c){
+    var el=document.getElementById(c.id);
+    if(!c.valor){
+      faltan.push(c.nombre);
+      el.style.borderColor='#E10600';
+      el.style.boxShadow='0 0 0 2px rgba(225,6,0,.15)';
+    } else {
+      el.style.borderColor='#e5e7eb';
+      el.style.boxShadow='none';
+    }
+  });
+  if(faltan.length){
+    alert('No se puede guardar. Te falta llenar:\n\n- ' + faltan.join('\n- '));
+    document.getElementById(obligatorios.find(function(c){ return !c.valor; }).id).focus();
+    return;
+  }
+  if(fotoBase64)data.fotoBase64=fotoBase64;
+  if(editId){db.ref('repartidores/'+editId).update(data).then(()=>cerrarModal());}
+  else{db.ref('repartidores').push(data).then(()=>cerrarModal());}
 }
 function abrirEliminar(id){deleteId=id;document.getElementById('modalDelBg').classList.add('open');}
 function cerrarDel(){document.getElementById('modalDelBg').classList.remove('open');deleteId=null;}
