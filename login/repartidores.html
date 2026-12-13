@@ -72,6 +72,18 @@ body{background:#f5f5f5;zoom:0.92}
 .badge-a2{background:#fef3c7;color:#92400e}
 .precio-mandado{font-weight:800;color:#ff0033}
 .precio-transporte{font-weight:800;color:#111;background:#ffe600;border-radius:6px;padding:4px 8px;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle}
+.aviso-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:200;padding:18px}
+.aviso-bg.show{display:flex}
+.aviso-card{background:#fff;border-radius:20px;width:100%;max-width:360px;padding:24px 22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:avisoPop .25s ease}
+@keyframes avisoPop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.aviso-ico{width:56px;height:56px;border-radius:50%;background:#fee2e2;color:#E10600;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.aviso-ico .material-icons{font-size:28px}
+.aviso-titulo{font-size:17px;font-weight:800;margin-bottom:8px}
+.aviso-texto{font-size:13px;color:#6b7280;line-height:1.5;text-align:left;margin-bottom:16px}
+.aviso-texto div{display:flex;align-items:center;gap:7px;padding:3px 0}
+.aviso-texto .material-icons{font-size:15px;color:#E10600}
+.btn-aviso{width:100%;background:#E10600;color:#fff;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-aviso .material-icons{font-size:16px}
 </style>
 </head>
 <body>
@@ -134,6 +146,15 @@ body{background:#f5f5f5;zoom:0.92}
 
 <div id="modalDelBg" class="modal-bg"><div class="modal-card" style="text-align:center"><h3>¿Eliminar repartidor?</h3><p style="font-size:11px;color:#6b7280;margin:8px 0 14px">Esta acción no se puede deshacer</p><div class="modal-actions"><button class="btn-cancel" onclick="cerrarDel()">No</button><button class="btn-save" onclick="confirmarEliminar()">Sí, eliminar</button></div></div></div>
 
+<div class="aviso-bg" id="avisoBg">
+  <div class="aviso-card">
+    <div class="aviso-ico"><span class="material-icons" id="avisoIcono">warning</span></div>
+    <div class="aviso-titulo" id="avisoTitulo">Te falta llenar</div>
+    <div class="aviso-texto" id="avisoTexto"></div>
+    <button class="btn-aviso" onclick="cerrarAviso()"><span class="material-icons">check</span> Entendido</button>
+  </div>
+</div>
+
 <script>
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig); const db=firebase.database();
@@ -167,6 +188,14 @@ function ordenEstado(r){
 function cambiarTipoContrato(id, valor){
   db.ref('repartidores/'+id).update({ tipoContrato: valor, contrato: valor });
 }
+function mostrarAviso(titulo, lineas, icono){
+  document.getElementById('avisoTitulo').innerText=titulo;
+  document.getElementById('avisoIcono').innerText=icono||'warning';
+  document.getElementById('avisoTexto').innerHTML=lineas.map(function(l){ return '<div><span class="material-icons">error</span><span>'+l+'</span></div>'; }).join('');
+  document.getElementById('avisoBg').classList.add('show');
+}
+function cerrarAviso(){ document.getElementById('avisoBg').classList.remove('show'); }
+function normalizarIne(v){ return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
 function cambiarTab(t){tabActual=t;document.getElementById('tabList').classList.toggle('active',t==='list');document.getElementById('tabRank').classList.toggle('active',t==='rank');document.getElementById('tablaList').style.display=t==='list'?'table':'none';document.getElementById('rankingView').style.display=t==='rank'?'block':'none';render();}
 function render(){
  let lista=[...repartidores].map(r=>({...r,serviciosReales:getServicios(r)}));
@@ -228,8 +257,22 @@ function guardarModal(){
     }
   });
   if(faltan.length){
-    alert('No se puede guardar. Te falta llenar:\n\n- ' + faltan.join('\n- '));
-    document.getElementById(obligatorios.find(function(c){ return !c.valor; }).id).focus();
+    mostrarAviso('Te falta llenar', faltan, 'warning');
+    return;
+  }
+  var ineNormalizada=normalizarIne(data.ine);
+  var duplicado=repartidores.find(function(r){
+    return r.id!==editId && normalizarIne(r.ine||r.INE||'')===ineNormalizada && ineNormalizada!=='';
+  });
+  if(duplicado){
+    var elIne=document.getElementById('mIne');
+    elIne.style.borderColor='#E10600';
+    elIne.style.boxShadow='0 0 0 2px rgba(225,6,0,.15)';
+    mostrarAviso('INE duplicada', [
+      'Este número de INE ya está registrado',
+      'Ya pertenece a: <b>'+(duplicado.nombre||'otro repartidor')+'</b>',
+      'No se puede guardar con una INE repetida'
+    ], 'badge');
     return;
   }
   if(fotoBase64)data.fotoBase64=fotoBase64;
