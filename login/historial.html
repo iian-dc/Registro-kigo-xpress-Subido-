@@ -10,8 +10,8 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Manrope',sans-serif}
 body{background:#f5f5f5;zoom:0.88}
-.top{height:56px;background:#111;display:flex;align-items:center;justify-content:space-between;padding:0 14px;position:sticky;top:0;z-index:50}
-.btn-x{width:32px;height:32px;background:#E10600;border:none;color:#fff;border-radius:8px;font-weight:800;cursor:pointer}
+.top{min-height:56px;background:#111;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;position:sticky;top:0;z-index:50;gap:10px;flex-wrap:wrap}
+.btn-x{width:32px;height:32px;background:#E10600;border:none;color:#fff;border-radius:8px;font-weight:800;cursor:pointer;flex-shrink:0}
 .logo-text{color:#fff;font-weight:800;font-size:14px}.red{color:#E10600}.logo-sub{color:#a3a3a3;font-size:8px}
 .main{padding:10px}
 .head-sec,.filters,.table-wrap{background:#fff;border-radius:12px;padding:10px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
@@ -22,9 +22,9 @@ body{background:#f5f5f5;zoom:0.88}
 .search-box{border:1px solid #e5e7eb;border-radius:999px;padding:0 12px;height:34px;display:flex;align-items:center;gap:6px;flex:1;min-width:180px;background:#f9fafb}
 .search-box input{border:none;outline:none;font-size:11.5px;width:100%;background:transparent}
 .btn-buscar{background:#111;color:#fff;border-radius:999px;border:none;padding:0 14px;height:34px;font-weight:700;font-size:11px;cursor:pointer}
-.total-ped{background:#E10600;color:#fff;border-radius:999px;padding:7px 14px;font-size:11px;font-weight:800;white-space:nowrap}
-.top-totales{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.total-ing{background:#16a34a;color:#fff;border-radius:999px;padding:7px 14px;font-size:11px;font-weight:800;white-space:nowrap}
+.top-totales{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-left:auto}
+.total-ped{background:#E10600 !important;color:#fff !important;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:800;white-space:nowrap}
+.total-ing{background:#16a34a !important;color:#fff !important;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:800;white-space:nowrap}
 .table-wrap{overflow-x:auto;padding:0}
 .table{width:100%;border-collapse:collapse;min-width:1020px}
 .table th{font-size:10px;font-weight:800;color:#6b7280;text-transform:uppercase;padding:10px 8px;background:#fafafa;border-bottom:1px solid #e5e7eb;white-space:nowrap;text-align:left}
@@ -41,12 +41,12 @@ body{background:#f5f5f5;zoom:0.88}
 .footer-table{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:10px;color:#94a3b8;border-top:1px solid #eee}
 .pag{display:flex;gap:4px}.pag button{width:24px;height:24px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;cursor:pointer}.pag button.active{background:#E10600;color:#fff;border-color:#E10600}
 .aviso-slide{display:none;justify-content:center;font-size:10px;color:#E10600;font-weight:700;padding:4px 0 8px}
-@media(max-width:768px){.filters{flex-direction:column;align-items:stretch}.inp-f,.search-box{width:100%}.aviso-slide{display:flex!important}}
+@media(max-width:768px){.filters{flex-direction:column;align-items:stretch}.inp-f,.search-box{width:100%}.aviso-slide{display:flex!important}.top-totales{width:100%;margin-left:0}.total-ped,.total-ing{flex:1;text-align:center}}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:100;padding:14px}.modal-bg.open{display:flex}.modal{background:#fff;border-radius:14px;padding:14px;width:100%;max-width:360px}.modal input,.modal select{width:100%;padding:9px 12px;border-radius:999px;border:1px solid #e5e7eb;margin-bottom:8px;font-size:12px}.modal-actions{display:flex;gap:6px;justify-content:flex-end}.btn-save{background:#E10600;color:#fff;border-radius:999px;padding:8px 14px;border:none;font-weight:700;cursor:pointer}.btn-cancel{background:#f3f4f6;border-radius:999px;padding:8px 14px;border:none}
 </style>
 </head>
 <body>
-<div class="top"><div style="display:flex;gap:10px;align-items:center"><button class="btn-x" onclick="location.href='admin.html'">✕</button><div><div><div class="logo-text">Kigo <span class="red">X</span>press</div><div class="logo-sub">LA SOLUCIÓN A TU ALCANCE</div></div></div></div><div class="top-totales"><div class="total-ped" id="totalPed">Total: 0</div><div class="total-ing" id="totalIngresos">Ingresos: $0</div></div></div>
+<div class="top"><div style="display:flex;gap:10px;align-items:center"><button class="btn-x" onclick="location.href='admin.html'">✕</button><div><div><div class="logo-text">Kigo <span class="red">X</span>press</div><div class="logo-sub">LA SOLUCIÓN A TU ALCANCE</div></div></div></div><div class="top-totales"><div class="total-ped" id="totalPed">Total: 0 pedidos</div><div class="total-ing" id="totalIngresos">Ingresos: $0</div></div></div>
 <div class="main">
 <div class="head-sec"><div><h1 style="font-size:14px;font-weight:800">Historial de pedidos</h1><p style="font-size:11px;color:#6b7280">Valor = servicio | Pago = tarifa congelada por pedido</p></div><button class="btn-buscar" style="background:#fff;color:#111;border:1px solid #e5e7eb" onclick="location.reload()">Actualizar</button></div>
 <div class="filters"><div class="inp-f"><input type="date" id="fIni"><input type="date" id="fFin" style="margin-left:4px;border-left:1px solid #eee;padding-left:6px"></div><div class="inp-f"><select id="fMes"><option value="">Mes</option><option value="1">Enero</option><option value="2">Feb</option><option value="3">Mar</option><option value="4">Abr</option><option value="5">May</option><option value="6">Jun</option><option value="7">Jul</option><option value="8">Ago</option><option value="9">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dic</option></select></div><div class="inp-f"><select id="fRepartidor"><option value="">Todos los repartidores</option></select></div><div class="search-box"><input id="fBuscar" placeholder="Buscar aliado..."></div><button class="btn-buscar" onclick="aplicarFiltros()">Buscar</button></div>
