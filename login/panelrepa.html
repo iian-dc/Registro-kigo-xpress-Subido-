@@ -61,6 +61,15 @@ body{background:#f6f7f9}
 .modal.open{display:block;transform:translate(-50%,-50%) scale(1)}
 .gasto-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f3f4f6}
 .gasto-item:last-child{border:none}
+.inactiva-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:10000;padding:18px}
+.inactiva-bg.show{display:flex}
+.inactiva-card{background:#fff;border-radius:20px;width:100%;max-width:360px;padding:26px 22px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:inactivaPop .25s ease}
+@keyframes inactivaPop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.inactiva-ico{width:60px;height:60px;border-radius:50%;background:#fee2e2;color:#E10600;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.inactiva-ico .material-icons{font-size:30px}
+.inactiva-titulo{font-size:19px;font-weight:800;margin-bottom:8px}
+.inactiva-texto{font-size:13.5px;color:#6b7280;line-height:1.5;margin-bottom:18px}
+.btn-wa-inactiva{width:100%;height:46px;background:#25D366;border:none;border-radius:12px;color:#fff;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 @media(max-width:600px){
   .top{padding:10px 12px;gap:10px}
   .top-info{gap:10px}
@@ -193,6 +202,15 @@ body{background:#f6f7f9}
   </div>
 </div>
 
+<div class="inactiva-bg" id="inactivaBg">
+  <div class="inactiva-card">
+    <div class="inactiva-ico"><span class="material-icons">person_off</span></div>
+    <div class="inactiva-titulo">Cuenta inactiva</div>
+    <div class="inactiva-texto">Tu cuenta se encuentra inactiva.<br>Comunícate con el desarrollador.</div>
+    <a class="btn-wa-inactiva" id="btnWaInactiva" href="#" target="_blank"><span class="material-icons" style="font-size:19px">chat</span> WhatsApp</a>
+  </div>
+</div>
+
 <script>
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig);
@@ -280,7 +298,40 @@ function buscarPorNombre(){
 }
 function openConfig(){ document.getElementById('modalConfig').classList.add('open'); document.getElementById('modalBg').classList.add('open'); }
 function closeConfig(){ document.getElementById('modalConfig').classList.remove('open'); document.getElementById('modalBg').classList.remove('open'); }
+function esCuentaInactiva(r){
+  if(!r) return false;
+  if(r.bloqueado===true) return true;
+  var valores=[r.activo, r.estado, r.status, r.activoStatus];
+  for(var i=0;i<valores.length;i++){
+    var v=valores[i];
+    if(v===undefined || v===null || v==='') continue;
+    if(v===false) return true;
+    if(typeof v==='number' && v===0) return true;
+    if(typeof v==='string'){
+      var t=v.toLowerCase().trim();
+      if(t==='false'||t==='inactivo'||t==='inactiva'||t==='inactive'||t==='0'||t==='no'||t==='bloqueado'||t==='bloqueada') return true;
+    }
+  }
+  return false;
+}
+function verificarCuentaInactiva(){
+  var bg=document.getElementById('inactivaBg');
+  if(esCuentaInactiva(repartidorActual)){
+    var nombre=(repartidorActual && repartidorActual.nombre) || repartidorNombre || '';
+    var msg='Hola, soy '+nombre+'. Mi cuenta de repartidor aparece inactiva, ¿me puedes ayudar?';
+    document.getElementById('btnWaInactiva').href='https://wa.me/524182371993?text='+encodeURIComponent(msg);
+    bg.classList.add('show');
+  } else {
+    bg.classList.remove('show');
+  }
+}
 function iniciar(){
+  verificarCuentaInactiva();
+  if(repartidorKey){
+    db.ref('repartidores/'+repartidorKey).on('value', function(s){
+      if(s.val()){ repartidorActual=s.val(); verificarCuentaInactiva(); }
+    });
+  }
   document.getElementById('pNombre').innerText=repartidorActual.nombre||'Repartidor';
   document.getElementById('pMoto').innerText=repartidorActual.moto||'';
   let tipo = getTipoContrato();
@@ -377,12 +428,10 @@ function cargarNominaA1(){
       });
     });
     historial.sort((a,b)=> (b.fecha||'').localeCompare(a.fecha||'') || (b.timestamp||0)-(a.timestamp||0));
-    // CORREGIDO - Suma lo que REALMENTE se pagó en Nómina, no lo de Por pagar
     let valorSab=0, auxSab=0, valorDom=0, auxDom=0, totalPagado=0;
     historial.forEach(p=>{
       let dias = parseInt(p.dias||0) || ((p.sabado?1:0)+(p.domingo?1:0)) || 1;
       let valorPorDia = dias>0 ? (parseFloat(p.base||0)/dias) : 0;
-      // Si no viene base, usa total - auxilio repartido
       if(!valorPorDia && p.total){
         let auxT = parseFloat(p.auxilio||0);
         valorPorDia = dias>0 ? (parseFloat(p.total)-auxT)/dias : 0;
@@ -397,11 +446,8 @@ function cargarNominaA1(){
       }
       totalPagado += parseFloat(p.total||0);
     });
-    // Total ingresos = suma de los 4
     let totalIngresos = valorSab + auxSab + valorDom + auxDom;
-    // Si por redondeo no cuadra, usa el total pagado real
     if(Math.abs(totalIngresos - totalPagado) > 1 && totalPagado>0){
-      // Ajusta: el total real es el que manda
       totalIngresos = totalPagado;
     }
     nominaA1Actual = { vd: valorSab>0 ? valorSab : 150, valorSab:valorSab, auxSab:auxSab, valorDom:valorDom, auxDom:auxDom, total:totalIngresos, pagado:totalPagado };
