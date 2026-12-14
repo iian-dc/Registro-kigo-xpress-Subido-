@@ -30,7 +30,6 @@ body{background:#111;min-height:100vh;display:flex;align-items:center;justify-co
 <div class="card">
   <div class="logo">Kigo <span>X</span>press</div>
   <div class="sub">Ingresa para girar la ruleta y ganar tu premio</div>
-
   <div id="vistaLogin">
     <div class="lbl">Número de WhatsApp</div>
     <input id="numero" class="input" type="tel" placeholder="Tu número de WhatsApp">
@@ -39,7 +38,6 @@ body{background:#111;min-height:100vh;display:flex;align-items:center;justify-co
     <button class="btn" onclick="ingresar()">Ingresar</button>
     <div class="error" id="error"></div>
   </div>
-
   <div id="vistaRuleta" class="oculto">
     <div class="ruleta-wrap"><div class="flecha"></div><canvas id="ruleta" width="300" height="300"></canvas></div>
     <button class="btn" id="btnGirar" onclick="girar()">Girar la ruleta</button>
@@ -50,79 +48,62 @@ body{background:#111;min-height:100vh;display:flex;align-items:center;justify-co
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
-
-// AQUÍ CAMBIAS LOS PREMIOS DE LA RULETA
 const PREMIOS = ['Envío gratis','10% de descuento','20% de descuento','50% de descuento','Envío gratis','Sorpresa Kigo'];
 const COLORES = ['#E10600','#111111','#facc15','#16a34a','#E10600','#111111'];
-
 let clienteActual = null;
 let girando = false;
-
 function hoyISO(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function soloDigitos(v){ return (v||'').replace(/\D/g,''); }
-
 function ingresar(){
-  let numero = soloDigitos(document.getElementById('numero').value);
-  let contrasena = document.getElementById('contrasena').value.trim();
-  let error = document.getElementById('error');
-  error.innerText = '';
-  if(!numero || !contrasena){ error.innerText='Completa tu número y contraseña'; return; }
-  db.ref('sorteos').once('value', function(snap){
-    let val = snap.val() || {};
-    let lista = Object.entries(val).map(function(e){ return Object.assign({id:e[0]}, e[1]); });
-    let encontrado = lista.find(function(s){ return soloDigitos(s.numero)===numero && s.contrasena===contrasena; });
-    if(!encontrado){ error.innerText='Número o contraseña incorrectos'; return; }
+  let numero=soloDigitos(document.getElementById('numero').value);
+  let contrasena=document.getElementById('contrasena').value.trim();
+  let error=document.getElementById('error');
+  let token=new URLSearchParams(location.search).get('p') || '';
+  error.innerText='';
+  if(!token){ error.innerText='Este link no es válido. Pide tu link de participación.'; return; }
+  if(!numero||!contrasena){ error.innerText='Completa tu número y contraseña'; return; }
+  db.ref('sorteos').once('value',function(snap){
+    let val=snap.val()||{};
+    let lista=Object.entries(val).map(function(e){ return Object.assign({id:e[0]},e[1]); });
+    let encontrado=lista.find(function(s){ return s.participacionToken===token; });
+    if(!encontrado){ error.innerText='Este link no es válido'; return; }
+    if(soloDigitos(encontrado.numero)!==numero || encontrado.contrasena!==contrasena){ error.innerText='Número o contraseña incorrectos para este link'; return; }
     if(encontrado.estado==='pagado'){ error.innerText='Ya obtuviste tu premio: '+(encontrado.premio||''); return; }
-    if(encontrado.fechaLimite < hoyISO()){ error.innerText='Tu fecha límite ya pasó'; return; }
-    clienteActual = encontrado;
+    if(encontrado.fechaLimite<hoyISO()){ error.innerText='Tu fecha límite ya pasó'; return; }
+    clienteActual=encontrado;
     document.getElementById('vistaLogin').classList.add('oculto');
     document.getElementById('vistaRuleta').classList.remove('oculto');
     dibujarRuleta();
   });
 }
 function dibujarRuleta(){
-  let c = document.getElementById('ruleta');
-  let ctx = c.getContext('2d');
-  let n = PREMIOS.length;
-  let ang = (Math.PI*2)/n;
+  let ctx=document.getElementById('ruleta').getContext('2d');
+  let n=PREMIOS.length, ang=(Math.PI*2)/n;
   for(let i=0;i<n;i++){
-    ctx.beginPath();
-    ctx.moveTo(150,150);
-    ctx.arc(150,150,150,i*ang,(i+1)*ang);
-    ctx.fillStyle = COLORES[i % COLORES.length];
-    ctx.fill();
-    ctx.save();
-    ctx.translate(150,150);
-    ctx.rotate(i*ang + ang/2);
-    ctx.textAlign='right';
-    ctx.fillStyle='#fff';
-    ctx.font='bold 13px Manrope, sans-serif';
-    ctx.fillText(PREMIOS[i], 138, 5);
-    ctx.restore();
+    ctx.beginPath(); ctx.moveTo(150,150); ctx.arc(150,150,150,i*ang,(i+1)*ang);
+    ctx.fillStyle=COLORES[i%COLORES.length]; ctx.fill();
+    ctx.save(); ctx.translate(150,150); ctx.rotate(i*ang+ang/2);
+    ctx.textAlign='right'; ctx.fillStyle='#fff'; ctx.font='bold 13px Manrope, sans-serif';
+    ctx.fillText(PREMIOS[i],138,5); ctx.restore();
   }
   ctx.beginPath(); ctx.arc(150,150,34,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
   ctx.fillStyle='#E10600'; ctx.font='800 13px Manrope, sans-serif'; ctx.textAlign='center';
   ctx.fillText('KIGO',150,155);
 }
 function girar(){
-  if(girando || !clienteActual) return;
-  girando = true;
-  document.getElementById('btnGirar').disabled = true;
-  let n = PREMIOS.length;
-  let indice = Math.floor(Math.random()*n);
-  let premio = PREMIOS[indice];
-  let gradosPorPremio = 360/n;
-  let destino = 360*6 + (360 - (indice*gradosPorPremio + gradosPorPremio/2)) - 90;
-  document.getElementById('ruleta').style.transform = 'rotate('+destino+'deg)';
+  if(girando||!clienteActual) return;
+  girando=true;
+  document.getElementById('btnGirar').disabled=true;
+  let n=PREMIOS.length;
+  let indice=Math.floor(Math.random()*n);
+  let premio=PREMIOS[indice];
+  let grados=360/n;
+  let destino=360*6+(360-(indice*grados+grados/2))-90;
+  document.getElementById('ruleta').style.transform='rotate('+destino+'deg)';
   setTimeout(function(){
-    db.ref('sorteos/'+clienteActual.id).update({
-      premio: premio,
-      estado: 'pagado',
-      fechaEntrega: hoyISO(),
-      timestampEntrega: Date.now()
-    });
-    document.getElementById('premioTxt').innerText = '¡Ganaste: '+premio+'!';
-  }, 5200);
+    db.ref('sorteos/'+clienteActual.id).update({premio:premio,estado:'pagado',fechaEntrega:hoyISO(),timestampEntrega:Date.now()});
+    document.getElementById('premioTxt').innerText='¡Ganaste: '+premio+'!';
+  },5200);
 }
 </script>
 </body>
