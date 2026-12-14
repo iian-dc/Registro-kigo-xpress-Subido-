@@ -50,13 +50,17 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
 .ranking-filtros{display:flex;gap:6px;margin-top:10px}
 .ranking-filtros .input{flex:1;min-width:0;height:34px;font-size:12px}
 .ranking-lista{margin-top:8px}
-.ranking-row{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid #f3f4f6}
+.ranking-item{border-bottom:1px solid #f3f4f6;padding:7px 4px}
+.ranking-row{display:flex;align-items:center;gap:8px}
 .ranking-pos{width:22px;height:22px;border-radius:50%;background:#111;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .ranking-nombre{flex:1;min-width:0;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ranking-nombre small{display:block;color:#6b7280;font-size:10px;font-weight:700}
 .ranking-total{font-size:12px;font-weight:800;color:#E10600;white-space:nowrap;text-align:right}
 .ranking-total small{display:block;color:#6b7280;font-size:9px;font-weight:800}
 .btn-aplicar{height:30px;padding:0 10px;border:none;border-radius:8px;background:#16a34a;color:#fff;font-weight:800;font-size:11px;cursor:pointer;flex-shrink:0}
+.ranking-tel{display:flex;gap:6px;margin-top:6px;padding-left:30px}
+.ranking-tel .input{flex:1;min-width:0;height:32px;font-size:12px}
+.btn-guardar-tel{height:32px;padding:0 10px;border:none;border-radius:8px;background:#111;color:#fff;font-weight:800;font-size:11px;cursor:pointer;flex-shrink:0}
 .ranking-paginas{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px}
 .ranking-paginas .btn{height:32px;flex:1}
 .ranking-paginas span{font-size:11px;font-weight:800;color:#6b7280;white-space:nowrap}
@@ -92,7 +96,7 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
     </div>
     <div class="card" style="margin-top:12px">
       <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">leaderboard</span> Clientes con más pedidos</h3>
-      <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Del historial de pedidos, de mayor a menor.</p>
+      <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Del historial de pedidos, de mayor a menor. Registra el teléfono de cada cliente para que pueda consultar sus pedidos.</p>
       <div class="ranking-filtros">
         <select id="filtroPeriodo" class="input" onchange="cambiarFiltro()">
           <option value="general">General</option>
@@ -144,6 +148,8 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 let sorteos = [];
 let historialPedidos = [];
+let telefonosGuardados = {};
+let paginaActualRanking = [];
 let paginaRanking = 1;
 let premiosRuleta = [
   {nombre:'1 envío gratis',activo:true,estado:'verde'},{nombre:'$20 de descuento',activo:true,estado:'verde'},
@@ -160,6 +166,26 @@ function normalizarPremios(val){
 }
 function hoyISO(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function formatFecha(f){ if(!f) return ''; let p=f.split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : f; }
+function claveCliente(nombre){
+  return (nombre||'').toString().trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+}
+function soloDigitos(valor){
+  let d=(valor||'').toString().replace(/\D/g,'');
+  if(d.length===12 && d.startsWith('52')) d=d.slice(2);
+  if(d.length===13 && d.startsWith('521')) d=d.slice(3);
+  return d;
+}
+function guardarTelefonoCliente(i){
+  let c=paginaActualRanking[i];
+  if(!c) return;
+  let telefono=soloDigitos(document.getElementById('telRanking'+i).value);
+  if(telefono.length!==10){ alert('Escribe el número de teléfono a 10 dígitos'); return; }
+  let clave=claveCliente(c.nombre);
+  if(!clave){ alert('Este cliente no tiene nombre para ligar el teléfono'); return; }
+  db.ref('clientesTelefonos/'+clave).set({nombre:c.nombre,telefono:telefono,timestamp:Date.now()}).then(function(){
+    alert('Teléfono guardado para '+c.nombre+': '+telefono);
+  });
+}
 function linkParticipacion(s){
   if(!s.participacionToken) return '';
   return location.origin + location.pathname.replace(/[^/]*$/, '') + 'sorteo-cliente.html?p=' + s.participacionToken;
@@ -263,7 +289,12 @@ function rankingClientes(){
     if(telefono) mapa[clave].telefono=telefono;
     mapa[clave].total++;
   });
-  return Object.values(mapa).sort(function(a,b){ return b.total-a.total; });
+  let lista=Object.values(mapa);
+  lista.forEach(function(c){
+    let guardado=telefonosGuardados[claveCliente(c.nombre)];
+    if(guardado && guardado.telefono) c.telefono=guardado.telefono;
+  });
+  return lista.sort(function(a,b){ return b.total-a.total; });
 }
 function renderRanking(){
   let lista=rankingClientes();
@@ -271,12 +302,15 @@ function renderRanking(){
   if(paginaRanking>totalPaginas) paginaRanking=totalPaginas;
   let inicio=(paginaRanking-1)*10;
   let pagina=lista.slice(inicio,inicio+10);
+  paginaActualRanking=pagina;
   document.getElementById('vacioRanking').style.display=pagina.length?'none':'block';
   document.getElementById('listaRanking').innerHTML=pagina.map(function(c,i){
-    return '<div class="ranking-row"><span class="ranking-pos">'+(inicio+i+1)+'</span>'
+    return '<div class="ranking-item"><div class="ranking-row"><span class="ranking-pos">'+(inicio+i+1)+'</span>'
       +'<span class="ranking-nombre">'+c.nombre+(c.telefono&&c.telefono!==c.nombre?'<small>'+c.telefono+'</small>':'')+'</span>'
       +'<span class="ranking-total">'+c.total+'<small>pedidos</small></span>'
-      +'<button class="btn-aplicar" onclick="aplicarCliente(\''+(c.telefono||c.nombre).replace(/'/g,'')+'\')">Aplicar</button></div>';
+      +'<button class="btn-aplicar" onclick="aplicarCliente(\''+(c.telefono||c.nombre).replace(/'/g,'')+'\')">Aplicar</button></div>'
+      +'<div class="ranking-tel"><input id="telRanking'+i+'" class="input" type="tel" inputmode="numeric" placeholder="Teléfono del cliente" value="'+(c.telefono||'').replace(/"/g,'')+'">'
+      +'<button class="btn-guardar-tel" onclick="guardarTelefonoCliente('+i+')">Guardar</button></div></div>';
   }).join('');
   document.getElementById('txtPagina').innerText='Página '+paginaRanking+' de '+totalPaginas;
   document.getElementById('btnPaginaAnterior').disabled=paginaRanking<=1;
@@ -331,6 +365,7 @@ db.ref('sorteosConfig/premios').on('value',function(snap){
   if(val && Object.values(val).length) premiosRuleta=normalizarPremios(val);
 });
 db.ref('sorteos').on('value',function(snap){ let val=snap.val()||{}; sorteos=Object.entries(val).map(function(e){ return Object.assign({id:e[0]},e[1]); }); render(); });
+db.ref('clientesTelefonos').on('value',function(snap){ telefonosGuardados=snap.val()||{}; renderRanking(); });
 let fuentesHistorial={};
 function actualizarHistorial(){
   let orden=['historialPedidos','historial_pedidos','pedidos','ordenes','ventas'];
