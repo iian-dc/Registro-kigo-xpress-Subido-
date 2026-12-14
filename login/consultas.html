@@ -68,6 +68,11 @@ const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", auth
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const META = 15;
+const LLAVE = '9fK2x7Qp4mZ8vR3tY6wN1bH5sD0jL4cF';
+if (new URLSearchParams(location.search).get('k') !== LLAVE) {
+  document.body.innerHTML = '<div style="max-width:480px;margin:40px auto;background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:24px;text-align:center;font-weight:800">Link no válido</div>';
+  throw new Error('Link no válido');
+}
 
 function soloDigitos(valor){
   let d = (valor || '').toString().replace(/\D/g, '');
