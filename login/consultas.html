@@ -12,7 +12,8 @@
 body{background:#f6f7f9;padding:14px;color:#111}
 .wrap{max-width:480px;margin:0 auto}
 .top{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px}
-.btn-x{width:36px;height:36px;background:#E10600;border:none;color:#fff;border-radius:10px;font-weight:900;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.btn-x{width:36px;height:36px;background:#E10600;border:none;color:#fff;border-radius:10px;font-weight:900;font-size:16px;cursor:pointer;display:none;align-items:center;justify-content:center;flex-shrink:0}
+.btn-x.show{display:flex}
 .card{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:18px 16px;margin-top:12px}
 .lbl{font-size:11px;font-weight:800;color:#6b7280;margin:0 0 5px;text-transform:uppercase;letter-spacing:.4px}
 .input{width:100%;height:48px;border:1.5px solid #e5e7eb;border-radius:12px;padding:0 14px;font-weight:800;font-size:18px;outline:none;background:#fff;text-align:center;letter-spacing:1px}
@@ -21,8 +22,9 @@ body{background:#f6f7f9;padding:14px;color:#111}
 .btn:disabled{opacity:.4;cursor:default}
 .resultado{display:none;text-align:center;margin-top:18px}
 .resultado.show{display:block}
-.total-num{font-size:56px;font-weight:900;line-height:1;color:#E10600}
-.total-txt{font-size:13px;font-weight:800;color:#6b7280;margin-top:4px}
+.total-caja{background:#fef2f2;border:1px solid #fecaca;border-radius:16px;padding:18px 12px}
+.total-num{font-size:64px;font-weight:900;line-height:1;color:#E10600}
+.total-txt{font-size:14px;font-weight:800;color:#111;margin-top:6px;text-transform:capitalize}
 .barra{height:14px;background:#f3f4f6;border-radius:999px;margin-top:16px;overflow:hidden}
 .barra-fill{height:100%;background:#16a34a;border-radius:999px;width:0;transition:width .5s ease}
 .faltan{font-size:14px;font-weight:800;margin-top:12px;line-height:1.45}
@@ -35,13 +37,16 @@ body{background:#f6f7f9;padding:14px;color:#111}
 .admin small{display:block;color:#6b7280;font-weight:700;font-size:12px;margin-top:3px}
 .fechas{margin-top:10px}
 .fechas span{display:inline-block;background:#f3f4f6;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800;margin:0 4px 6px 0}
+.general{display:none;margin-top:16px;border-top:1px solid #f3f4f6;padding-top:14px;text-align:center}
+.general.show{display:block}
+.general small{color:#6b7280;font-weight:800;font-size:13px}
 .pie{text-align:center;font-size:11px;color:#9ca3af;font-weight:700;margin-top:14px;line-height:1.5}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <button class="btn-x" onclick="location.href='admin.html'">✕</button>
+    <button class="btn-x" id="btnX" onclick="location.href='admin.html'">✕</button>
     <div>
       <h1 style="font-size:18px;font-weight:900">🎄 Consultas</h1>
       <small style="color:#6b7280;font-weight:700">Consulta cuántos pedidos llevas este mes</small>
@@ -56,10 +61,16 @@ body{background:#f6f7f9;padding:14px;color:#111}
     <div class="error" id="error"></div>
 
     <div class="resultado" id="resultado">
-      <div class="total-num" id="totalMes">0</div>
-      <div class="total-txt" id="totalTxt">pedidos en diciembre</div>
+      <div class="total-caja">
+        <div class="total-num" id="totalMes">0</div>
+        <div class="total-txt" id="totalTxt">pedidos en diciembre</div>
+      </div>
       <div class="barra"><div class="barra-fill" id="barraFill"></div></div>
       <div class="faltan" id="faltan"></div>
+
+      <div class="general" id="general">
+        <small id="generalTxt"></small>
+      </div>
 
       <div class="admin" id="admin">
         <h4>Solo visible para ti (admin)</h4>
@@ -78,7 +89,11 @@ const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", auth
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const META = 15;
-const esAdmin = localStorage.getItem('kigo_rol') === 'admin' || new URLSearchParams(location.search).get('admin') === '1';
+// Ruta del cliente: consultas.html?cliente=kigo-xpress-2026 (botón de sorteos)
+// Ruta tuya: consultas.html (botón del admin)
+const esCliente = new URLSearchParams(location.search).has('cliente');
+const esAdmin = !esCliente && (localStorage.getItem('kigo_rol') === 'admin' || new URLSearchParams(location.search).get('admin') === '1');
+if (esAdmin) document.getElementById('btnX').classList.add('show');
 
 function soloDigitos(valor){
   let d = (valor || '').toString().replace(/\D/g, '');
@@ -135,6 +150,11 @@ async function consultar(){
     document.getElementById('faltan').innerText = total >= META
       ? '🎁 ¡Ya tienes tu giro en la Ruleta Ganadora! Mándanos un WhatsApp para reclamarlo.'
       : 'Llevas ' + total + ' de ' + META + ', te faltan ' + (META - total) + ' para tu giro en la Ruleta Ganadora 🎡';
+
+    if (esCliente) {
+      document.getElementById('generalTxt').innerText = 'Total general en el historial: ' + delCliente.length + ' pedidos · Este mes: ' + total;
+      document.getElementById('general').classList.add('show');
+    }
 
     if (esAdmin) {
       document.getElementById('adminNombre').innerText = 'Cliente: ' + cliente.nombre + ' · ' + telefono;
