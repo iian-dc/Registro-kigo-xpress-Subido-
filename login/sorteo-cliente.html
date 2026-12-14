@@ -27,7 +27,7 @@ body{background:#fff;min-height:100vh;display:flex;align-items:center;justify-co
 .error{color:#E10600;font-size:12px;font-weight:800;margin-top:12px;min-height:16px}
 .ruleta-wrap{position:relative;width:300px;height:300px;margin:10px auto}
 .flecha{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid #111;z-index:2}
-#ruleta{width:300px;height:300px;border-radius:50%;transition:transform 5s cubic-bezier(.12,.8,.08,1);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#ruleta{width:300px;height:300px;border-radius:50%;transition:transform 8s cubic-bezier(.12,.8,.08,1);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .premio{font-size:20px;font-weight:800;color:#16a34a;margin-top:14px;min-height:26px}
 .oculto{display:none}
 </style>
@@ -151,13 +151,13 @@ function girar(){
   let premio=PREMIOS[indice].nombre;
   let grados=360/n;
   let dentroDelPremio=grados*0.2 + Math.random()*grados*0.6;
-  let destino=360*6+(360-(indice*grados+dentroDelPremio))-90;
+  let destino=360*10+(360-(indice*grados+dentroDelPremio))-90;
   document.getElementById('ruleta').style.transform='rotate('+destino+'deg)';
   setTimeout(function(){
     db.ref('sorteos/'+clienteActual.id).update({premio:premio,estado:'pagado',fechaEntrega:hoyISO(),timestampEntrega:Date.now()});
     document.getElementById('premioTxt').innerText='¡Ganaste: '+premio+'!';
     dispararConfeti();
-  },5200);
+  },8200);
 }
 </script>
 </body>
