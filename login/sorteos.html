@@ -22,14 +22,15 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
 .btn{height:38px;padding:0 14px;border-radius:10px;border:none;font-weight:800;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .btn-rojo{background:#E10600;color:#fff;width:100%;margin-top:14px;height:42px;font-size:13px}
 .btn-verde{background:#16a34a;color:#fff}
+.btn-negro{background:#111;color:#fff}
 .btn-gris{background:#f3f4f6;color:#111}
 .item{border:1px solid #eef0f3;border-radius:12px;padding:10px;margin-top:10px;background:#fff}
 .item b{font-size:13px}
-.item small{display:block;color:#6b7280;font-weight:700;font-size:11px;margin-top:3px;line-height:1.4}
+.item small{display:block;color:#6b7280;font-weight:700;font-size:11px;margin-top:3px;line-height:1.4;word-break:break-all}
 .pill{padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;display:inline-block;margin-top:6px}
 .pill-activo{background:#dcfce7;color:#166534}
 .pill-pagado{background:#111;color:#fff}
-.acciones{display:flex;gap:6px;margin-top:10px}
+.acciones{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .acciones .btn{flex:1;height:34px}
 .vacio{font-size:12px;color:#999;text-align:center;padding:18px 8px;font-weight:700}
 @media(max-width:1100px){.wrap{grid-template-columns:1fr}}
@@ -75,6 +76,10 @@ const db = firebase.database();
 let sorteos = [];
 function hoyISO(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function formatFecha(f){ if(!f) return ''; let p=f.split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : f; }
+function linkParticipacion(s){
+  if(!s.participacionToken) return '';
+  return location.origin + location.pathname.replace(/[^/]*$/, '') + 'sorteo-cliente.html?p=' + s.participacionToken;
+}
 function registrar(){
   let numero=document.getElementById('numero').value.trim();
   let contrasena=document.getElementById('contrasena').value.trim();
@@ -83,6 +88,33 @@ function registrar(){
   db.ref('sorteos').push({numero:numero,contrasena:contrasena,fechaLimite:fechaLimite,estado:'activo',fechaRegistro:hoyISO(),timestamp:Date.now()}).then(function(){
     document.getElementById('numero').value=''; document.getElementById('contrasena').value=''; document.getElementById('fechaLimite').value='';
   });
+}
+function generarParticipacion(id){
+  let s=sorteos.find(function(x){ return x.id===id; });
+  if(!s) return;
+  if(s.participacionToken){ copiarLink(id); return; }
+  let token='';
+  let letras='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  for(let i=0;i<16;i++) token+=letras[Math.floor(Math.random()*letras.length)];
+  db.ref('sorteos/'+id).update({participacionToken:token}).then(function(){
+    s.participacionToken=token;
+    copiarLink(id);
+    render();
+  });
+}
+function copiarLink(id){
+  let s=sorteos.find(function(x){ return x.id===id; });
+  if(!s || !s.participacionToken) return;
+  let link=linkParticipacion(s);
+  if(navigator.clipboard){ navigator.clipboard.writeText(link); }
+  alert('Link de participación copiado:\n'+link);
+}
+function enviarWhatsApp(id){
+  let s=sorteos.find(function(x){ return x.id===id; });
+  if(!s || !s.participacionToken) return;
+  let numero=(s.numero||'').replace(/\D/g,'');
+  let texto=encodeURIComponent('¡Hola! Participa en el sorteo de Kigo Xpress 🎁\nEntra a tu link personal:\n'+linkParticipacion(s)+'\nTu contraseña es: '+s.contrasena);
+  window.open('https://wa.me/'+numero+'?text='+texto,'_blank');
 }
 function marcarPagado(id){ db.ref('sorteos/'+id).update({estado:'pagado',fechaEntrega:hoyISO(),timestampEntrega:Date.now()}); }
 function eliminar(id){ if(confirm('¿Eliminar este registro?')) db.ref('sorteos/'+id).remove(); }
@@ -94,7 +126,11 @@ function render(){
   pagados.sort(function(a,b){ return (b.timestampEntrega||0)-(a.timestampEntrega||0); });
   document.getElementById('vacioActivos').style.display=activos.length?'none':'block';
   document.getElementById('listaActivos').innerHTML=activos.map(function(s){
-    return '<div class="item"><b>'+s.numero+'</b><small>Contraseña: '+s.contrasena+'</small><small>Fecha límite: '+formatFecha(s.fechaLimite)+'</small><span class="pill pill-activo">Activo</span><div class="acciones"><button class="btn btn-verde" onclick="marcarPagado(\''+s.id+'\')">Ya obtuvo su premio</button><button class="btn btn-gris" style="flex:0 0 42px" onclick="eliminar(\''+s.id+'\')">X</button></div></div>';
+    let link=s.participacionToken ? '<small>Link: '+linkParticipacion(s)+'</small>' : '';
+    let btnLink=s.participacionToken
+      ? '<button class="btn btn-negro" onclick="copiarLink(\''+s.id+'\')">Copiar link</button><button class="btn btn-verde" onclick="enviarWhatsApp(\''+s.id+'\')">Enviar por WhatsApp</button>'
+      : '<button class="btn btn-negro" onclick="generarParticipacion(\''+s.id+'\')">Generar participación</button>';
+    return '<div class="item"><b>'+s.numero+'</b><small>Contraseña: '+s.contrasena+'</small><small>Fecha límite: '+formatFecha(s.fechaLimite)+'</small>'+link+'<span class="pill pill-activo">Activo</span><div class="acciones">'+btnLink+'</div><div class="acciones"><button class="btn btn-verde" onclick="marcarPagado(\''+s.id+'\')">Ya obtuvo su premio</button><button class="btn btn-gris" style="flex:0 0 42px" onclick="eliminar(\''+s.id+'\')">X</button></div></div>';
   }).join('');
   document.getElementById('vacioPagados').style.display=pagados.length?'none':'block';
   document.getElementById('listaPagados').innerHTML=pagados.map(function(s){
