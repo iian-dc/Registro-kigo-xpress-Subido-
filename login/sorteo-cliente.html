@@ -71,10 +71,10 @@ const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", auth
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 let PREMIOS = [
-  {nombre:'1 envío gratis',activo:true},{nombre:'$100 pesos',activo:true},
-  {nombre:'3 envíos gratis',activo:true},{nombre:'$300 pesos',activo:true},
-  {nombre:'5 envíos gratis',activo:true},{nombre:'$500 pesos',activo:true},
-  {nombre:'10 envíos gratis',activo:true},{nombre:'$1,000 pesos',activo:true}
+  {nombre:'1 envío gratis',activo:true,estado:'verde'},{nombre:'$20 de descuento',activo:true,estado:'verde'},
+  {nombre:'Envío a mitad de precio',activo:true,estado:'verde'},{nombre:'1 bebida gratis',activo:true,estado:'verde'},
+  {nombre:'2 envíos gratis',activo:true,estado:'verde'},{nombre:'$50 de descuento',activo:false,estado:'rojo'},
+  {nombre:'5 envíos gratis',activo:false,estado:'rojo'},{nombre:'$500 pesos',activo:false,estado:'rojo'}
 ];
 const COLORES = ['#E10600','#111111','#facc15','#16a34a','#E10600','#111111','#2563eb','#9333ea'];
 let clienteActual = null;
@@ -84,6 +84,7 @@ let fechaHoraGanado = '';
 let esAdmin = new URLSearchParams(location.search).get('admin')==='1';
 let audioCtx = null;
 let parpadeo = null;
+let rotacionActual = 0;
 function hoyISO(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function soloDigitos(v){ return (v||'').replace(/\D/g,''); }
 function limpiar(id){ let el=document.getElementById(id); el.value=''; el.focus(); }
@@ -109,9 +110,10 @@ function sonidoRuleta(destino,grados){
     audioCtx=audioCtx || new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==='suspended') audioCtx.resume();
   }catch(e){ return; }
-  let totalTics=Math.floor(destino/grados);
+  let recorrido=destino-rotacionActual;
+  let totalTics=Math.floor(recorrido/grados);
   for(let k=1;k<=totalTics;k++){
-    let fraccion=(k*grados)/destino;
+    let fraccion=(k*grados)/recorrido;
     let t=1-Math.pow(1-fraccion,0.25);
     setTimeout(tic,t*8000);
   }
@@ -153,7 +155,9 @@ db.ref('sorteosConfig/premios').on('value',function(snap){
   let val=snap.val();
   if(val && Object.values(val).length){
     PREMIOS=Object.values(val).map(function(p){
-      return typeof p==='string' ? {nombre:p,activo:true} : {nombre:p.nombre||'',activo:p.activo!==false};
+      if(typeof p==='string') return {nombre:p,activo:true,estado:'verde'};
+      let estado=p.estado || (p.activo===false ? 'rojo' : 'verde');
+      return {nombre:p.nombre||'',activo:estado!=='rojo',estado:estado};
     });
   }
   if(clienteActual && !girando) dibujarRuleta();
@@ -207,21 +211,34 @@ function dibujarRuleta(indiceGanador,encendido){
 }
 function girar(){
   if(girando||!clienteActual) return;
-  let indicesVerdes=PREMIOS.map(function(p,i){ return p.activo ? i : -1; }).filter(function(i){ return i>=0; });
-  if(!indicesVerdes.length) return;
+  let indicesPosibles=PREMIOS.map(function(p,i){ return p.estado!=='rojo' ? i : -1; }).filter(function(i){ return i>=0; });
+  if(!indicesPosibles.length) return;
   girando=true;
   clearInterval(parpadeo);
   dibujarRuleta();
+  document.getElementById('premioTxt').innerText='';
+  document.getElementById('btnCompartir').classList.add('oculto');
   document.getElementById('btnGirar').disabled=true;
   let n=PREMIOS.length;
-  let indice=indicesVerdes[Math.floor(Math.random()*indicesVerdes.length)];
+  let indice=indicesPosibles[Math.floor(Math.random()*indicesPosibles.length)];
   let premio=PREMIOS[indice].nombre;
+  let esOtraOportunidad=PREMIOS[indice].estado==='azul';
   let grados=360/n;
   let dentroDelPremio=grados*0.2 + Math.random()*grados*0.6;
-  let destino=360*10+(360-(indice*grados+dentroDelPremio))-90;
-  document.getElementById('ruleta').style.transform='rotate('+destino+'deg)';
+  let base=Math.ceil(rotacionActual/360)*360;
+  let destino=base+360*10+(360-(indice*grados+dentroDelPremio))-90;
   sonidoRuleta(destino,grados);
+  document.getElementById('ruleta').style.transform='rotate('+destino+'deg)';
+  rotacionActual=destino;
   setTimeout(function(){
+    resaltarGanador(indice);
+    if(esOtraOportunidad){
+      document.getElementById('premioTxt').style.color='#2563eb';
+      document.getElementById('premioTxt').innerText='¡Otra oportunidad! Gira de nuevo';
+      girando=false;
+      document.getElementById('btnGirar').disabled=false;
+      return;
+    }
     let ahora=new Date();
     premioGanado=premio;
     fechaHoraGanado=String(ahora.getDate()).padStart(2,'0')+'/'+String(ahora.getMonth()+1).padStart(2,'0')+'/'+ahora.getFullYear()
@@ -229,9 +246,9 @@ function girar(){
     if(!esAdmin){
       db.ref('sorteos/'+clienteActual.id).update({premio:premio,estado:'pagado',fechaEntrega:hoyISO(),timestampEntrega:Date.now()});
     }
+    document.getElementById('premioTxt').style.color='#16a34a';
     document.getElementById('premioTxt').innerText='¡Ganaste: '+premio+'!';
     document.getElementById('btnCompartir').classList.remove('oculto');
-    resaltarGanador(indice);
     dispararConfeti();
     if(esAdmin){
       girando=false;
