@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Consultas - Kigo Xpress</title>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Manrope',sans-serif}
+body{background:#f6f7f9;padding:14px;color:#111}
+.wrap{max-width:480px;margin:0 auto}
+.top{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px}
+.btn-x{width:36px;height:36px;background:#E10600;border:none;color:#fff;border-radius:10px;font-weight:900;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:18px 16px;margin-top:12px}
+.lbl{font-size:11px;font-weight:800;color:#6b7280;margin:0 0 5px;text-transform:uppercase;letter-spacing:.4px}
+.input{width:100%;height:48px;border:1.5px solid #e5e7eb;border-radius:12px;padding:0 14px;font-weight:800;font-size:18px;outline:none;background:#fff;text-align:center;letter-spacing:1px}
+.input:focus{border-color:#E10600}
+.btn{width:100%;height:48px;margin-top:12px;border:none;border-radius:12px;background:#E10600;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.resultado{display:none;text-align:center;margin-top:18px}
+.resultado.show{display:block}
+.total-num{font-size:56px;font-weight:900;line-height:1;color:#E10600}
+.total-txt{font-size:13px;font-weight:800;color:#6b7280;margin-top:4px}
+.barra{height:14px;background:#f3f4f6;border-radius:999px;margin-top:16px;overflow:hidden}
+.barra-fill{height:100%;background:#16a34a;border-radius:999px;width:0;transition:width .5s ease}
+.faltan{font-size:14px;font-weight:800;margin-top:12px;line-height:1.45}
+.error{display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:12px;padding:12px;font-size:13px;font-weight:700;margin-top:14px;text-align:center;line-height:1.45}
+.error.show{display:block}
+.admin{display:none;margin-top:16px;border-top:1px solid #f3f4f6;padding-top:14px;text-align:left}
+.admin.show{display:block}
+.admin h4{font-size:11px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+.admin p{font-size:13px;font-weight:700;margin-top:5px;line-height:1.45}
+.admin small{display:block;color:#6b7280;font-weight:700;font-size:12px;margin-top:3px}
+.fechas{margin-top:10px}
+.fechas span{display:inline-block;background:#f3f4f6;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800;margin:0 4px 6px 0}
+.pie{text-align:center;font-size:11px;color:#9ca3af;font-weight:700;margin-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="btn-x" onclick="location.href='admin.html'">✕</button>
+    <div>
+      <h1 style="font-size:18px;font-weight:900">🎄 Consultas</h1>
+      <small style="color:#6b7280;font-weight:700">Consulta cuántos pedidos llevas este mes</small>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="lbl">Tu número de WhatsApp</div>
+    <input id="telefono" class="input" type="tel" inputmode="numeric" placeholder="418 123 4567" maxlength="15">
+    <button class="btn" id="btnConsultar" onclick="consultar()">Consultar mis pedidos</button>
+
+    <div class="error" id="error"></div>
+
+    <div class="resultado" id="resultado">
+      <div class="total-num" id="totalMes">0</div>
+      <div class="total-txt" id="totalTxt">pedidos en diciembre</div>
+      <div class="barra"><div class="barra-fill" id="barraFill"></div></div>
+      <div class="faltan" id="faltan"></div>
+
+      <div class="admin" id="admin">
+        <h4>Solo visible para ti (admin)</h4>
+        <p id="adminNombre"></p>
+        <small id="adminGeneral"></small>
+        <div class="fechas" id="adminFechas"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="pie">Acumula 15 pedidos hasta el 31 de diciembre<br>y gana 1 giro en la Ruleta Ganadora 🎡</p>
+</div>
+
+<script>
+const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const META = 15;
+const esAdmin = localStorage.getItem('kigo_rol') === 'admin' || new URLSearchParams(location.search).get('admin') === '1';
+
+function soloDigitos(valor){
+  let d = (valor || '').toString().replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('52')) d = d.slice(2);
+  if (d.length === 13 && d.startsWith('521')) d = d.slice(3);
+  return d;
+}
+function claveCliente(nombre){
+  return (nombre || '').toString().trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+}
+function mesActual(){
+  let d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function nombreMes(){
+  return new Date().toLocaleDateString('es-MX', { month: 'long' });
+}
+function mostrarError(texto){
+  let e = document.getElementById('error');
+  e.innerText = texto;
+  e.classList.add('show');
+  document.getElementById('resultado').classList.remove('show');
+}
+async function consultar(){
+  let telefono = soloDigitos(document.getElementById('telefono').value);
+  document.getElementById('error').classList.remove('show');
+  if (telefono.length !== 10) { mostrarError('Escribe tu número de WhatsApp a 10 dígitos.'); return; }
+
+  let btn = document.getElementById('btnConsultar');
+  btn.disabled = true;
+  btn.innerText = 'Consultando...';
+
+  try {
+    let snapTel = await db.ref('clientesTelefonos').once('value');
+    let telefonos = snapTel.val() || {};
+    let cliente = Object.values(telefonos).find(function(c){ return soloDigitos(c.telefono) === telefono; });
+
+    if (!cliente) {
+      mostrarError('Este número todavía no está registrado. Mándanos un WhatsApp al 418 237 1993 para registrarlo y que puedas consultar tus pedidos.');
+      return;
+    }
+
+    let snapVentas = await db.ref('ventas').once('value');
+    let ventas = Object.values(snapVentas.val() || {});
+    let clave = claveCliente(cliente.nombre);
+    let delCliente = ventas.filter(function(v){ return claveCliente(v.cliente) === clave; });
+    let mes = mesActual();
+    let delMes = delCliente.filter(function(v){ return (v.fecha || '').toString().slice(0, 7) === mes; });
+    let total = delMes.length;
+
+    document.getElementById('totalMes').innerText = total;
+    document.getElementById('totalTxt').innerText = (total === 1 ? 'pedido en ' : 'pedidos en ') + nombreMes();
+    document.getElementById('barraFill').style.width = Math.min(100, total / META * 100) + '%';
+    document.getElementById('faltan').innerText = total >= META
+      ? '🎁 ¡Ya tienes tu giro en la Ruleta Ganadora! Mándanos un WhatsApp para reclamarlo.'
+      : 'Llevas ' + total + ' de ' + META + ', te faltan ' + (META - total) + ' para tu giro en la Ruleta Ganadora 🎡';
+
+    if (esAdmin) {
+      document.getElementById('adminNombre').innerText = 'Cliente: ' + cliente.nombre + ' · ' + telefono;
+      document.getElementById('adminGeneral').innerText = 'Total general en el historial: ' + delCliente.length + ' pedidos · Este mes: ' + total;
+      let fechas = delMes.map(function(v){ return (v.fecha || '').toString().slice(0, 10); }).filter(Boolean).sort();
+      document.getElementById('adminFechas').innerHTML = fechas.map(function(f){
+        let p = f.split('-');
+        return '<span>' + p[2] + '/' + p[1] + '/' + p[0] + '</span>';
+      }).join('');
+      document.getElementById('admin').classList.add('show');
+    }
+
+    document.getElementById('resultado').classList.add('show');
+  } catch (e) {
+    mostrarError('No se pudo consultar, revisa tu internet e inténtalo otra vez.');
+  } finally {
+    btn.disabled = false;
+    btn.innerText = 'Consultar mis pedidos';
+  }
+}
+document.getElementById('telefono').addEventListener('keydown', function(e){ if (e.key === 'Enter') consultar(); });
+</script>
+</body>
+</html>
