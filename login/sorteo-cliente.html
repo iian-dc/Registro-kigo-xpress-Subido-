@@ -33,6 +33,15 @@ body{background:#fff;min-height:100vh;display:flex;align-items:center;justify-co
 #ruleta{width:340px;height:340px;max-width:100%;border-radius:50%;transition:transform 8s cubic-bezier(.12,.8,.08,1);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .premio{font-size:20px;font-weight:800;color:#16a34a;margin-top:14px;min-height:26px}
 .oculto{display:none}
+.modal-expirado{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);z-index:10000;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-expirado.show{display:flex}
+.expirado-card{background:#fff;border-radius:20px;width:100%;max-width:360px;padding:28px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.expirado-icono{width:72px;height:72px;border-radius:50%;background:#fee2e2;color:#E10600;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.expirado-icono .material-icons{font-size:38px}
+.expirado-card h3{font-size:18px;font-weight:800}
+.expirado-card p{font-size:13px;color:#6b7280;font-weight:600;line-height:1.5;margin-top:8px}
+.expirado-fecha{display:inline-flex;align-items:center;gap:6px;background:#f3f4f6;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;color:#111;margin-top:14px}
+.expirado-fecha .material-icons{font-size:16px;color:#E10600}
 </style>
 </head>
 <body>
@@ -66,6 +75,17 @@ body{background:#fff;min-height:100vh;display:flex;align-items:center;justify-co
     <button class="btn btn-whatsapp oculto" id="btnCompartir" onclick="compartirPremio()"><span class="material-icons">redeem</span> Reclamar mi premio</button>
   </div>
 </div>
+
+<div class="modal-expirado" id="modalExpirado">
+  <div class="expirado-card">
+    <div class="expirado-icono"><span class="material-icons">timer_off</span></div>
+    <h3>Tu premio ha expirado</h3>
+    <p>Lo sentimos, ya pasó tu fecha límite para adquirir tu premio.<br>Por favor comunícate con soporte.</p>
+    <div class="expirado-fecha"><span class="material-icons">event_busy</span> <span id="fechaExpirado"></span></div>
+    <button class="btn btn-whatsapp" onclick="contactarSoporte()"><span class="material-icons">chat</span> Contactar por WhatsApp</button>
+  </div>
+</div>
+
 <script>
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig);
@@ -81,12 +101,14 @@ let clienteActual = null;
 let girando = false;
 let premioGanado = '';
 let fechaHoraGanado = '';
+let fechaLimiteExpirado = '';
 let esAdmin = new URLSearchParams(location.search).get('admin')==='1';
 let audioCtx = null;
 let parpadeo = null;
 let rotacionActual = 0;
 let ultimoIndice = -1;
 function hoyISO(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function formatFecha(f){ if(!f) return ''; let p=f.split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : f; }
 function soloDigitos(v){ return (v||'').replace(/\D/g,''); }
 function limpiar(id){ let el=document.getElementById(id); el.value=''; el.focus(); }
 function verContrasena(){
@@ -94,6 +116,17 @@ function verContrasena(){
   let ojo=document.getElementById('iconoOjo');
   if(el.type==='password'){ el.type='text'; ojo.innerText='visibility_off'; }
   else { el.type='password'; ojo.innerText='visibility'; }
+}
+function mostrarExpirado(fechaLimite){
+  fechaLimiteExpirado=fechaLimite;
+  document.getElementById('fechaExpirado').innerText='Fecha límite: '+formatFecha(fechaLimite);
+  document.getElementById('modalExpirado').classList.add('show');
+}
+function contactarSoporte(){
+  let texto='Hola, mi premio del sorteo ha expirado.\n\n'
+    +'Mi fecha límite era: '+formatFecha(fechaLimiteExpirado)+'\n\n'
+    +'¿Me pueden ayudar por favor?';
+  window.open('https://wa.me/524182371993?text='+encodeURIComponent(texto),'_blank');
 }
 function tic(){
   if(!audioCtx) return;
@@ -185,7 +218,7 @@ function ingresar(){
     if(!encontrado){ error.innerText='Este link no es válido'; return; }
     if(soloDigitos(encontrado.numero)!==numero || encontrado.contrasena!==contrasena){ error.innerText='Número o contraseña incorrectos para este link'; return; }
     if(encontrado.estado==='pagado'){ error.innerText='Ya obtuviste tu premio: '+(encontrado.premio||''); return; }
-    if(encontrado.fechaLimite<hoyISO()){ error.innerText='Tu fecha límite ya pasó'; return; }
+    if(encontrado.fechaLimite<hoyISO()){ mostrarExpirado(encontrado.fechaLimite); return; }
     clienteActual=encontrado;
     document.getElementById('vistaLogin').classList.add('oculto');
     document.getElementById('vistaRuleta').classList.remove('oculto');
