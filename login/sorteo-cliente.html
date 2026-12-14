@@ -48,12 +48,17 @@ body{background:#111;min-height:100vh;display:flex;align-items:center;justify-co
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
-const PREMIOS = ['Envío gratis','10% de descuento','20% de descuento','50% de descuento','Envío gratis','Sorpresa Kigo'];
-const COLORES = ['#E10600','#111111','#facc15','#16a34a','#E10600','#111111'];
+let PREMIOS = ['Envío gratis','10% de descuento','20% de descuento','50% de descuento','Envío gratis','Sorpresa Kigo'];
+const COLORES = ['#E10600','#111111','#facc15','#16a34a','#E10600','#111111','#2563eb','#9333ea'];
 let clienteActual = null;
 let girando = false;
 function hoyISO(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function soloDigitos(v){ return (v||'').replace(/\D/g,''); }
+db.ref('sorteosConfig/premios').on('value',function(snap){
+  let val=snap.val();
+  if(val && Object.values(val).length) PREMIOS=Object.values(val);
+  if(clienteActual && !girando) dibujarRuleta();
+});
 function ingresar(){
   let numero=soloDigitos(document.getElementById('numero').value);
   let contrasena=document.getElementById('contrasena').value.trim();
@@ -79,6 +84,7 @@ function ingresar(){
 function dibujarRuleta(){
   let ctx=document.getElementById('ruleta').getContext('2d');
   let n=PREMIOS.length, ang=(Math.PI*2)/n;
+  ctx.clearRect(0,0,300,300);
   for(let i=0;i<n;i++){
     ctx.beginPath(); ctx.moveTo(150,150); ctx.arc(150,150,150,i*ang,(i+1)*ang);
     ctx.fillStyle=COLORES[i%COLORES.length]; ctx.fill();
