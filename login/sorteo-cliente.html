@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorteo - Kigo Xpress</title>
+<script src="https://www.gstatic.com/firebasejs/9.6.11/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.11/firebase-database-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Manrope',sans-serif}
+body{background:#111;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:#fff;border-radius:20px;padding:24px 20px;width:100%;max-width:400px;text-align:center}
+.logo{font-size:24px;font-weight:800}.logo span{color:#E10600}
+.sub{color:#6b7280;font-size:12px;font-weight:700;margin:4px 0 18px}
+.lbl{font-size:11px;font-weight:800;color:#6b7280;text-align:left;margin:12px 0 5px;text-transform:uppercase}
+.input{width:100%;height:44px;border:1px solid #e5e7eb;border-radius:999px;padding:0 16px;font-weight:700;font-size:14px;outline:none}
+.input:focus{border-color:#E10600}
+.btn{width:100%;height:46px;border:none;border-radius:999px;background:#E10600;color:#fff;font-weight:800;font-size:14px;cursor:pointer;margin-top:16px}
+.btn:disabled{background:#d1d5db}
+.error{color:#E10600;font-size:12px;font-weight:800;margin-top:12px;min-height:16px}
+.ruleta-wrap{position:relative;width:300px;height:300px;margin:10px auto}
+.flecha{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid #111;z-index:2}
+#ruleta{width:300px;height:300px;border-radius:50%;transition:transform 5s cubic-bezier(.12,.8,.08,1);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.premio{font-size:20px;font-weight:800;color:#16a34a;margin-top:14px;min-height:26px}
+.oculto{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">Kigo <span>X</span>press</div>
+  <div class="sub">Ingresa para girar la ruleta y ganar tu premio</div>
+
+  <div id="vistaLogin">
+    <div class="lbl">Número de WhatsApp</div>
+    <input id="numero" class="input" type="tel" placeholder="Tu número de WhatsApp">
+    <div class="lbl">Contraseña</div>
+    <input id="contrasena" class="input" type="password" placeholder="Tu contraseña">
+    <button class="btn" onclick="ingresar()">Ingresar</button>
+    <div class="error" id="error"></div>
+  </div>
+
+  <div id="vistaRuleta" class="oculto">
+    <div class="ruleta-wrap"><div class="flecha"></div><canvas id="ruleta" width="300" height="300"></canvas></div>
+    <button class="btn" id="btnGirar" onclick="girar()">Girar la ruleta</button>
+    <div class="premio" id="premioTxt"></div>
+  </div>
+</div>
+<script>
+const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// AQUÍ CAMBIAS LOS PREMIOS DE LA RULETA
+const PREMIOS = ['Envío gratis','10% de descuento','20% de descuento','50% de descuento','Envío gratis','Sorpresa Kigo'];
+const COLORES = ['#E10600','#111111','#facc15','#16a34a','#E10600','#111111'];
+
+let clienteActual = null;
+let girando = false;
+
+function hoyISO(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function soloDigitos(v){ return (v||'').replace(/\D/g,''); }
+
+function ingresar(){
+  let numero = soloDigitos(document.getElementById('numero').value);
+  let contrasena = document.getElementById('contrasena').value.trim();
+  let error = document.getElementById('error');
+  error.innerText = '';
+  if(!numero || !contrasena){ error.innerText='Completa tu número y contraseña'; return; }
+  db.ref('sorteos').once('value', function(snap){
+    let val = snap.val() || {};
+    let lista = Object.entries(val).map(function(e){ return Object.assign({id:e[0]}, e[1]); });
+    let encontrado = lista.find(function(s){ return soloDigitos(s.numero)===numero && s.contrasena===contrasena; });
+    if(!encontrado){ error.innerText='Número o contraseña incorrectos'; return; }
+    if(encontrado.estado==='pagado'){ error.innerText='Ya obtuviste tu premio: '+(encontrado.premio||''); return; }
+    if(encontrado.fechaLimite < hoyISO()){ error.innerText='Tu fecha límite ya pasó'; return; }
+    clienteActual = encontrado;
+    document.getElementById('vistaLogin').classList.add('oculto');
+    document.getElementById('vistaRuleta').classList.remove('oculto');
+    dibujarRuleta();
+  });
+}
+function dibujarRuleta(){
+  let c = document.getElementById('ruleta');
+  let ctx = c.getContext('2d');
+  let n = PREMIOS.length;
+  let ang = (Math.PI*2)/n;
+  for(let i=0;i<n;i++){
+    ctx.beginPath();
+    ctx.moveTo(150,150);
+    ctx.arc(150,150,150,i*ang,(i+1)*ang);
+    ctx.fillStyle = COLORES[i % COLORES.length];
+    ctx.fill();
+    ctx.save();
+    ctx.translate(150,150);
+    ctx.rotate(i*ang + ang/2);
+    ctx.textAlign='right';
+    ctx.fillStyle='#fff';
+    ctx.font='bold 13px Manrope, sans-serif';
+    ctx.fillText(PREMIOS[i], 138, 5);
+    ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(150,150,34,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+  ctx.fillStyle='#E10600'; ctx.font='800 13px Manrope, sans-serif'; ctx.textAlign='center';
+  ctx.fillText('KIGO',150,155);
+}
+function girar(){
+  if(girando || !clienteActual) return;
+  girando = true;
+  document.getElementById('btnGirar').disabled = true;
+  let n = PREMIOS.length;
+  let indice = Math.floor(Math.random()*n);
+  let premio = PREMIOS[indice];
+  let gradosPorPremio = 360/n;
+  let destino = 360*6 + (360 - (indice*gradosPorPremio + gradosPorPremio/2)) - 90;
+  document.getElementById('ruleta').style.transform = 'rotate('+destino+'deg)';
+  setTimeout(function(){
+    db.ref('sorteos/'+clienteActual.id).update({
+      premio: premio,
+      estado: 'pagado',
+      fechaEntrega: hoyISO(),
+      timestampEntrega: Date.now()
+    });
+    document.getElementById('premioTxt').innerText = '¡Ganaste: '+premio+'!';
+  }, 5200);
+}
+</script>
+</body>
+</html>
