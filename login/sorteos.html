@@ -26,6 +26,7 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
 .btn-verde{background:#16a34a;color:#fff}
 .btn-negro{background:#111;color:#fff}
 .btn-gris{background:#f3f4f6;color:#111}
+.btn:disabled{opacity:.4;cursor:default}
 .item{border:1px solid #eef0f3;border-radius:12px;padding:10px;margin-top:10px;background:#fff}
 .item b{font-size:13px}
 .item small{display:block;color:#6b7280;font-weight:700;font-size:11px;margin-top:3px;line-height:1.4;word-break:break-all}
@@ -46,6 +47,19 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
 .btn-estado.inactivo{background:#E10600}
 .btn-estado.otra{background:#2563eb}
 .btn-quitar{width:36px;height:38px;border:none;border-radius:10px;background:#f3f4f6;color:#111;font-weight:800;cursor:pointer;flex-shrink:0}
+.ranking-filtros{display:flex;gap:6px;margin-top:10px}
+.ranking-filtros .input{flex:1;min-width:0;height:34px;font-size:12px}
+.ranking-lista{margin-top:8px}
+.ranking-row{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid #f3f4f6}
+.ranking-pos{width:22px;height:22px;border-radius:50%;background:#111;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ranking-nombre{flex:1;min-width:0;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ranking-nombre small{display:block;color:#6b7280;font-size:10px;font-weight:700}
+.ranking-total{font-size:12px;font-weight:800;color:#E10600;white-space:nowrap;text-align:right}
+.ranking-total small{display:block;color:#6b7280;font-size:9px;font-weight:800}
+.btn-aplicar{height:30px;padding:0 10px;border:none;border-radius:8px;background:#16a34a;color:#fff;font-weight:800;font-size:11px;cursor:pointer;flex-shrink:0}
+.ranking-paginas{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px}
+.ranking-paginas .btn{height:32px;flex:1}
+.ranking-paginas span{font-size:11px;font-weight:800;color:#6b7280;white-space:nowrap}
 @media(max-width:1100px){.wrap{grid-template-columns:1fr}}
 @media(max-width:600px){body{padding:8px}.top{padding:12px;flex-direction:column;align-items:flex-start}}
 </style>
@@ -65,15 +79,37 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
   </div>
 </div>
 <div class="wrap">
-  <div class="card">
-    <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">person_add</span> Registrar cliente</h3>
-    <div class="lbl">Número de WhatsApp</div>
-    <input id="numero" class="input" type="tel" placeholder="Ej: 4181234567">
-    <div class="lbl">Contraseña</div>
-    <input id="contrasena" class="input" type="text" placeholder="Contraseña del cliente">
-    <div class="lbl">Fecha límite para adquirir su premio</div>
-    <input id="fechaLimite" class="input" type="date">
-    <button class="btn btn-rojo" onclick="registrar()">Registrar en el sorteo</button>
+  <div>
+    <div class="card">
+      <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">person_add</span> Registrar cliente</h3>
+      <div class="lbl">Número de WhatsApp</div>
+      <input id="numero" class="input" type="tel" placeholder="Ej: 4181234567">
+      <div class="lbl">Contraseña</div>
+      <input id="contrasena" class="input" type="text" placeholder="Contraseña del cliente">
+      <div class="lbl">Fecha límite para adquirir su premio</div>
+      <input id="fechaLimite" class="input" type="date">
+      <button class="btn btn-rojo" onclick="registrar()">Registrar en el sorteo</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">leaderboard</span> Clientes con más pedidos</h3>
+      <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Del historial de pedidos, de mayor a menor.</p>
+      <div class="ranking-filtros">
+        <select id="filtroPeriodo" class="input" onchange="cambiarFiltro()">
+          <option value="general">General</option>
+          <option value="mes">Por mes</option>
+          <option value="semana">Por semana</option>
+        </select>
+        <input id="filtroMes" class="input" type="month" style="display:none" onchange="paginaRanking=1;renderRanking()">
+        <input id="filtroSemana" class="input" type="week" style="display:none" onchange="paginaRanking=1;renderRanking()">
+      </div>
+      <div class="ranking-lista" id="listaRanking"></div>
+      <div id="vacioRanking" class="vacio">No hay pedidos en este periodo.</div>
+      <div class="ranking-paginas">
+        <button class="btn btn-gris" id="btnPaginaAnterior" onclick="cambiarPagina(-1)">Anterior</button>
+        <span id="txtPagina">Página 1</span>
+        <button class="btn btn-negro" id="btnPaginaSiguiente" onclick="cambiarPagina(1)">Siguiente</button>
+      </div>
+    </div>
   </div>
   <div class="card">
     <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">emoji_events</span> Activos con premio</h3>
@@ -107,6 +143,8 @@ const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", auth
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 let sorteos = [];
+let historialPedidos = [];
+let paginaRanking = 1;
 let premiosRuleta = [
   {nombre:'1 envío gratis',activo:true,estado:'verde'},{nombre:'$20 de descuento',activo:true,estado:'verde'},
   {nombre:'Envío a mitad de precio',activo:true,estado:'verde'},{nombre:'1 bebida gratis',activo:true,estado:'verde'},
@@ -178,6 +216,78 @@ function render(){
     return '<div class="item"><b>'+s.numero+'</b><small>Contraseña: '+s.contrasena+'</small>'+(s.premio?'<small>Premio: '+s.premio+'</small>':'')+'<small>Fecha límite: '+formatFecha(s.fechaLimite)+'</small>'+(s.fechaEntrega?'<small>Entregado: '+formatFecha(s.fechaEntrega)+'</small>':'')+'<span class="pill pill-pagado">Ya pagado</span><div class="acciones"><button class="btn btn-gris" onclick="eliminar(\''+s.id+'\')">Eliminar</button></div></div>';
   }).join('');
 }
+function nombreCliente(p){
+  return (p.cliente||p.nombreCliente||p.nombre||p.clienteNombre||'').toString().trim();
+}
+function telefonoCliente(p){
+  return (p.telefono||p.numero||p.whatsapp||p.celular||p.telefonoCliente||p.numeroCliente||'').toString().trim();
+}
+function fechaPedido(p){
+  let f=(p.fecha||p.fechaCreacion||p.date||p.fechaPedido||'').toString().slice(0,10);
+  if(f) return f;
+  if(p.timestamp){ let d=new Date(p.timestamp); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  return '';
+}
+function semanaISO(fecha){
+  let d=new Date(fecha+'T12:00:00');
+  let dia=(d.getDay()+6)%7;
+  d.setDate(d.getDate()-dia+3);
+  let primerJueves=new Date(d.getFullYear(),0,4);
+  let semana=1+Math.round(((d-primerJueves)/86400000-3+((primerJueves.getDay()+6)%7))/7);
+  return d.getFullYear()+'-W'+String(semana).padStart(2,'0');
+}
+function cambiarFiltro(){
+  let periodo=document.getElementById('filtroPeriodo').value;
+  document.getElementById('filtroMes').style.display=periodo==='mes'?'block':'none';
+  document.getElementById('filtroSemana').style.display=periodo==='semana'?'block':'none';
+  if(periodo==='mes' && !document.getElementById('filtroMes').value) document.getElementById('filtroMes').value=hoyISO().slice(0,7);
+  if(periodo==='semana' && !document.getElementById('filtroSemana').value) document.getElementById('filtroSemana').value=semanaISO(hoyISO());
+  paginaRanking=1;
+  renderRanking();
+}
+function rankingClientes(){
+  let periodo=document.getElementById('filtroPeriodo').value;
+  let mes=document.getElementById('filtroMes').value;
+  let semana=document.getElementById('filtroSemana').value;
+  let mapa={};
+  historialPedidos.forEach(function(p){
+    let nombre=nombreCliente(p);
+    let telefono=telefonoCliente(p);
+    if(!nombre && !telefono) return;
+    let fecha=fechaPedido(p);
+    if(periodo==='mes' && fecha.slice(0,7)!==mes) return;
+    if(periodo==='semana' && (!fecha || semanaISO(fecha)!==semana)) return;
+    let clave=(telefono.replace(/\D/g,'')||nombre.toLowerCase());
+    if(!mapa[clave]) mapa[clave]={nombre:nombre||telefono,telefono:telefono,total:0};
+    if(nombre) mapa[clave].nombre=nombre;
+    if(telefono) mapa[clave].telefono=telefono;
+    mapa[clave].total++;
+  });
+  return Object.values(mapa).sort(function(a,b){ return b.total-a.total; });
+}
+function renderRanking(){
+  let lista=rankingClientes();
+  let totalPaginas=Math.max(1,Math.ceil(lista.length/10));
+  if(paginaRanking>totalPaginas) paginaRanking=totalPaginas;
+  let inicio=(paginaRanking-1)*10;
+  let pagina=lista.slice(inicio,inicio+10);
+  document.getElementById('vacioRanking').style.display=pagina.length?'none':'block';
+  document.getElementById('listaRanking').innerHTML=pagina.map(function(c,i){
+    return '<div class="ranking-row"><span class="ranking-pos">'+(inicio+i+1)+'</span>'
+      +'<span class="ranking-nombre">'+c.nombre+(c.telefono&&c.telefono!==c.nombre?'<small>'+c.telefono+'</small>':'')+'</span>'
+      +'<span class="ranking-total">'+c.total+'<small>pedidos</small></span>'
+      +'<button class="btn-aplicar" onclick="aplicarCliente(\''+(c.telefono||c.nombre).replace(/'/g,'')+'\')">Aplicar</button></div>';
+  }).join('');
+  document.getElementById('txtPagina').innerText='Página '+paginaRanking+' de '+totalPaginas;
+  document.getElementById('btnPaginaAnterior').disabled=paginaRanking<=1;
+  document.getElementById('btnPaginaSiguiente').disabled=paginaRanking>=totalPaginas;
+}
+function cambiarPagina(direccion){ paginaRanking+=direccion; renderRanking(); }
+function aplicarCliente(valor){
+  document.getElementById('numero').value=valor;
+  document.getElementById('numero').scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('contrasena').focus();
+}
 function abrirPremios(){ renderPremios(); document.getElementById('modalPremios').classList.add('show'); }
 function cerrarPremios(){ document.getElementById('modalPremios').classList.remove('show'); }
 function renderPremios(){
@@ -221,6 +331,27 @@ db.ref('sorteosConfig/premios').on('value',function(snap){
   if(val && Object.values(val).length) premiosRuleta=normalizarPremios(val);
 });
 db.ref('sorteos').on('value',function(snap){ let val=snap.val()||{}; sorteos=Object.entries(val).map(function(e){ return Object.assign({id:e[0]},e[1]); }); render(); });
+let fuentesHistorial={};
+function actualizarHistorial(){
+  let orden=['historialPedidos','historial_pedidos','pedidos','ordenes','ventas'];
+  for(let i=0;i<orden.length;i++){
+    if(fuentesHistorial[orden[i]] && fuentesHistorial[orden[i]].length){
+      historialPedidos=fuentesHistorial[orden[i]];
+      renderRanking();
+      return;
+    }
+  }
+  historialPedidos=[];
+  renderRanking();
+}
+['historialPedidos','historial_pedidos','pedidos','ordenes','ventas'].forEach(function(nodo){
+  db.ref(nodo).on('value',function(snap){
+    let val=snap.val()||{};
+    fuentesHistorial[nodo]=Object.values(val).filter(function(v){ return v && typeof v==='object'; });
+    actualizarHistorial();
+  });
+});
+renderRanking();
 </script>
 </body>
 </html>
