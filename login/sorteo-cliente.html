@@ -6,16 +6,22 @@
 <title>Sorteo - Kigo Xpress</title>
 <script src="https://www.gstatic.com/firebasejs/9.6.11/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.6.11/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Manrope',sans-serif}
-body{background:#111;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
-.card{background:#fff;border-radius:20px;padding:24px 20px;width:100%;max-width:400px;text-align:center}
+body{background:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:#fff;border:1px solid #eef0f3;border-radius:20px;padding:24px 20px;width:100%;max-width:400px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.14)}
 .logo{font-size:24px;font-weight:800}.logo span{color:#E10600}
 .sub{color:#6b7280;font-size:12px;font-weight:700;margin:4px 0 18px}
 .lbl{font-size:11px;font-weight:800;color:#6b7280;text-align:left;margin:12px 0 5px;text-transform:uppercase}
-.input{width:100%;height:44px;border:1px solid #e5e7eb;border-radius:999px;padding:0 16px;font-weight:700;font-size:14px;outline:none}
+.input-wrap{position:relative}
+.input{width:100%;height:44px;border:1px solid #e5e7eb;border-radius:999px;padding:0 78px 0 16px;font-weight:700;font-size:14px;outline:none;background:#fff}
 .input:focus{border-color:#E10600}
+.input-iconos{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:2px}
+.icono-btn{width:30px;height:30px;border:none;background:transparent;color:#9ca3af;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.icono-btn .material-icons{font-size:19px}
 .btn{width:100%;height:46px;border:none;border-radius:999px;background:#E10600;color:#fff;font-weight:800;font-size:14px;cursor:pointer;margin-top:16px}
 .btn:disabled{background:#d1d5db}
 .error{color:#E10600;font-size:12px;font-weight:800;margin-top:12px;min-height:16px}
@@ -32,9 +38,20 @@ body{background:#111;min-height:100vh;display:flex;align-items:center;justify-co
   <div class="sub">Ingresa para girar la ruleta y ganar tu premio</div>
   <div id="vistaLogin">
     <div class="lbl">Número de WhatsApp</div>
-    <input id="numero" class="input" type="tel" placeholder="Tu número de WhatsApp">
+    <div class="input-wrap">
+      <input id="numero" class="input" type="tel" placeholder="Tu número de WhatsApp">
+      <div class="input-iconos">
+        <button type="button" class="icono-btn" onclick="limpiar('numero')"><span class="material-icons">close</span></button>
+      </div>
+    </div>
     <div class="lbl">Contraseña</div>
-    <input id="contrasena" class="input" type="password" placeholder="Tu contraseña">
+    <div class="input-wrap">
+      <input id="contrasena" class="input" type="password" placeholder="Tu contraseña">
+      <div class="input-iconos">
+        <button type="button" class="icono-btn" onclick="verContrasena()"><span class="material-icons" id="iconoOjo">visibility</span></button>
+        <button type="button" class="icono-btn" onclick="limpiar('contrasena')"><span class="material-icons">close</span></button>
+      </div>
+    </div>
     <button class="btn" onclick="ingresar()">Ingresar</button>
     <div class="error" id="error"></div>
   </div>
@@ -59,6 +76,24 @@ let clienteActual = null;
 let girando = false;
 function hoyISO(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function soloDigitos(v){ return (v||'').replace(/\D/g,''); }
+function limpiar(id){ let el=document.getElementById(id); el.value=''; el.focus(); }
+function verContrasena(){
+  let el=document.getElementById('contrasena');
+  let ojo=document.getElementById('iconoOjo');
+  if(el.type==='password'){ el.type='text'; ojo.innerText='visibility_off'; }
+  else { el.type='password'; ojo.innerText='visibility'; }
+}
+function dispararConfeti(){
+  let colores=['#E10600','#ffffff','#111111','#16a34a'];
+  confetti({particleCount:220,spread:100,origin:{y:.6},colors:colores,zIndex:9999});
+  confetti({particleCount:140,angle:60,spread:70,origin:{x:0,y:.7},colors:colores,zIndex:9999});
+  confetti({particleCount:140,angle:120,spread:70,origin:{x:1,y:.7},colors:colores,zIndex:9999});
+  let fin=Date.now()+3000;
+  (function lluvia(){
+    confetti({particleCount:8,angle:270,spread:120,startVelocity:28,ticks:220,gravity:.7,origin:{x:Math.random(),y:-.05},colors:colores,zIndex:9999});
+    if(Date.now()<fin) requestAnimationFrame(lluvia);
+  })();
+}
 db.ref('sorteosConfig/premios').on('value',function(snap){
   let val=snap.val();
   if(val && Object.values(val).length){
@@ -121,6 +156,7 @@ function girar(){
   setTimeout(function(){
     db.ref('sorteos/'+clienteActual.id).update({premio:premio,estado:'pagado',fechaEntrega:hoyISO(),timestampEntrega:Date.now()});
     document.getElementById('premioTxt').innerText='¡Ganaste: '+premio+'!';
+    dispararConfeti();
   },5200);
 }
 </script>
