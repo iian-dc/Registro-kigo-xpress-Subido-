@@ -12,6 +12,7 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Manrope',sans-serif}
 body{background:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.btn-volver{position:fixed;top:14px;left:14px;width:40px;height:40px;background:#E10600;border:none;color:#fff;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:9999;box-shadow:0 8px 20px rgba(225,6,0,.35)}
 .card{background:#fff;border:1px solid #eef0f3;border-radius:20px;padding:24px 20px;width:100%;max-width:400px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.14)}
 .logo{font-size:24px;font-weight:800}.logo span{color:#E10600}
 .sub{color:#6b7280;font-size:12px;font-weight:700;margin:4px 0 18px}
@@ -35,6 +36,7 @@ body{background:#fff;min-height:100vh;display:flex;align-items:center;justify-co
 </style>
 </head>
 <body>
+<button class="btn-volver oculto" id="btnVolver" onclick="location.href='sorteos.html'"><span class="material-icons">close</span></button>
 <div class="card">
   <div class="logo">Kigo <span>X</span>press</div>
   <div class="sub">Ingresa para girar la ruleta y ganar tu premio</div>
@@ -79,6 +81,7 @@ let clienteActual = null;
 let girando = false;
 let premioGanado = '';
 let fechaHoraGanado = '';
+let esAdmin = new URLSearchParams(location.search).get('admin')==='1';
 function hoyISO(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function soloDigitos(v){ return (v||'').replace(/\D/g,''); }
 function limpiar(id){ let el=document.getElementById(id); el.value=''; el.focus(); }
@@ -115,6 +118,13 @@ db.ref('sorteosConfig/premios').on('value',function(snap){
   }
   if(clienteActual && !girando) dibujarRuleta();
 });
+if(esAdmin){
+  clienteActual={numero:'admin'};
+  document.getElementById('btnVolver').classList.remove('oculto');
+  document.getElementById('vistaLogin').classList.add('oculto');
+  document.getElementById('vistaRuleta').classList.remove('oculto');
+  dibujarRuleta();
+}
 function ingresar(){
   let numero=soloDigitos(document.getElementById('numero').value);
   let contrasena=document.getElementById('contrasena').value.trim();
@@ -170,10 +180,16 @@ function girar(){
     premioGanado=premio;
     fechaHoraGanado=String(ahora.getDate()).padStart(2,'0')+'/'+String(ahora.getMonth()+1).padStart(2,'0')+'/'+ahora.getFullYear()
       +' a las '+String(ahora.getHours()).padStart(2,'0')+':'+String(ahora.getMinutes()).padStart(2,'0');
-    db.ref('sorteos/'+clienteActual.id).update({premio:premio,estado:'pagado',fechaEntrega:hoyISO(),timestampEntrega:Date.now()});
+    if(!esAdmin){
+      db.ref('sorteos/'+clienteActual.id).update({premio:premio,estado:'pagado',fechaEntrega:hoyISO(),timestampEntrega:Date.now()});
+    }
     document.getElementById('premioTxt').innerText='¡Ganaste: '+premio+'!';
     document.getElementById('btnCompartir').classList.remove('oculto');
     dispararConfeti();
+    if(esAdmin){
+      girando=false;
+      document.getElementById('btnGirar').disabled=false;
+    }
   },8200);
 }
 </script>
