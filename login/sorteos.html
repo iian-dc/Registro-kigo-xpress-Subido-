@@ -12,7 +12,8 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Manrope',sans-serif}
 body{background:#f6f7f9;padding:14px;zoom:0.9}
 .material-icons{font-size:20px;vertical-align:middle}
-.top{max-width:1350px;margin:0 auto;background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px}
+.top{max-width:1350px;margin:0 auto;background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top-izq{display:flex;align-items:center;gap:12px}
 .btn-x{width:36px;height:36px;background:#E10600;border:none;color:#fff;border-radius:10px;font-weight:900;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .wrap{max-width:1350px;margin:16px auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:start}
 .card{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:14px;min-width:0}
@@ -33,17 +34,27 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
 .acciones{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .acciones .btn{flex:1;height:34px}
 .vacio{font-size:12px;color:#999;text-align:center;padding:18px 8px;font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.modal-card{background:#fff;border-radius:20px;width:100%;max-width:420px;padding:22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+.premio-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.premio-num{width:26px;height:26px;border-radius:50%;background:#111;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.premio-row .input{flex:1}
+.btn-quitar{width:36px;height:38px;border:none;border-radius:10px;background:#f3f4f6;color:#111;font-weight:800;cursor:pointer;flex-shrink:0}
 @media(max-width:1100px){.wrap{grid-template-columns:1fr}}
-@media(max-width:600px){body{padding:8px}.top{padding:12px}}
+@media(max-width:600px){body{padding:8px}.top{padding:12px;flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>
 <div class="top">
-  <button class="btn-x" onclick="location.href='admin.html'"><span class="material-icons" style="font-size:18px">close</span></button>
-  <div>
-    <h1 style="font-size:18px;font-weight:800;display:flex;align-items:center;gap:6px"><span class="material-icons">card_giftcard</span> Sorteos</h1>
-    <small style="color:#6b7280;font-weight:700">Registra a los clientes que participan en el sorteo</small>
+  <div class="top-izq">
+    <button class="btn-x" onclick="location.href='admin.html'"><span class="material-icons" style="font-size:18px">close</span></button>
+    <div>
+      <h1 style="font-size:18px;font-weight:800;display:flex;align-items:center;gap:6px"><span class="material-icons">card_giftcard</span> Sorteos</h1>
+      <small style="color:#6b7280;font-weight:700">Registra a los clientes que participan en el sorteo</small>
+    </div>
   </div>
+  <button class="btn btn-negro" onclick="abrirPremios()"><span class="material-icons" style="font-size:16px">emoji_events</span> Premios de la ruleta</button>
 </div>
 <div class="wrap">
   <div class="card">
@@ -69,11 +80,26 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
     <div id="vacioPagados" class="vacio">Todavía nadie ha obtenido su premio.</div>
   </div>
 </div>
+
+<div class="modal" id="modalPremios">
+  <div class="modal-card">
+    <h3 style="font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px"><span class="material-icons">emoji_events</span> Premios de la ruleta</h3>
+    <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">En este orden van a salir en la ruleta del cliente.</p>
+    <div id="listaPremios"></div>
+    <button class="btn btn-gris" style="width:100%;margin-top:12px" onclick="agregarPremio()">+ Agregar premio</button>
+    <div class="acciones">
+      <button class="btn btn-gris" onclick="cerrarPremios()">Cancelar</button>
+      <button class="btn btn-verde" onclick="guardarPremios()">Guardar premios</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 let sorteos = [];
+let premiosRuleta = ['Envío gratis','10% de descuento','20% de descuento','50% de descuento','Envío gratis','Sorpresa Kigo'];
 function hoyISO(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function formatFecha(f){ if(!f) return ''; let p=f.split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : f; }
 function linkParticipacion(s){
@@ -93,14 +119,9 @@ function generarParticipacion(id){
   let s=sorteos.find(function(x){ return x.id===id; });
   if(!s) return;
   if(s.participacionToken){ copiarLink(id); return; }
-  let token='';
-  let letras='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let token=''; let letras='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
   for(let i=0;i<16;i++) token+=letras[Math.floor(Math.random()*letras.length)];
-  db.ref('sorteos/'+id).update({participacionToken:token}).then(function(){
-    s.participacionToken=token;
-    copiarLink(id);
-    render();
-  });
+  db.ref('sorteos/'+id).update({participacionToken:token}).then(function(){ s.participacionToken=token; copiarLink(id); render(); });
 }
 function copiarLink(id){
   let s=sorteos.find(function(x){ return x.id===id; });
@@ -137,6 +158,31 @@ function render(){
     return '<div class="item"><b>'+s.numero+'</b><small>Contraseña: '+s.contrasena+'</small>'+(s.premio?'<small>Premio: '+s.premio+'</small>':'')+'<small>Fecha límite: '+formatFecha(s.fechaLimite)+'</small>'+(s.fechaEntrega?'<small>Entregado: '+formatFecha(s.fechaEntrega)+'</small>':'')+'<span class="pill pill-pagado">Ya pagado</span><div class="acciones"><button class="btn btn-gris" onclick="eliminar(\''+s.id+'\')">Eliminar</button></div></div>';
   }).join('');
 }
+function abrirPremios(){ renderPremios(); document.getElementById('modalPremios').classList.add('show'); }
+function cerrarPremios(){ document.getElementById('modalPremios').classList.remove('show'); }
+function renderPremios(){
+  document.getElementById('listaPremios').innerHTML=premiosRuleta.map(function(p,i){
+    return '<div class="premio-row"><span class="premio-num">'+(i+1)+'</span><input class="input premio-input" value="'+p.replace(/"/g,'&quot;')+'" placeholder="Premio '+(i+1)+'"><button class="btn-quitar" onclick="quitarPremio('+i+')">X</button></div>';
+  }).join('');
+}
+function leerPremios(){
+  return Array.from(document.querySelectorAll('.premio-input')).map(function(el){ return el.value.trim(); });
+}
+function agregarPremio(){ premiosRuleta=leerPremios(); premiosRuleta.push(''); renderPremios(); }
+function quitarPremio(i){ premiosRuleta=leerPremios(); premiosRuleta.splice(i,1); renderPremios(); }
+function guardarPremios(){
+  let lista=leerPremios().filter(Boolean);
+  if(lista.length<2){ alert('Deja por lo menos 2 premios en la ruleta'); return; }
+  db.ref('sorteosConfig/premios').set(lista).then(function(){
+    premiosRuleta=lista;
+    cerrarPremios();
+    alert('Premios de la ruleta guardados');
+  });
+}
+db.ref('sorteosConfig/premios').on('value',function(snap){
+  let val=snap.val();
+  if(val && val.length) premiosRuleta=Object.values(val);
+});
 db.ref('sorteos').on('value',function(snap){ let val=snap.val()||{}; sorteos=Object.entries(val).map(function(e){ return Object.assign({id:e[0]},e[1]); }); render(); });
 </script>
 </body>
