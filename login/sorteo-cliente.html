@@ -61,7 +61,7 @@ body{background:#fff;min-height:100vh;display:flex;align-items:center;justify-co
     <div class="ruleta-wrap"><div class="flecha"></div><canvas id="ruleta" width="300" height="300"></canvas></div>
     <button class="btn" id="btnGirar" onclick="girar()">Girar la ruleta</button>
     <div class="premio" id="premioTxt"></div>
-    <button class="btn btn-whatsapp oculto" id="btnCompartir" onclick="compartirPremio()"><span class="material-icons">share</span> Compartir premio</button>
+    <button class="btn btn-whatsapp oculto" id="btnCompartir" onclick="compartirPremio()"><span class="material-icons">redeem</span> Reclamar mi premio</button>
   </div>
 </div>
 <script>
@@ -101,11 +101,8 @@ function dispararConfeti(){
 }
 function compartirPremio(){
   if(!clienteActual || !premioGanado) return;
-  let texto='¡Hola Kigo Xpress! 🎉\n'
-    +'He ganado un premio en el sorteo 🎁\n\n'
-    +'Premio: '+premioGanado+'\n'
-    +'Mi número: '+clienteActual.numero+'\n'
-    +'Fecha y hora: '+fechaHoraGanado+'\n\n'
+  let texto=fechaHoraGanado+'\n\n'
+    +'Hola, he ganado un premio en el sorteo ('+premioGanado+')\n\n'
     +'¿Cómo hago para reclamar mi premio?';
   window.open('https://wa.me/524182371993?text='+encodeURIComponent(texto),'_blank');
 }
