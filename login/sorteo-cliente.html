@@ -48,7 +48,12 @@ body{background:#111;min-height:100vh;display:flex;align-items:center;justify-co
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
-let PREMIOS = ['Envío gratis','10% de descuento','20% de descuento','50% de descuento','Envío gratis','Sorpresa Kigo'];
+let PREMIOS = [
+  {nombre:'1 envío gratis',activo:true},{nombre:'$100 pesos',activo:true},
+  {nombre:'3 envíos gratis',activo:true},{nombre:'$300 pesos',activo:true},
+  {nombre:'5 envíos gratis',activo:true},{nombre:'$500 pesos',activo:true},
+  {nombre:'10 envíos gratis',activo:true},{nombre:'$1,000 pesos',activo:true}
+];
 const COLORES = ['#E10600','#111111','#facc15','#16a34a','#E10600','#111111','#2563eb','#9333ea'];
 let clienteActual = null;
 let girando = false;
@@ -56,7 +61,11 @@ function hoyISO(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMont
 function soloDigitos(v){ return (v||'').replace(/\D/g,''); }
 db.ref('sorteosConfig/premios').on('value',function(snap){
   let val=snap.val();
-  if(val && Object.values(val).length) PREMIOS=Object.values(val);
+  if(val && Object.values(val).length){
+    PREMIOS=Object.values(val).map(function(p){
+      return typeof p==='string' ? {nombre:p,activo:true} : {nombre:p.nombre||'',activo:p.activo!==false};
+    });
+  }
   if(clienteActual && !girando) dibujarRuleta();
 });
 function ingresar(){
@@ -90,7 +99,7 @@ function dibujarRuleta(){
     ctx.fillStyle=COLORES[i%COLORES.length]; ctx.fill();
     ctx.save(); ctx.translate(150,150); ctx.rotate(i*ang+ang/2);
     ctx.textAlign='right'; ctx.fillStyle='#fff'; ctx.font='bold 13px Manrope, sans-serif';
-    ctx.fillText(PREMIOS[i],138,5); ctx.restore();
+    ctx.fillText(PREMIOS[i].nombre,138,5); ctx.restore();
   }
   ctx.beginPath(); ctx.arc(150,150,34,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
   ctx.fillStyle='#E10600'; ctx.font='800 13px Manrope, sans-serif'; ctx.textAlign='center';
@@ -98,13 +107,16 @@ function dibujarRuleta(){
 }
 function girar(){
   if(girando||!clienteActual) return;
+  let indicesVerdes=PREMIOS.map(function(p,i){ return p.activo ? i : -1; }).filter(function(i){ return i>=0; });
+  if(!indicesVerdes.length) return;
   girando=true;
   document.getElementById('btnGirar').disabled=true;
   let n=PREMIOS.length;
-  let indice=Math.floor(Math.random()*n);
-  let premio=PREMIOS[indice];
+  let indice=indicesVerdes[Math.floor(Math.random()*indicesVerdes.length)];
+  let premio=PREMIOS[indice].nombre;
   let grados=360/n;
-  let destino=360*6+(360-(indice*grados+grados/2))-90;
+  let dentroDelPremio=grados*0.2 + Math.random()*grados*0.6;
+  let destino=360*6+(360-(indice*grados+dentroDelPremio))-90;
   document.getElementById('ruleta').style.transform='rotate('+destino+'deg)';
   setTimeout(function(){
     db.ref('sorteos/'+clienteActual.id).update({premio:premio,estado:'pagado',fechaEntrega:hoyISO(),timestampEntrega:Date.now()});
