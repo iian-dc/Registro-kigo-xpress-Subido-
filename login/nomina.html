@@ -159,6 +159,7 @@ let empleados = [];
 let pagados = [];
 let todosPagadosHistorial = {};
 let repartidoresA1 = [];
+let repartidoresA1Activos = [];
 let ingresosTotalesA1 = 0;
 let totalGastosA1 = 0;
 let callbackConfirm = null;
@@ -231,7 +232,7 @@ function actualizarSelectA1(){
   let sel = document.getElementById('selectA1');
   if(!sel) return;
   let actuales = empleados.map(e=> e.nombre);
-  let disponibles = repartidoresA1.filter(n=> actuales.indexOf(n)===-1);
+  let disponibles = repartidoresA1Activos.filter(n=> actuales.indexOf(n)===-1);
   let cur = sel.value;
   sel.innerHTML = '<option value="">Selecciona repartidor...</option>';
   disponibles.forEach(n=>{ let o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); });
@@ -288,6 +289,8 @@ db.ref('repartidores').on('value', function(s){
   let todos = Object.keys(data).map(k=> data[k]);
   repartidoresA1 = todos.filter(r=> esA1(r)).map(r=> (r.nombre||'').trim()).filter(Boolean);
   repartidoresA1.sort();
+  repartidoresA1Activos = todos.filter(r=> esA1(r) && r.estado==='Activo').map(r=> (r.nombre||'').trim()).filter(Boolean);
+  repartidoresA1Activos.sort();
   empleados = empleados.filter(e=> repartidoresA1.indexOf(e.nombre)!==-1);
   calcularIngresosA1();
   calcularGastosA1();
