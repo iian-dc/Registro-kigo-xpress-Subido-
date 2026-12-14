@@ -37,7 +37,6 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
 </style>
 </head>
 <body>
-
 <div class="top">
   <button class="btn-x" onclick="location.href='admin.html'"><span class="material-icons" style="font-size:18px">close</span></button>
   <div>
@@ -45,124 +44,64 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
     <small style="color:#6b7280;font-weight:700">Registra a los clientes que participan en el sorteo</small>
   </div>
 </div>
-
 <div class="wrap">
   <div class="card">
     <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">person_add</span> Registrar cliente</h3>
-
     <div class="lbl">Número de WhatsApp</div>
     <input id="numero" class="input" type="tel" placeholder="Ej: 4181234567">
-
     <div class="lbl">Contraseña</div>
     <input id="contrasena" class="input" type="text" placeholder="Contraseña del cliente">
-
-    <div class="lbl">Premio</div>
-    <input id="premio" class="input" type="text" placeholder="Ej: Envío gratis">
-
     <div class="lbl">Fecha límite para adquirir su premio</div>
     <input id="fechaLimite" class="input" type="date">
-
     <button class="btn btn-rojo" onclick="registrar()">Registrar en el sorteo</button>
   </div>
-
   <div class="card">
     <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">emoji_events</span> Activos con premio</h3>
     <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Solo los que todavía están dentro de su fecha límite.</p>
     <div id="listaActivos"></div>
     <div id="vacioActivos" class="vacio">No hay clientes activos con premio.</div>
   </div>
-
   <div class="card">
     <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">check_circle</span> Ya obtuvieron su premio</h3>
-    <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Los que ya se les entregó o ya se les pagó.</p>
+    <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Los que ya giraron la ruleta o ya se les pagó.</p>
     <div id="listaPagados"></div>
     <div id="vacioPagados" class="vacio">Todavía nadie ha obtenido su premio.</div>
   </div>
 </div>
-
 <script>
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
-
 let sorteos = [];
-
-function hoyISO(){
-  let d = new Date();
-  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-}
-function formatFecha(f){
-  if(!f) return '';
-  let p = f.split('-');
-  return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : f;
-}
+function hoyISO(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function formatFecha(f){ if(!f) return ''; let p=f.split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : f; }
 function registrar(){
-  let numero = document.getElementById('numero').value.trim();
-  let contrasena = document.getElementById('contrasena').value.trim();
-  let premio = document.getElementById('premio').value.trim();
-  let fechaLimite = document.getElementById('fechaLimite').value;
-  if(!numero || !contrasena || !fechaLimite){ alert('Completa número de WhatsApp, contraseña y fecha límite'); return; }
-  db.ref('sorteos').push({
-    numero: numero,
-    contrasena: contrasena,
-    premio: premio,
-    fechaLimite: fechaLimite,
-    estado: 'activo',
-    fechaRegistro: hoyISO(),
-    timestamp: Date.now()
-  }).then(function(){
-    document.getElementById('numero').value='';
-    document.getElementById('contrasena').value='';
-    document.getElementById('premio').value='';
-    document.getElementById('fechaLimite').value='';
+  let numero=document.getElementById('numero').value.trim();
+  let contrasena=document.getElementById('contrasena').value.trim();
+  let fechaLimite=document.getElementById('fechaLimite').value;
+  if(!numero||!contrasena||!fechaLimite){ alert('Completa número de WhatsApp, contraseña y fecha límite'); return; }
+  db.ref('sorteos').push({numero:numero,contrasena:contrasena,fechaLimite:fechaLimite,estado:'activo',fechaRegistro:hoyISO(),timestamp:Date.now()}).then(function(){
+    document.getElementById('numero').value=''; document.getElementById('contrasena').value=''; document.getElementById('fechaLimite').value='';
   });
 }
-function marcarPagado(id){
-  db.ref('sorteos/'+id).update({
-    estado: 'pagado',
-    fechaEntrega: hoyISO(),
-    timestampEntrega: Date.now()
-  });
-}
-function eliminar(id){
-  if(confirm('¿Eliminar este registro?')) db.ref('sorteos/'+id).remove();
-}
+function marcarPagado(id){ db.ref('sorteos/'+id).update({estado:'pagado',fechaEntrega:hoyISO(),timestampEntrega:Date.now()}); }
+function eliminar(id){ if(confirm('¿Eliminar este registro?')) db.ref('sorteos/'+id).remove(); }
 function render(){
-  let hoy = hoyISO();
-  let activos = sorteos.filter(function(s){ return s.estado!=='pagado' && s.fechaLimite >= hoy; });
-  let pagados = sorteos.filter(function(s){ return s.estado==='pagado'; });
-
+  let hoy=hoyISO();
+  let activos=sorteos.filter(function(s){ return s.estado!=='pagado' && s.fechaLimite>=hoy; });
+  let pagados=sorteos.filter(function(s){ return s.estado==='pagado'; });
   activos.sort(function(a,b){ return (a.fechaLimite||'').localeCompare(b.fechaLimite||''); });
   pagados.sort(function(a,b){ return (b.timestampEntrega||0)-(a.timestampEntrega||0); });
-
-  document.getElementById('vacioActivos').style.display = activos.length ? 'none' : 'block';
-  document.getElementById('listaActivos').innerHTML = activos.map(function(s){
-    return '<div class="item"><b>'+s.numero+'</b>'
-      +'<small>Contraseña: '+s.contrasena+'</small>'
-      +(s.premio ? '<small>Premio: '+s.premio+'</small>' : '')
-      +'<small>Fecha límite: '+formatFecha(s.fechaLimite)+'</small>'
-      +'<span class="pill pill-activo">Activo</span>'
-      +'<div class="acciones"><button class="btn btn-verde" onclick="marcarPagado(\''+s.id+'\')">Ya obtuvo su premio</button><button class="btn btn-gris" style="flex:0 0 42px" onclick="eliminar(\''+s.id+'\')">X</button></div>'
-      +'</div>';
+  document.getElementById('vacioActivos').style.display=activos.length?'none':'block';
+  document.getElementById('listaActivos').innerHTML=activos.map(function(s){
+    return '<div class="item"><b>'+s.numero+'</b><small>Contraseña: '+s.contrasena+'</small><small>Fecha límite: '+formatFecha(s.fechaLimite)+'</small><span class="pill pill-activo">Activo</span><div class="acciones"><button class="btn btn-verde" onclick="marcarPagado(\''+s.id+'\')">Ya obtuvo su premio</button><button class="btn btn-gris" style="flex:0 0 42px" onclick="eliminar(\''+s.id+'\')">X</button></div></div>';
   }).join('');
-
-  document.getElementById('vacioPagados').style.display = pagados.length ? 'none' : 'block';
-  document.getElementById('listaPagados').innerHTML = pagados.map(function(s){
-    return '<div class="item"><b>'+s.numero+'</b>'
-      +'<small>Contraseña: '+s.contrasena+'</small>'
-      +(s.premio ? '<small>Premio: '+s.premio+'</small>' : '')
-      +'<small>Fecha límite: '+formatFecha(s.fechaLimite)+'</small>'
-      +(s.fechaEntrega ? '<small>Entregado: '+formatFecha(s.fechaEntrega)+'</small>' : '')
-      +'<span class="pill pill-pagado">Ya pagado</span>'
-      +'<div class="acciones"><button class="btn btn-gris" onclick="eliminar(\''+s.id+'\')">Eliminar</button></div>'
-      +'</div>';
+  document.getElementById('vacioPagados').style.display=pagados.length?'none':'block';
+  document.getElementById('listaPagados').innerHTML=pagados.map(function(s){
+    return '<div class="item"><b>'+s.numero+'</b><small>Contraseña: '+s.contrasena+'</small>'+(s.premio?'<small>Premio: '+s.premio+'</small>':'')+'<small>Fecha límite: '+formatFecha(s.fechaLimite)+'</small>'+(s.fechaEntrega?'<small>Entregado: '+formatFecha(s.fechaEntrega)+'</small>':'')+'<span class="pill pill-pagado">Ya pagado</span><div class="acciones"><button class="btn btn-gris" onclick="eliminar(\''+s.id+'\')">Eliminar</button></div></div>';
   }).join('');
 }
-db.ref('sorteos').on('value', function(snap){
-  let val = snap.val() || {};
-  sorteos = Object.entries(val).map(function(e){ return Object.assign({id:e[0]}, e[1]); });
-  render();
-});
+db.ref('sorteos').on('value',function(snap){ let val=snap.val()||{}; sorteos=Object.entries(val).map(function(e){ return Object.assign({id:e[0]},e[1]); }); render(); });
 </script>
 </body>
 </html>
