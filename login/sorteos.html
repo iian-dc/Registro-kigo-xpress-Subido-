@@ -36,10 +36,13 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
 .vacio{font-size:12px;color:#999;text-align:center;padding:18px 8px;font-weight:700}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.show{display:flex}
-.modal-card{background:#fff;border-radius:20px;width:100%;max-width:420px;padding:22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+.modal-card{background:#fff;border-radius:20px;width:100%;max-width:460px;padding:22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
 .premio-row{display:flex;align-items:center;gap:8px;margin-top:10px}
 .premio-num{width:26px;height:26px;border-radius:50%;background:#111;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.premio-row .input{flex:1}
+.premio-row .input{flex:1;min-width:0}
+.btn-estado{height:38px;padding:0 10px;border:none;border-radius:10px;color:#fff;font-weight:800;font-size:11px;cursor:pointer;flex-shrink:0;min-width:78px}
+.btn-estado.activo{background:#16a34a}
+.btn-estado.inactivo{background:#E10600}
 .btn-quitar{width:36px;height:38px;border:none;border-radius:10px;background:#f3f4f6;color:#111;font-weight:800;cursor:pointer;flex-shrink:0}
 @media(max-width:1100px){.wrap{grid-template-columns:1fr}}
 @media(max-width:600px){body{padding:8px}.top{padding:12px;flex-direction:column;align-items:flex-start}}
@@ -84,7 +87,7 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
 <div class="modal" id="modalPremios">
   <div class="modal-card">
     <h3 style="font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px"><span class="material-icons">emoji_events</span> Premios de la ruleta</h3>
-    <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">En este orden van a salir en la ruleta del cliente.</p>
+    <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">En este orden van a salir en la ruleta. En verde sí puede caer, en rojo no puede caer.</p>
     <div id="listaPremios"></div>
     <button class="btn btn-gris" style="width:100%;margin-top:12px" onclick="agregarPremio()">+ Agregar premio</button>
     <div class="acciones">
@@ -99,7 +102,17 @@ const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", auth
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 let sorteos = [];
-let premiosRuleta = ['Envío gratis','10% de descuento','20% de descuento','50% de descuento','Envío gratis','Sorpresa Kigo'];
+let premiosRuleta = [
+  {nombre:'1 envío gratis',activo:true},{nombre:'$100 pesos',activo:true},
+  {nombre:'3 envíos gratis',activo:true},{nombre:'$300 pesos',activo:true},
+  {nombre:'5 envíos gratis',activo:true},{nombre:'$500 pesos',activo:true},
+  {nombre:'10 envíos gratis',activo:true},{nombre:'$1,000 pesos',activo:true}
+];
+function normalizarPremios(val){
+  return Object.values(val).map(function(p){
+    return typeof p==='string' ? {nombre:p,activo:true} : {nombre:p.nombre||'',activo:p.activo!==false};
+  });
+}
 function hoyISO(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function formatFecha(f){ if(!f) return ''; let p=f.split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : f; }
 function linkParticipacion(s){
@@ -162,17 +175,25 @@ function abrirPremios(){ renderPremios(); document.getElementById('modalPremios'
 function cerrarPremios(){ document.getElementById('modalPremios').classList.remove('show'); }
 function renderPremios(){
   document.getElementById('listaPremios').innerHTML=premiosRuleta.map(function(p,i){
-    return '<div class="premio-row"><span class="premio-num">'+(i+1)+'</span><input class="input premio-input" value="'+p.replace(/"/g,'&quot;')+'" placeholder="Premio '+(i+1)+'"><button class="btn-quitar" onclick="quitarPremio('+i+')">X</button></div>';
+    return '<div class="premio-row"><span class="premio-num">'+(i+1)+'</span>'
+      +'<input class="input premio-input" value="'+p.nombre.replace(/"/g,'&quot;')+'" placeholder="Premio '+(i+1)+'">'
+      +'<button class="btn-estado '+(p.activo?'activo':'inactivo')+'" onclick="alternarPremio('+i+')">'+(p.activo?'● Verde':'● Rojo')+'</button>'
+      +'<button class="btn-quitar" onclick="quitarPremio('+i+')">X</button></div>';
   }).join('');
 }
 function leerPremios(){
-  return Array.from(document.querySelectorAll('.premio-input')).map(function(el){ return el.value.trim(); });
+  let inputs=document.querySelectorAll('.premio-input');
+  return Array.from(inputs).map(function(el,i){
+    return {nombre:el.value.trim(), activo:premiosRuleta[i] ? premiosRuleta[i].activo : true};
+  });
 }
-function agregarPremio(){ premiosRuleta=leerPremios(); premiosRuleta.push(''); renderPremios(); }
+function alternarPremio(i){ premiosRuleta=leerPremios(); premiosRuleta[i].activo=!premiosRuleta[i].activo; renderPremios(); }
+function agregarPremio(){ premiosRuleta=leerPremios(); premiosRuleta.push({nombre:'',activo:true}); renderPremios(); }
 function quitarPremio(i){ premiosRuleta=leerPremios(); premiosRuleta.splice(i,1); renderPremios(); }
 function guardarPremios(){
-  let lista=leerPremios().filter(Boolean);
+  let lista=leerPremios().filter(function(p){ return p.nombre; });
   if(lista.length<2){ alert('Deja por lo menos 2 premios en la ruleta'); return; }
+  if(!lista.some(function(p){ return p.activo; })){ alert('Deja por lo menos 1 premio en verde, si no la ruleta no tiene dónde caer'); return; }
   db.ref('sorteosConfig/premios').set(lista).then(function(){
     premiosRuleta=lista;
     cerrarPremios();
@@ -181,7 +202,7 @@ function guardarPremios(){
 }
 db.ref('sorteosConfig/premios').on('value',function(snap){
   let val=snap.val();
-  if(val && val.length) premiosRuleta=Object.values(val);
+  if(val && Object.values(val).length) premiosRuleta=normalizarPremios(val);
 });
 db.ref('sorteos').on('value',function(snap){ let val=snap.val()||{}; sorteos=Object.entries(val).map(function(e){ return Object.assign({id:e[0]},e[1]); }); render(); });
 </script>
