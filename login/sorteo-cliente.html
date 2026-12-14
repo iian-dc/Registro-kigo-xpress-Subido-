@@ -28,9 +28,9 @@ body{background:#fff;min-height:100vh;display:flex;align-items:center;justify-co
 .btn-whatsapp{background:#16a34a;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-whatsapp .material-icons{font-size:20px}
 .error{color:#E10600;font-size:12px;font-weight:800;margin-top:12px;min-height:16px}
-.ruleta-wrap{position:relative;width:300px;height:300px;margin:10px auto}
+.ruleta-wrap{position:relative;width:340px;height:340px;max-width:100%;margin:10px auto}
 .flecha{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid #111;z-index:2}
-#ruleta{width:300px;height:300px;border-radius:50%;transition:transform 8s cubic-bezier(.12,.8,.08,1);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#ruleta{width:340px;height:340px;max-width:100%;border-radius:50%;transition:transform 8s cubic-bezier(.12,.8,.08,1);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .premio{font-size:20px;font-weight:800;color:#16a34a;margin-top:14px;min-height:26px}
 .oculto{display:none}
 </style>
@@ -60,7 +60,7 @@ body{background:#fff;min-height:100vh;display:flex;align-items:center;justify-co
     <div class="error" id="error"></div>
   </div>
   <div id="vistaRuleta" class="oculto">
-    <div class="ruleta-wrap"><div class="flecha"></div><canvas id="ruleta" width="300" height="300"></canvas></div>
+    <div class="ruleta-wrap"><div class="flecha"></div><canvas id="ruleta" width="340" height="340"></canvas></div>
     <button class="btn" id="btnGirar" onclick="girar()">Girar la ruleta</button>
     <div class="premio" id="premioTxt"></div>
     <button class="btn btn-whatsapp oculto" id="btnCompartir" onclick="compartirPremio()"><span class="material-icons">redeem</span> Reclamar mi premio</button>
@@ -85,6 +85,7 @@ let esAdmin = new URLSearchParams(location.search).get('admin')==='1';
 let audioCtx = null;
 let parpadeo = null;
 let rotacionActual = 0;
+let ultimoIndice = -1;
 function hoyISO(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function soloDigitos(v){ return (v||'').replace(/\D/g,''); }
 function limpiar(id){ let el=document.getElementById(id); el.value=''; el.focus(); }
@@ -194,20 +195,23 @@ function ingresar(){
 function dibujarRuleta(indiceGanador,encendido){
   let ctx=document.getElementById('ruleta').getContext('2d');
   let n=PREMIOS.length, ang=(Math.PI*2)/n;
-  ctx.clearRect(0,0,300,300);
+  ctx.clearRect(0,0,340,340);
   for(let i=0;i<n;i++){
-    ctx.beginPath(); ctx.moveTo(150,150); ctx.arc(150,150,150,i*ang,(i+1)*ang);
+    ctx.beginPath(); ctx.moveTo(170,170); ctx.arc(170,170,170,i*ang,(i+1)*ang);
     ctx.fillStyle=(i===indiceGanador && encendido) ? '#ffffff' : COLORES[i%COLORES.length];
     ctx.fill();
-    ctx.save(); ctx.translate(150,150); ctx.rotate(i*ang+ang/2);
+    ctx.save(); ctx.translate(170,170); ctx.rotate(i*ang+ang/2);
     ctx.textAlign='right';
     ctx.fillStyle=(i===indiceGanador && encendido) ? '#E10600' : '#fff';
-    ctx.font='bold 13px Manrope, sans-serif';
-    ctx.fillText(PREMIOS[i].nombre,138,5); ctx.restore();
+    ctx.font='bold 11px Manrope, sans-serif';
+    ctx.fillText(PREMIOS[i].nombre,158,4); ctx.restore();
   }
-  ctx.beginPath(); ctx.arc(150,150,34,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
-  ctx.fillStyle='#E10600'; ctx.font='800 13px Manrope, sans-serif'; ctx.textAlign='center';
-  ctx.fillText('KIGO',150,155);
+  ctx.beginPath(); ctx.arc(170,170,38,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+  ctx.fillStyle='#E10600'; ctx.textAlign='center';
+  ctx.font='800 14px Manrope, sans-serif';
+  ctx.fillText('KIGO',170,170);
+  ctx.fillStyle='#111'; ctx.font='800 8px Manrope, sans-serif';
+  ctx.fillText('XPRESS',170,182);
 }
 function girar(){
   if(girando||!clienteActual) return;
@@ -221,6 +225,10 @@ function girar(){
   document.getElementById('btnGirar').disabled=true;
   let n=PREMIOS.length;
   let indice=indicesPosibles[Math.floor(Math.random()*indicesPosibles.length)];
+  while(indicesPosibles.length>1 && indice===ultimoIndice){
+    indice=indicesPosibles[Math.floor(Math.random()*indicesPosibles.length)];
+  }
+  ultimoIndice=indice;
   let premio=PREMIOS[indice].nombre;
   let esOtraOportunidad=PREMIOS[indice].estado==='azul';
   let grados=360/n;
