@@ -117,7 +117,7 @@ async function consultar(){
     let cliente = Object.values(telefonos).find(function(c){ return soloDigitos(c.telefono) === telefono; });
 
     if (!cliente) {
-      mostrarError('Este número todavía no está registrado. Mándanos un WhatsApp al 418 237 1993 para registrarlo y que puedas consultar tus pedidos.');
+      mostrarError('Este número todavía no está registrado.');
       return;
     }
 
