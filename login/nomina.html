@@ -18,7 +18,7 @@ body{background:#f6f7f9;padding:14px;zoom:0.9}
 .card{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:14px;min-width:0}
 .card b{font-size:22px;display:block;margin-top:6px;white-space:nowrap}
 .card small{color:#6b7280;font-size:10px;font-weight:800}
-.wrap{max-width:1350px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.wrap{max-width:1350px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
 .table{width:100%;border-collapse:collapse;margin-top:12px}
 .table th{font-size:10px;color:#6b7280;text-align:left;padding:10px 8px;border-bottom:1px solid #eef0f3;white-space:nowrap}
 .table td{font-size:12px;padding:10px 8px;border-bottom:1px solid #f3f4f6;font-weight:700;vertical-align:middle}
@@ -79,7 +79,7 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
 .pago-filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:12px 0}
 .pago-filtros label{font-size:11px;font-weight:800;color:#6b7280;display:flex;flex-direction:column;gap:4px}
 .pago-filtros input[type="date"]{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;font-weight:800;font-size:12px}
-.pago-filtros input[type="number"]{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;font-weight:800;font-size:12px;width:110px}
+.pago-filtros input[type="number"]{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;font-weight:800;font-size:12px;width:130px}
 .pago-3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .pago-col{background:#f9fafb;border:1px solid #eef0f3;border-radius:14px;padding:12px}
 .pago-col h4{font-size:12px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:6px}
@@ -89,10 +89,7 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
 .dia-semana .pedidos-dia{font-size:11px;font-weight:800;color:#111;background:#f3f4f6;padding:4px 8px;border-radius:99px;white-space:nowrap}
 .aux-dia{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:1px solid #eef0f3;border-radius:10px;padding:8px 10px;margin-bottom:6px}
 .aux-dia b{font-size:12px}
-.aux-dia .aux-input{width:70px;height:32px;border:1px solid #e5e7eb;border-radius:8px;padding:0 8px;font-weight:800;font-size:12px;text-align:center}
-.aux-dia .aux-total{font-size:11px;font-weight:800;background:#f3f4f6;padding:4px 8px;border-radius:99px;white-space:nowrap}
-.dev-dia{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:1px solid #eef0f3;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:12px;font-weight:700}
-.dev-dia small{color:#888;font-weight:700}
+.aux-dia .aux-num{font-size:12px;font-weight:800}
 .pago-total-box{background:#111;color:#fff;border-radius:12px;padding:12px;text-align:center;margin-top:10px}
 .pago-total-box b{font-size:22px;display:block}
 .pago-total-box small{color:#d1d5db;font-weight:700}
@@ -122,32 +119,20 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
   <div class="card" style="border-left:4px solid #16a34a"><small>SALDO TOTAL</small><b id="totalSaldo" style="color:#16a34a">$0</b><small>Ingresos - Gastos - Pago de nómina</small></div>
 </div>
 
-<div style="max-width:1350px;margin:0 auto 12px;background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:14px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-  <span style="font-size:12px;font-weight:800">Valores generales:</span>
-  <label style="font-size:12px;font-weight:700">Valor por día $ <input id="valorDia" class="input" type="number" value="150" oninput="render()"></label>
-  <label style="font-size:12px;font-weight:700">Auxilio transporte $ <input id="auxilioGeneral" class="input" type="number" min="50" value="50" oninput="aplicarAuxilioGeneral()"></label>
+<div style="max-width:1350px;margin:0 auto 12px;background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:14px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <span style="font-size:12px;font-weight:800">Valores generales:</span>
+    <label style="font-size:12px;font-weight:700">Valor por día $ <input id="valorDia" class="input" type="number" value="150" oninput="render()"></label>
+    <label style="font-size:12px;font-weight:700">Auxilio transporte $ <input id="auxilioGeneral" class="input" type="number" min="50" value="50" oninput="aplicarAuxilioGeneral()"></label>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-left:1px solid #eef0f3;padding-left:12px">
+    <span style="font-size:12px;font-weight:800">Por pagar</span>
+    <select id="selectA1" class="select-a1"><option value="">Selecciona repartidor...</option></select>
+    <button class="btn btn-rojo btn-mini" style="height:36px!important" onclick="agregarSeleccionado()">+ Agregar</button>
+  </div>
 </div>
 
 <div class="wrap">
-  <div class="card">
-    <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">list</span> Por pagar <span style="background:#e0e7ff;color:#3730a3;padding:3px 8px;border-radius:99px;font-size:10px">Solo Tipo A1</span></h3>
-    <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Solo repartidores con Prestación de Servicio Tipo A1. Selecciona abajo y se muestra su información.</p>
-    <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:10px;margin-top:10px">
-      <div style="font-size:10px;font-weight:800;color:#6b7280;margin-bottom:6px">SELECCIONA REPARTIDOR TIPO A1</div>
-      <div style="display:flex;gap:6px">
-        <select id="selectA1" class="select-a1"><option value="">Selecciona repartidor...</option></select>
-        <button class="btn btn-rojo btn-mini" style="height:36px!important" onclick="agregarSeleccionado()">+ Agregar</button>
-      </div>
-      <small style="font-size:10px;color:#888">Solo aparecen los A1 que todavía no están en la lista de abajo.</small>
-    </div>
-    <div class="tabla-izq-wrap">
-    <table class="table tabla-izq">
-      <thead><tr><th class="col-empleado">Empleado</th><th class="col-sabdom">Sáb / Dom + Auxilio</th><th class="col-total">Total</th><th class="col-accion"></th></tr></thead>
-      <tbody id="tablaNomina"></tbody>
-    </table>
-    </div>
-  </div>
-
   <div class="card">
     <h3 style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="material-icons">check_circle</span> Ya pagado</h3>
     <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:4px">Historial de lo que ya le pagaste a cada repartidor.</p>
@@ -168,7 +153,7 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
     <div class="pago-filtros">
       <label>Semana de inicio <input type="date" id="pagoDesde" onchange="actualizarConteoPedidos()"></label>
       <label>Semana culminada <input type="date" id="pagoHasta" onchange="actualizarConteoPedidos()"></label>
-      <label>Salario <input type="number" id="pagoSalario" min="0" value="1740" oninput="actualizarTotalPago()"></label>
+      <label>Salario <input type="number" id="pagoSalario" min="0" step="0.01" value="1440.00" oninput="actualizarTotalPago()"></label>
       <label>Día de descanso <input type="date" id="pagoDescanso" onchange="actualizarConteoPedidos()"></label>
     </div>
     <div class="pago-3col">
@@ -180,20 +165,19 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
       <div class="pago-col">
         <h4><span class="material-icons" style="font-size:16px">directions_bus</span> Auxilio de transporte por día</h4>
         <div id="listaAuxilioDia"></div>
-        <small style="font-size:10px;color:#888">Base mínima $50 por día. Si pasa de 8 pedidos ese día: + $6.25 por cada pedido extra, más los $50.</small>
-        <div style="font-size:12px;font-weight:800;margin-top:10px">Total auxilio: <span id="pagoAuxilioTotalTxt">$50.00</span></div>
+        <small style="font-size:10px;color:#888">Base mínima $50.00 por día. Si pasa de 8 pedidos ese día: + $6.25 por cada pedido extra, más los $50.00.</small>
       </div>
       <div class="pago-col">
-        <h4><span class="material-icons" style="font-size:16px">shopping_bag</span> Devengado / Total de pedidos</h4>
+        <h4><span class="material-icons" style="font-size:16px">shopping_bag</span> Devengado</h4>
         <div id="resumenPedidos" style="font-size:12px;font-weight:700;line-height:1.6"></div>
-        <div id="listaDevengado"></div>
         <div id="pagoSalarioDetalle" style="font-size:11px;color:#6b7280;font-weight:700;margin-top:8px;line-height:1.5"></div>
-        <div class="pago-total-box"><small>TOTAL A PAGAR</small><b id="pagoTotalPreview">$0</b><small id="pagoDetallePreview">0 días seleccionados</small></div>
+        <div id="pagoResumenIngresos" style="font-size:12px;font-weight:700;line-height:1.6;margin-top:10px;background:#fff;border:1px solid #eef0f3;border-radius:10px;padding:10px"></div>
+        <div class="pago-total-box"><small>TOTAL A PAGAR</small><b id="pagoTotalPreview">$0.00</b><small id="pagoDetallePreview">0 días seleccionados</small></div>
       </div>
     </div>
     <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
       <button class="btn btn-gris" onclick="cerrarModalPago()">Cancelar</button>
-      <button class="btn btn-verde" onclick="confirmarModalPago()">Agregar a Por pagar</button>
+      <button class="btn btn-verde" onclick="confirmarModalPago()">Pagar</button>
     </div>
   </div>
 </div>
@@ -234,6 +218,7 @@ let pagoValorDiaCalculado = 0;
 let pagoTotalCalculado = 0;
 let pagoDevengadoTotal = 0;
 
+function fmtPeso(n){ return '$'+(parseFloat(n)||0).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function esA1(rep){
   let t = rep.tipoContrato || rep.contrato || rep.tipo_contrato || '';
   return t === 'Prestación de Servicio Tipo A1';
@@ -367,7 +352,7 @@ function abrirModalPago(nombre){
   document.getElementById('pagoDesde').value = sem.desde;
   document.getElementById('pagoHasta').value = sem.hasta;
   document.getElementById('pagoDescanso').value = '';
-  document.getElementById('pagoSalario').value = 1740;
+  document.getElementById('pagoSalario').value = '1440.00';
   actualizarConteoPedidos();
   document.getElementById('modalPago').classList.add('show');
 }
@@ -384,7 +369,7 @@ function actualizarConteoPedidos(){
   let dias = [['lun','Lunes'],['mar','Martes'],['mie','Miércoles'],['jue','Jueves'],['vie','Viernes'],['sab','Sábado'],['dom','Domingo']];
   document.getElementById('listaDiasSemana').innerHTML = dias.map(function(d){
     let esDescanso = descanso && claveDiaSemana(descanso)===d[0];
-    return '<div class="dia-semana" style="'+(esDescanso?'opacity:.5':'')+'"><label><input type="checkbox" '+(pagoDiasSeleccionados[d[0]]?'checked':'')+' '+(esDescanso?'disabled':'')+' onchange="cambiarDiaSemana(\''+d[0]+'\',this.checked)"> '+d[1]+(esDescanso?' (descanso)':'')+'</label><span class="pedidos-dia">'+(pagoPedidosPorDia[d[0]]||0)+' pedidos</span></div>';
+    return '<div class="dia-semana" style="'+(esDescanso?'opacity:.5':'')+'"><label><input type="checkbox" '+(pagoDiasSeleccionados[d[0]]?'checked':'')+' '+(esDescanso?'disabled':'')+' onchange="cambiarDiaSemana(\''+d[0]+'\',this.checked)"> '+d[1]+(esDescanso?' (descanso)':'')+'</label><span class="pedidos-dia">'+(pagoPedidosPorDia[d[0]]||0)+'</span></div>';
   }).join('');
   renderAuxilioDia();
   actualizarTotalPago();
@@ -397,12 +382,10 @@ function renderAuxilioDia(){
   if(visibles.length===0){ document.getElementById('listaAuxilioDia').innerHTML = '<small style="font-size:11px;color:#888">Sin días, todos en descanso.</small>'; return; }
   document.getElementById('listaAuxilioDia').innerHTML = visibles.map(function(d){
     let pedidos = pagoPedidosPorDia[d[0]]||0;
-    let totalDia = auxilioDia(d[0]);
-    return '<div class="aux-dia"><b>'+d[1]+'</b><span style="font-size:11px;color:#666">'+pedidos+' pedidos</span><input class="aux-input" type="number" min="50" value="'+(pagoAuxilioBasePorDia[d[0]]||50)+'" onchange="cambiarAuxilioDia(\''+d[0]+'\',this.value)"><span class="aux-total">$'+totalDia.toFixed(2)+'</span></div>';
+    return '<div class="aux-dia"><b>'+d[1]+'</b><span class="aux-num">'+pedidos+'</span></div>';
   }).join('');
 }
 function cambiarDiaSemana(clave, v){ pagoDiasSeleccionados[clave]=v; renderAuxilioDia(); actualizarTotalPago(); }
-function cambiarAuxilioDia(clave, v){ pagoAuxilioBasePorDia[clave] = normalizarAuxilio(v); renderAuxilioDia(); actualizarTotalPago(); }
 function actualizarTotalPago(){
   let salario = parseFloat(document.getElementById('pagoSalario').value)||0;
   let descanso = document.getElementById('pagoDescanso').value;
@@ -416,39 +399,48 @@ function actualizarTotalPago(){
   let totalPedidos = Object.values(pagoPedidosPorDia).reduce((s,n)=> s+n, 0);
   let dias = [['lun','Lunes'],['mar','Martes'],['mie','Miércoles'],['jue','Jueves'],['vie','Viernes'],['sab','Sábado'],['dom','Domingo']];
   pagoAuxilioCalculado = dias.reduce((s,d)=> s + auxilioDia(d[0]), 0);
-  document.getElementById('pagoAuxilioTotalTxt').innerText = '$'+pagoAuxilioCalculado.toFixed(2);
   pagoTotalCalculado = base + pagoAuxilioCalculado;
-  document.getElementById('pagoSalarioDetalle').innerHTML = 'Días base: <b>'+diasBase+'</b> (7 días - '+(descanso?'1 descanso':'0 descanso')+')<br>Valor por día: <b>$'+salario.toLocaleString('es-MX')+' / '+diasBase+' = $'+pagoValorDiaCalculado.toFixed(2)+'</b><br>'+(descanso && diasSel<diasBase ? 'Descuento por descanso / días no trabajados: <b>$'+descuento.toFixed(2)+'</b>' : '');
-  document.getElementById('pagoTotalPreview').innerText = '$'+pagoTotalCalculado.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
-  document.getElementById('pagoDetallePreview').innerText = 'Devengado $'+base.toFixed(2)+' + Auxilio $'+pagoAuxilioCalculado.toFixed(2)+' • '+diasSel+' días';
-  document.getElementById('resumenPedidos').innerHTML = 'Total de pedidos en esa fecha: <b>'+totalPedidos+'</b><br>' + dias.map(function(d){ return d[1]+': <b>'+(pagoPedidosPorDia[d[0]]||0)+' pedidos</b>'; }).join('<br>');
-  document.getElementById('listaDevengado').innerHTML = '<div style="font-size:11px;font-weight:800;color:#6b7280;margin:10px 0 6px">DEVENGADO POR DÍA</div>' + dias.map(function(d){
-    let esDescanso = descanso && claveDiaSemana(descanso)===d[0];
-    let trabajo = pagoDiasSeleccionados[d[0]];
-    let valor = trabajo ? pagoValorDiaCalculado : 0;
-    return '<div class="dev-dia"><span>'+d[1]+(esDescanso?' <small>(descansó)</small>':'')+'</span><span>'+(trabajo ? '$'+valor.toFixed(2)+' en ingreso' : '<small>No trabajó</small>')+'</span></div>';
-  }).join('') + '<div class="dev-dia"><b>Total devengado</b><b>$'+base.toFixed(2)+'</b></div>';
+  document.getElementById('pagoSalarioDetalle').innerHTML = 'Salario: <b>'+fmtPeso(salario)+'</b><br>Días base: <b>'+diasBase+'</b> • Valor por día: <b>'+fmtPeso(pagoValorDiaCalculado)+'</b><br>'+(descanso && diasSel<diasBase ? 'Descuento por descanso / días no trabajados: <b>'+fmtPeso(descuento)+'</b>' : '');
+  document.getElementById('pagoTotalPreview').innerText = fmtPeso(pagoTotalCalculado);
+  document.getElementById('pagoDetallePreview').innerText = 'Devengado '+fmtPeso(base)+' + Auxilio '+fmtPeso(pagoAuxilioCalculado)+' • '+diasSel+' días';
+  document.getElementById('resumenPedidos').innerHTML = 'Total de pedidos en esa fecha: <b>'+totalPedidos+'</b>';
+  document.getElementById('pagoResumenIngresos').innerHTML = 'Resumen de ingresos<br>' + dias.filter(function(d){ return pagoDiasSeleccionados[d[0]]; }).map(function(d){ return d[1]+': '+fmtPeso(pagoValorDiaCalculado)+' día + '+fmtPeso(auxilioDia(d[0]))+' auxilio = <b>'+fmtPeso(pagoValorDiaCalculado+auxilioDia(d[0]))+'</b>'; }).join('<br>') + (diasSel ? '<br><b>Devengado: '+fmtPeso(base)+'</b><br><b>Auxilio transporte: '+fmtPeso(pagoAuxilioCalculado)+'</b>' : '<br><small>Selecciona los días que trabajó.</small>');
 }
 function confirmarModalPago(){
   let n = pagoActualNombre;
   if(!n) return;
-  if(empleados.find(e=> e.nombre===n)){ mostrarConfirm('Ya está en la lista', n+' ya está en la lista de Por pagar.','Entendido','negro','person',()=>{}); return; }
   let diasSel = Object.values(pagoDiasSeleccionados).filter(Boolean).length;
   if(diasSel===0){ mostrarConfirm('Falta seleccionar','Selecciona por lo menos un día que trabajó, de lunes a domingo.','Entendido','negro','warning',()=>{}); return; }
   let salario = parseFloat(document.getElementById('pagoSalario').value)||0;
   let descanso = document.getElementById('pagoDescanso').value;
   let diasBase = descanso ? 6 : 7;
-  let diasExtra = (pagoDiasSeleccionados.lun?1:0)+(pagoDiasSeleccionados.mar?1:0)+(pagoDiasSeleccionados.mie?1:0)+(pagoDiasSeleccionados.jue?1:0)+(pagoDiasSeleccionados.vie?1:0);
   let totalPedidos = Object.values(pagoPedidosPorDia).reduce((s,x)=> s+x, 0);
-  empleados.push({ nombre:n, sabado:!!pagoDiasSeleccionados.sab, domingo:!!pagoDiasSeleccionados.dom, auxilioSabado:0, auxilioDomingo:0, diasSemanaExtra:diasExtra, auxilioTransporte:pagoAuxilioCalculado, fechaDesde:document.getElementById('pagoDesde').value, fechaHasta:document.getElementById('pagoHasta').value, pedidosPorDia:pagoPedidosPorDia, pedidosTotal:totalPedidos, salario:salario, diasBase:diasBase, fechaDescanso:descanso });
-  cerrarModalPago();
-  render(); actualizarSelectA1(); guardarNomina(true);
+  let dias = [['lun','Lunes'],['mar','Martes'],['mie','Miércoles'],['jue','Jueves'],['vie','Viernes'],['sab','Sábado'],['dom','Domingo']];
+  let diasTexto = dias.filter(function(d){ return pagoDiasSeleccionados[d[0]]; }).map(function(d){ return d[1]; }).join(', ');
+  mostrarConfirm('¿Confirmar pago?','¿Pagar '+fmtPeso(pagoTotalCalculado)+' a '+n+'?','Sí, pagar','verde','payments',()=>{
+    let ahora = new Date();
+    let pago = {
+      nombre: n, dias: diasSel, sabado: false, domingo: false, esMultiDia: true, diasTexto: diasTexto,
+      auxilio: pagoAuxilioCalculado, auxilioSabado: 0, auxilioDomingo: 0,
+      base: pagoDevengadoTotal, extraSabado: 0, extraDomingo: 0,
+      transporteSabado: 0, transporteDomingo: 0, totalTransporte: pagoAuxilioCalculado,
+      total: pagoTotalCalculado,
+      fecha: ahora.toISOString().slice(0,10),
+      hora: ahora.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),
+      timestamp: ahora.getTime(),
+      mes: document.getElementById('mesNomina').value,
+      salario: salario, diasBase: diasBase, fechaDescanso: descanso, pedidosTotal: totalPedidos
+    };
+    pagados.unshift(pago);
+    cerrarModalPago();
+    render(); renderPagados(); actualizarSelectA1();
+    guardarNomina(true);
+  });
 }
 function agregarSeleccionado(){
   let sel = document.getElementById('selectA1');
   let n = sel.value;
   if(!n){ mostrarConfirm('Selecciona repartidor','Selecciona un repartidor Tipo A1 para agregarlo.','Entendido','negro','person',()=>{}); return; }
-  if(empleados.find(e=> e.nombre===n)){ mostrarConfirm('Ya está en la lista', n+' ya está en la lista de Por pagar.','Entendido','negro','person',()=>{}); return; }
   abrirModalPago(n);
 }
 function calcularIngresosA1(){
@@ -523,23 +515,6 @@ function getPagoNominaTotal(){
   return total;
 }
 function render(){
-  let tbody = document.getElementById('tablaNomina');
-  if(!empleados.length){
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999">Selecciona arriba un repartidor Tipo A1 para pagarle.</td></tr>';
-  } else {
-    tbody.innerHTML = empleados.map((e,i)=>{
-      let c = calcular(e);
-      return '<tr>'
-      +'<td class="col-empleado"><div class="nombre-emp"><span class="material-icons">person</span><span>'+e.nombre+'</span></div><span class="badge-a1">Tipo A1</span></td>'
-      +'<td class="col-sabdom"><div class="check-col">'
-      +'<div class="dia-row"><input type="checkbox" '+(e.sabado?'checked':'')+' onchange="cambiarCheck('+i+',\'sabado\',this.checked)"><label class="check">Sáb</label><span class="lbl-aux">Auxilio $</span><input class="input input-aux" type="number" min="50" value="'+(e.auxilioSabado||50)+'" onchange="cambiarAuxilioDia('+i+',\'auxilioSabado\',this.value)"></div>'
-      +'<div class="dia-row"><input type="checkbox" '+(e.domingo?'checked':'')+' onchange="cambiarCheck('+i+',\'domingo\',this.checked)"><label class="check">Dom</label><span class="lbl-aux">Auxilio $</span><input class="input input-aux" type="number" min="50" value="'+(e.auxilioDomingo||50)+'" onchange="cambiarAuxilioDia('+i+',\'auxilioDomingo\',this.value)"></div>'
-      +'</div></td>'
-      +'<td class="col-total"><span class="total-box total-box-mini">$'+c.total.toLocaleString('es-MX')+'</span></td>'
-      +'<td class="col-accion"><div class="acciones-col"><button class="btn btn-pagar btn-mini" onclick="pagarEmpleado('+i+')">Pagar</button><button class="btn btn-gris btn-mini" onclick="limpiarEmpleado('+i+')" title="Limpiar y devolver al listado">X</button></div></td>'
-      +'</tr>';
-    }).join('');
-  }
   document.getElementById('totalPersonal').innerText = repartidoresA1.length;
   calcularIngresosA1();
   calcularGastosA1();
@@ -601,11 +576,14 @@ function renderPagados(){
   document.getElementById('vacioPagados').style.display = pagados.length ? 'none' : 'block';
   if(!pagados.length){ tbody.innerHTML=''; return; }
   tbody.innerHTML = pagados.map((p,i)=>{
+    let esMulti = p.esMultiDia || (p.diasTexto && p.diasTexto.indexOf(',')!==-1);
+    let sabDom = esMulti ? '' : '<span class="pill '+(p.sabado?'pill-si':'pill-no')+'">SÁB '+(p.sabado?'SÍ':'NO')+'</span><br><span class="pill '+(p.domingo?'pill-si':'pill-no')+'">DOM '+(p.domingo?'SÍ':'NO')+'</span>';
+    let diasTxt = (p.dias||0)+' días<br><small>$'+(p.base||0).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})+'</small>' + (p.diasTexto ? '<br><small style="color:#888">'+p.diasTexto+'</small>' : '');
     return '<tr><td>'+p.nombre+'<br><small style="color:#888;font-weight:600">'+(p.fecha||'')+' '+(p.hora||'')+'</small></td>'
-    +'<td>'+(p.dias||0)+' días<br><small>$'+(p.base||0)+'</small></td>'
-    +'<td><span class="pill '+(p.sabado?'pill-si':'pill-no')+'">SÁB '+(p.sabado?'SÍ':'NO')+'</span><br><span class="pill '+(p.domingo?'pill-si':'pill-no')+'">DOM '+(p.domingo?'SÍ':'NO')+'</span></td>'
-    +'<td>Aux $'+(p.auxilio||0)+'<br><small>Transp $'+(p.totalTransporte||0)+'</small></td>'
-    +'<td><b>$'+(p.total||0).toLocaleString('es-MX')+'</b></td>'
+    +'<td>'+diasTxt+'</td>'
+    +'<td>'+sabDom+'</td>'
+    +'<td>Aux '+fmtPeso(p.auxilio||0)+'<br><small>Transp '+fmtPeso(p.totalTransporte||0)+'</small></td>'
+    +'<td><b>'+fmtPeso(p.total||0)+'</b></td>'
     +'<td><button class="btn btn-gris" onclick="eliminarPago('+i+')">X</button></td></tr>';
   }).join('');
 }
