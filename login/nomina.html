@@ -170,12 +170,13 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
       <div class="pago-col">
         <h4><span class="material-icons" style="font-size:16px">directions_bus</span> Auxilio de transporte por día</h4>
         <div id="listaAuxilioDia"></div>
-        <small style="font-size:10px;color:#888">Base mínima $50.00 por día. Si pasa de 8 pedidos ese día: + $6.25 por cada pedido extra, más los $50.00.</small>
+        <small style="font-size:10px;color:#888">Total a pagar de gasolina por día. Mínimo $50.00. Si pasa de 8 pedidos: + $6.25 por cada pedido extra.</small>
       </div>
       <div class="pago-col">
         <h4><span class="material-icons" style="font-size:16px">shopping_bag</span> Devengado</h4>
         <div id="resumenPedidos" style="font-size:12px;font-weight:700;line-height:1.6"></div>
         <div id="pagoResumenIngresos" style="font-size:12px;font-weight:700;line-height:1.6;margin-top:10px"></div>
+        <div id="pagoSumatoriaDevengado" style="font-size:12px;font-weight:800;line-height:1.6;margin-top:10px;background:#fff;border:1px solid #eef0f3;border-radius:10px;padding:10px"></div>
       </div>
     </div>
     <div class="pago-total-box"><span style="font-size:14px;font-weight:800">Total</span><b id="pagoTotalPreview">$0.00</b></div>
@@ -413,8 +414,8 @@ function renderAuxilioDia(){
   let visibles = dias.filter(function(d){ return d[0]!==claveDescanso; });
   if(visibles.length===0){ document.getElementById('listaAuxilioDia').innerHTML = '<small style="font-size:11px;color:#888">Sin días, todos en descanso.</small>'; return; }
   document.getElementById('listaAuxilioDia').innerHTML = visibles.map(function(d){
-    let pedidos = pagoPedidosPorDia[d[0]]||0;
-    return '<div class="aux-dia"><b>'+d[1]+'</b><span class="aux-num">'+pedidos+'</span></div>';
+    let totalAux = auxilioDia(d[0]);
+    return '<div class="aux-dia"><b>'+d[1]+'</b><span class="aux-num">$'+fmtPunto(totalAux)+'</span></div>';
   }).join('');
 }
 function cambiarDiaSemana(clave, v){ pagoDiasSeleccionados[clave]=v; renderAuxilioDia(); actualizarTotalPago(); }
@@ -433,6 +434,7 @@ function actualizarTotalPago(){
   document.getElementById('pagoTotalPreview').innerText = '$'+fmtPunto(pagoTotalCalculado);
   document.getElementById('resumenPedidos').innerHTML = 'Total pedidos: <b>'+totalPedidos+'</b>';
   document.getElementById('pagoResumenIngresos').innerHTML = dias.filter(function(d){ return pagoDiasSeleccionados[d[0]]; }).map(function(d){ return '<div class="dev-resumen-linea"><span>'+d[1]+'</span><span>$'+fmtPunto(pagoValorDiaCalculado+auxilioDia(d[0]))+'</span></div>'; }).join('') || '<small style="color:#888">Selecciona los días que trabajó.</small>';
+  document.getElementById('pagoSumatoriaDevengado').innerHTML = 'Sumatoria devengado<br>Salario por días trabajados: <b>'+diasSel+' x $'+fmtPunto(pagoValorDiaCalculado)+' = $'+fmtPunto(base)+'</b><br>Auxilio transporte total: <b>$'+fmtPunto(pagoAuxilioCalculado)+'</b><br>Devengado total: <b>$'+fmtPunto(pagoTotalCalculado)+'</b>';
 }
 function confirmarModalPago(){
   let n = pagoActualNombre;
