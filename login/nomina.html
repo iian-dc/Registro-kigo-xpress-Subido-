@@ -161,23 +161,26 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
     <div class="pago-filtros">
       <label>Desde qué fecha se va a pagar <input type="date" id="pagoDesde" onchange="actualizarConteoPedidos()"></label>
       <label>Hasta qué fecha se va a pagar <input type="date" id="pagoHasta" onchange="actualizarConteoPedidos()"></label>
-      <span style="font-size:11px;font-weight:700;color:#6b7280">Se cuentan los pedidos de ese repartidor en ese rango.</span>
+      <label style="margin-left:auto">Día de descanso - Fecha en que descansó el negocio <input type="date" id="pagoDescanso" onchange="actualizarConteoPedidos()"></label>
     </div>
     <div class="pago-3col">
       <div class="pago-col">
         <h4><span class="material-icons" style="font-size:16px">calendar_today</span> Días que trabajó</h4>
         <div id="listaDiasSemana"></div>
-        <small style="font-size:10px;color:#888">Selecciona de lunes a domingo los días que trabajó.</small>
+        <small style="font-size:10px;color:#888">Selecciona de lunes a domingo los días que trabajó. El día de descanso se descuenta solo.</small>
       </div>
       <div class="pago-col">
         <h4><span class="material-icons" style="font-size:16px">directions_bus</span> Auxilio de transporte</h4>
-        <label style="font-size:11px;font-weight:800;color:#6b7280">Auxilio de transporte $</label>
-        <input id="pagoAuxilio" class="input" type="number" min="50" value="50" style="width:100%;margin-top:6px" oninput="actualizarTotalPago()">
-        <p style="font-size:11px;color:#6b7280;font-weight:600;margin-top:10px;line-height:1.4">Se suma una sola vez al total.<br>Valor por día: <b id="pagoValorDia">$150</b></p>
+        <label style="font-size:11px;font-weight:800;color:#6b7280">Auxilio de transporte $ (independiente, se calcula solo)</label>
+        <input id="pagoAuxilio" class="input" type="number" min="50" value="50" style="width:100%;margin-top:6px;background:#f3f4f6" readonly>
+        <p id="pagoAuxilioDetalle" style="font-size:11px;color:#6b7280;font-weight:600;margin-top:10px;line-height:1.5">8 pedidos = $50<br>9 pedidos en adelante: + $6.25 por cada pedido extra</p>
       </div>
       <div class="pago-col">
-        <h4><span class="material-icons" style="font-size:16px">shopping_bag</span> Total de pedidos en esa fecha</h4>
-        <div id="resumenPedidos" style="font-size:12px;font-weight:700;line-height:1.6"></div>
+        <h4><span class="material-icons" style="font-size:16px">shopping_bag</span> Salario / Total de pedidos</h4>
+        <label style="font-size:11px;font-weight:800;color:#6b7280">Salario $</label>
+        <input id="pagoSalario" class="input" type="number" min="0" value="1740" style="width:100%;margin-top:4px" oninput="actualizarTotalPago()">
+        <div id="pagoSalarioDetalle" style="font-size:11px;color:#6b7280;font-weight:700;margin-top:8px;line-height:1.5"></div>
+        <div id="resumenPedidos" style="font-size:12px;font-weight:700;line-height:1.6;margin-top:10px"></div>
         <div class="pago-total-box"><small>TOTAL A PAGAR</small><b id="pagoTotalPreview">$0</b><small id="pagoDetallePreview">0 días seleccionados</small></div>
       </div>
     </div>
@@ -218,6 +221,9 @@ let callbackConfirm = null;
 let pagoActualNombre = '';
 let pagoDiasSeleccionados = {lun:false,mar:false,mie:false,jue:false,vie:false,sab:false,dom:false};
 let pagoPedidosPorDia = {lun:0,mar:0,mie:0,jue:0,vie:0,sab:0,dom:0};
+let pagoAuxilioCalculado = 50;
+let pagoValorDiaCalculado = 0;
+let pagoTotalCalculado = 0;
 
 function esA1(rep){
   let t = rep.tipoContrato || rep.contrato || rep.tipo_contrato || '';
@@ -261,7 +267,14 @@ function calcular(e){
   let auxSab = e.sabado ? normalizarAuxilio(e.auxilioSabado) : 0;
   let auxDom = e.domingo ? normalizarAuxilio(e.auxilioDomingo) : 0;
   let dias = (e.sabado?1:0) + (e.domingo?1:0) + (e.diasSemanaExtra||0);
-  let base = dias * v.vd;
+  let base = 0;
+  if(e.salario!=null){
+    let diasBase = e.diasBase || 6;
+    let valorDia = diasBase>0 ? e.salario / diasBase : 0;
+    base = valorDia * dias;
+  } else {
+    base = dias * v.vd;
+  }
   let aux = auxSab + auxDom + (e.auxilioTransporte||0);
   return { base, dias, auxSab, auxDom, aux, total: base + aux, extraSab:0, extraDom:0, transpSab:auxSab, transpDom:auxDom };
 }
@@ -281,7 +294,7 @@ function normalizarEmpleado(e){
   let auxG = getAuxilioGeneral();
   let auxSab = e.auxilioSabado!=null ? normalizarAuxilio(e.auxilioSabado) : (e.auxilio!=null ? normalizarAuxilio(e.auxilio) : auxG);
   let auxDom = e.auxilioDomingo!=null ? normalizarAuxilio(e.auxilioDomingo) : (e.auxilio!=null ? normalizarAuxilio(e.auxilio) : auxG);
-  return { nombre:e.nombre, sabado:!!e.sabado, domingo:!!e.domingo, auxilioSabado:auxSab, auxilioDomingo:auxDom, dias:e.dias||0, auxilio:e.auxilio||0, diasSemanaExtra:e.diasSemanaExtra||0, auxilioTransporte:e.auxilioTransporte||0, fechaDesde:e.fechaDesde||'', fechaHasta:e.fechaHasta||'', pedidosPorDia:e.pedidosPorDia||null, pedidosTotal:e.pedidosTotal||0 };
+  return { nombre:e.nombre, sabado:!!e.sabado, domingo:!!e.domingo, auxilioSabado:auxSab, auxilioDomingo:auxDom, dias:e.dias||0, auxilio:e.auxilio||0, diasSemanaExtra:e.diasSemanaExtra||0, auxilioTransporte:e.auxilioTransporte||0, fechaDesde:e.fechaDesde||'', fechaHasta:e.fechaHasta||'', pedidosPorDia:e.pedidosPorDia||null, pedidosTotal:e.pedidosTotal||0, salario:e.salario!=null?e.salario:null, diasBase:e.diasBase||6, fechaDescanso:e.fechaDescanso||'' };
 }
 function actualizarSelectA1(){
   let sel = document.getElementById('selectA1');
@@ -329,6 +342,10 @@ function contarPedidosPorDia(nombre, desde, hasta){
   });
   return conteo;
 }
+function calcularAuxilioTransporte(totalPedidos){
+  if(totalPedidos<=8) return 50;
+  return 50 + (totalPedidos-8)*6.25;
+}
 function abrirModalPago(nombre){
   pagoActualNombre = nombre;
   pagoDiasSeleccionados = {lun:false,mar:false,mie:false,jue:false,vie:false,sab:false,dom:false};
@@ -336,7 +353,8 @@ function abrirModalPago(nombre){
   let sem = semanaActual();
   document.getElementById('pagoDesde').value = sem.desde;
   document.getElementById('pagoHasta').value = sem.hasta;
-  document.getElementById('pagoAuxilio').value = getAuxilioGeneral();
+  document.getElementById('pagoDescanso').value = '';
+  document.getElementById('pagoSalario').value = 1740;
   actualizarConteoPedidos();
   document.getElementById('modalPago').classList.add('show');
 }
@@ -344,23 +362,42 @@ function cerrarModalPago(){ document.getElementById('modalPago').classList.remov
 function actualizarConteoPedidos(){
   let desde = document.getElementById('pagoDesde').value;
   let hasta = document.getElementById('pagoHasta').value;
+  let descanso = document.getElementById('pagoDescanso').value;
   pagoPedidosPorDia = contarPedidosPorDia(pagoActualNombre, desde, hasta);
+  if(descanso){
+    let claveDescanso = claveDiaSemana(descanso);
+    pagoDiasSeleccionados[claveDescanso] = false;
+  }
   let dias = [['lun','Lunes'],['mar','Martes'],['mie','Miércoles'],['jue','Jueves'],['vie','Viernes'],['sab','Sábado'],['dom','Domingo']];
   document.getElementById('listaDiasSemana').innerHTML = dias.map(function(d){
-    return '<div class="dia-semana"><label><input type="checkbox" '+(pagoDiasSeleccionados[d[0]]?'checked':'')+' onchange="cambiarDiaSemana(\''+d[0]+'\',this.checked)"> '+d[1]+'</label><span class="pedidos-dia">'+(pagoPedidosPorDia[d[0]]||0)+' pedidos</span></div>';
+    let esDescanso = descanso && claveDiaSemana(descanso)===d[0];
+    return '<div class="dia-semana" style="'+(esDescanso?'opacity:.5':'')+'"><label><input type="checkbox" '+(pagoDiasSeleccionados[d[0]]?'checked':'')+' '+(esDescanso?'disabled':'')+' onchange="cambiarDiaSemana(\''+d[0]+'\',this.checked)"> '+d[1]+(esDescanso?' (descanso)':'')+'</label><span class="pedidos-dia">'+(pagoPedidosPorDia[d[0]]||0)+' pedidos</span></div>';
   }).join('');
   actualizarTotalPago();
 }
 function cambiarDiaSemana(clave, v){ pagoDiasSeleccionados[clave]=v; actualizarTotalPago(); }
 function actualizarTotalPago(){
-  let v = getValores();
+  let salario = parseFloat(document.getElementById('pagoSalario').value)||0;
+  let descanso = document.getElementById('pagoDescanso').value;
+  let diasBase = descanso ? 6 : 7;
   let diasSel = Object.values(pagoDiasSeleccionados).filter(Boolean).length;
-  let aux = normalizarAuxilio(document.getElementById('pagoAuxilio').value);
-  let total = diasSel * v.vd + aux;
+  pagoValorDiaCalculado = diasBase>0 ? salario / diasBase : 0;
+  let base = pagoValorDiaCalculado * diasSel;
+  let descuento = salario - base;
+  if(descuento<0) descuento = 0;
   let totalPedidos = Object.values(pagoPedidosPorDia).reduce((s,n)=> s+n, 0);
-  document.getElementById('pagoValorDia').innerText = '$'+v.vd.toLocaleString('es-MX');
-  document.getElementById('pagoTotalPreview').innerText = '$'+total.toLocaleString('es-MX');
-  document.getElementById('pagoDetallePreview').innerText = diasSel+' días seleccionados • '+totalPedidos+' pedidos en total • Auxilio $'+aux.toLocaleString('es-MX');
+  let pedidosParaAuxilio = totalPedidos;
+  if(descanso){
+    let claveDescanso = claveDiaSemana(descanso);
+    pedidosParaAuxilio = totalPedidos - (pagoPedidosPorDia[claveDescanso]||0);
+  }
+  pagoAuxilioCalculado = calcularAuxilioTransporte(pedidosParaAuxilio);
+  document.getElementById('pagoAuxilio').value = pagoAuxilioCalculado.toFixed(2);
+  document.getElementById('pagoAuxilioDetalle').innerHTML = 'Pedidos para auxilio: <b>'+pedidosParaAuxilio+'</b><br>8 pedidos = $50<br>9 en adelante: + $6.25 por cada pedido extra<br>Extra: '+(pedidosParaAuxilio>8? (pedidosParaAuxilio-8)+' x $6.25 = $'+((pedidosParaAuxilio-8)*6.25).toFixed(2) : '$0');
+  pagoTotalCalculado = base + pagoAuxilioCalculado;
+  document.getElementById('pagoSalarioDetalle').innerHTML = 'Días base: <b>'+diasBase+'</b> (7 días - '+(descanso?'1 descanso':'0 descanso')+')<br>Valor por día: <b>$'+salario.toLocaleString('es-MX')+' / '+diasBase+' = $'+pagoValorDiaCalculado.toFixed(2)+'</b><br>Días trabajados: <b>'+diasSel+'</b><br>Salario por días trabajados: <b>$'+base.toFixed(2)+'</b><br>'+(descanso && diasSel<diasBase ? 'Descuento por descanso / días no trabajados: <b>$'+descuento.toFixed(2)+'</b>' : '');
+  document.getElementById('pagoTotalPreview').innerText = '$'+pagoTotalCalculado.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('pagoDetallePreview').innerText = diasSel+' días x $'+pagoValorDiaCalculado.toFixed(2)+' + Auxilio $'+pagoAuxilioCalculado.toFixed(2);
   let dias = [['lun','Lunes'],['mar','Martes'],['mie','Miércoles'],['jue','Jueves'],['vie','Viernes'],['sab','Sábado'],['dom','Domingo']];
   document.getElementById('resumenPedidos').innerHTML = dias.map(function(d){ return d[1]+': <b>'+(pagoPedidosPorDia[d[0]]||0)+' pedidos</b>'; }).join('<br>') + '<br><b>Total: '+totalPedidos+' pedidos</b>';
 }
@@ -370,10 +407,12 @@ function confirmarModalPago(){
   if(empleados.find(e=> e.nombre===n)){ mostrarConfirm('Ya está en la lista', n+' ya está en la lista de Por pagar.','Entendido','negro','person',()=>{}); return; }
   let diasSel = Object.values(pagoDiasSeleccionados).filter(Boolean).length;
   if(diasSel===0){ mostrarConfirm('Falta seleccionar','Selecciona por lo menos un día que trabajó, de lunes a domingo.','Entendido','negro','warning',()=>{}); return; }
-  let aux = normalizarAuxilio(document.getElementById('pagoAuxilio').value);
+  let salario = parseFloat(document.getElementById('pagoSalario').value)||0;
+  let descanso = document.getElementById('pagoDescanso').value;
+  let diasBase = descanso ? 6 : 7;
   let diasExtra = (pagoDiasSeleccionados.lun?1:0)+(pagoDiasSeleccionados.mar?1:0)+(pagoDiasSeleccionados.mie?1:0)+(pagoDiasSeleccionados.jue?1:0)+(pagoDiasSeleccionados.vie?1:0);
   let totalPedidos = Object.values(pagoPedidosPorDia).reduce((s,x)=> s+x, 0);
-  empleados.push({ nombre:n, sabado:!!pagoDiasSeleccionados.sab, domingo:!!pagoDiasSeleccionados.dom, auxilioSabado:0, auxilioDomingo:0, diasSemanaExtra:diasExtra, auxilioTransporte:aux, fechaDesde:document.getElementById('pagoDesde').value, fechaHasta:document.getElementById('pagoHasta').value, pedidosPorDia:pagoPedidosPorDia, pedidosTotal:totalPedidos });
+  empleados.push({ nombre:n, sabado:!!pagoDiasSeleccionados.sab, domingo:!!pagoDiasSeleccionados.dom, auxilioSabado:0, auxilioDomingo:0, diasSemanaExtra:diasExtra, auxilioTransporte:pagoAuxilioCalculado, fechaDesde:document.getElementById('pagoDesde').value, fechaHasta:document.getElementById('pagoHasta').value, pedidosPorDia:pagoPedidosPorDia, pedidosTotal:totalPedidos, salario:salario, diasBase:diasBase, fechaDescanso:descanso });
   cerrarModalPago();
   render(); actualizarSelectA1(); guardarNomina(true);
 }
