@@ -79,20 +79,24 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
 .pago-filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:12px 0}
 .pago-filtros label{font-size:11px;font-weight:800;color:#6b7280;display:flex;flex-direction:column;gap:4px}
 .pago-filtros input[type="date"]{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;font-weight:800;font-size:12px}
-.pago-filtros input[type="number"]{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;font-weight:800;font-size:12px;width:130px}
+.pago-filtros input[type="text"]{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;font-weight:800;font-size:12px;width:130px}
 .pago-3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .pago-col{background:#f9fafb;border:1px solid #eef0f3;border-radius:14px;padding:12px}
 .pago-col h4{font-size:12px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:6px}
 .dia-semana{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #eef0f3;border-radius:10px;padding:8px 10px;margin-bottom:6px}
 .dia-semana label{font-size:12px;font-weight:800;display:flex;align-items:center;gap:8px;cursor:pointer}
 .dia-semana label input{width:17px;height:17px;accent-color:#E10600;cursor:pointer}
-.dia-semana .pedidos-dia{font-size:11px;font-weight:800;color:#111;background:#f3f4f6;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.dia-semana .pedidos-dia{font-size:12px;font-weight:800;color:#111;background:#f3f4f6;padding:4px 8px;border-radius:99px;white-space:nowrap}
 .aux-dia{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:1px solid #eef0f3;border-radius:10px;padding:8px 10px;margin-bottom:6px}
 .aux-dia b{font-size:12px}
 .aux-dia .aux-num{font-size:12px;font-weight:800}
-.pago-total-box{background:#111;color:#fff;border-radius:12px;padding:12px;text-align:center;margin-top:10px}
+.pago-total-box{background:#111;color:#fff;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-top:14px;width:100%}
 .pago-total-box b{font-size:22px;display:block}
 .pago-total-box small{color:#d1d5db;font-weight:700}
+.dev-resumen-linea{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:1px solid #eef0f3;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:12px;font-weight:800}
+.btn-pago-abajo{flex:1;height:46px;border-radius:12px;border:none;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.btn-pago-cancelar{background:#E10600;color:#fff}
+.btn-pago-pagar{background:#16a34a;color:#fff}
 @media(max-width:1100px){.wrap{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start;gap:12px}.cards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){body{padding:8px}.card{padding:12px}.top{padding:12px}.tabla-izq{min-width:460px}.cards{grid-template-columns:1fr 1fr}.pago-3col{grid-template-columns:1fr}}
 </style>
@@ -153,13 +157,14 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
     <div class="pago-filtros">
       <label>Semana de inicio <input type="date" id="pagoDesde" onchange="actualizarConteoPedidos()"></label>
       <label>Semana culminada <input type="date" id="pagoHasta" onchange="actualizarConteoPedidos()"></label>
-      <label>Salario <input type="number" id="pagoSalario" min="0" step="0.01" value="1440.00" oninput="actualizarTotalPago()"></label>
+      <label>Salario <input type="text" id="pagoSalario" inputmode="numeric" value="1.440" oninput="formatearSalarioInput(this)" onchange="actualizarTotalPago()"></label>
       <label>Día de descanso <input type="date" id="pagoDescanso" onchange="actualizarConteoPedidos()"></label>
     </div>
     <div class="pago-3col">
       <div class="pago-col">
         <h4><span class="material-icons" style="font-size:16px">calendar_today</span> Días que trabajó</h4>
         <div id="listaDiasSemana"></div>
+        <div id="totalPedidosDias" style="font-size:12px;font-weight:800;margin-top:8px"></div>
         <small style="font-size:10px;color:#888">Selecciona de lunes a domingo los días que trabajó. El día de descanso se descuenta solo.</small>
       </div>
       <div class="pago-col">
@@ -170,14 +175,13 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
       <div class="pago-col">
         <h4><span class="material-icons" style="font-size:16px">shopping_bag</span> Devengado</h4>
         <div id="resumenPedidos" style="font-size:12px;font-weight:700;line-height:1.6"></div>
-        <div id="pagoSalarioDetalle" style="font-size:11px;color:#6b7280;font-weight:700;margin-top:8px;line-height:1.5"></div>
-        <div id="pagoResumenIngresos" style="font-size:12px;font-weight:700;line-height:1.6;margin-top:10px;background:#fff;border:1px solid #eef0f3;border-radius:10px;padding:10px"></div>
-        <div class="pago-total-box"><small>TOTAL A PAGAR</small><b id="pagoTotalPreview">$0.00</b><small id="pagoDetallePreview">0 días seleccionados</small></div>
+        <div id="pagoResumenIngresos" style="font-size:12px;font-weight:700;line-height:1.6;margin-top:10px"></div>
       </div>
     </div>
-    <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
-      <button class="btn btn-gris" onclick="cerrarModalPago()">Cancelar</button>
-      <button class="btn btn-verde" onclick="confirmarModalPago()">Pagar</button>
+    <div class="pago-total-box"><span style="font-size:14px;font-weight:800">Total</span><b id="pagoTotalPreview">$0.00</b></div>
+    <div style="display:flex;gap:10px;margin-top:12px;width:100%">
+      <button class="btn-pago-abajo btn-pago-cancelar" onclick="cerrarModalPago()">Cancelar</button>
+      <button class="btn-pago-abajo btn-pago-pagar" onclick="confirmarModalPago()">Pagar</button>
     </div>
   </div>
 </div>
@@ -219,6 +223,27 @@ let pagoTotalCalculado = 0;
 let pagoDevengadoTotal = 0;
 
 function fmtPeso(n){ return '$'+(parseFloat(n)||0).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtPunto(n){
+  let v = parseFloat(n)||0;
+  let entero = Math.floor(v);
+  let dec = Math.round((v-entero)*100);
+  let entTxt = entero.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return entTxt + ',' + String(dec).padStart(2,'0');
+}
+function parseSalario(txt){
+  if(txt==null) return 0;
+  let s = String(txt).trim().replace(/\$/g,'').replace(/\s/g,'');
+  if(!s) return 0;
+  if(s.indexOf(',')!==-1){ s = s.replace(/\./g,'').replace(',','.'); }
+  let n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+function formatearSalarioInput(el){
+  let n = parseSalario(el.value);
+  let enteroTxt = Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  el.value = enteroTxt;
+  actualizarTotalPago();
+}
 function esA1(rep){
   let t = rep.tipoContrato || rep.contrato || rep.tipo_contrato || '';
   return t === 'Prestación de Servicio Tipo A1';
@@ -310,10 +335,15 @@ function semanaActual(){
   return {desde:fechaLocalISO(lun), hasta:fechaLocalISO(dom)};
 }
 function fechaDeVenta(p){
-  if(p.fecha) return String(p.fecha).slice(0,10);
-  if(p.timestamp) return fechaLocalISO(new Date(p.timestamp));
-  if(p.creadoEn) return fechaLocalISO(new Date(p.creadoEn));
+  if(!p) return '';
+  let f = p.fecha || p.fechaPedido || p.dia || p.fechaEntrega || '';
+  if(f) return String(f).slice(0,10);
+  let ts = p.timestamp || p.creadoEn || p.fechaTimestamp || 0;
+  if(ts) return fechaLocalISO(new Date(ts));
   return '';
+}
+function nombreRepartidorVenta(p){
+  return (p.repartidor || p.repartidorNombre || p.nombreRepartidor || p.empleado || p.nombreEmpleado || '').toString().toLowerCase().trim();
 }
 function claveDiaSemana(fechaStr){
   let d = new Date(fechaStr+'T12:00:00');
@@ -325,7 +355,7 @@ function contarPedidosPorDia(nombre, desde, hasta){
   if(!window._ventas) return conteo;
   let nom = (nombre||'').toString().toLowerCase().trim();
   window._ventas.forEach(p=>{
-    let rep = (p.repartidor||'').toString().toLowerCase().trim();
+    let rep = nombreRepartidorVenta(p);
     if(rep!==nom) return;
     let f = fechaDeVenta(p);
     if(!f) return;
@@ -352,7 +382,7 @@ function abrirModalPago(nombre){
   document.getElementById('pagoDesde').value = sem.desde;
   document.getElementById('pagoHasta').value = sem.hasta;
   document.getElementById('pagoDescanso').value = '';
-  document.getElementById('pagoSalario').value = '1440.00';
+  document.getElementById('pagoSalario').value = '1.440';
   actualizarConteoPedidos();
   document.getElementById('modalPago').classList.add('show');
 }
@@ -371,6 +401,8 @@ function actualizarConteoPedidos(){
     let esDescanso = descanso && claveDiaSemana(descanso)===d[0];
     return '<div class="dia-semana" style="'+(esDescanso?'opacity:.5':'')+'"><label><input type="checkbox" '+(pagoDiasSeleccionados[d[0]]?'checked':'')+' '+(esDescanso?'disabled':'')+' onchange="cambiarDiaSemana(\''+d[0]+'\',this.checked)"> '+d[1]+(esDescanso?' (descanso)':'')+'</label><span class="pedidos-dia">'+(pagoPedidosPorDia[d[0]]||0)+'</span></div>';
   }).join('');
+  let totalReal = Object.values(pagoPedidosPorDia).reduce((s,n)=> s+n, 0);
+  document.getElementById('totalPedidosDias').innerHTML = 'Total pedidos reales: <b>'+totalReal+'</b>';
   renderAuxilioDia();
   actualizarTotalPago();
 }
@@ -387,37 +419,33 @@ function renderAuxilioDia(){
 }
 function cambiarDiaSemana(clave, v){ pagoDiasSeleccionados[clave]=v; renderAuxilioDia(); actualizarTotalPago(); }
 function actualizarTotalPago(){
-  let salario = parseFloat(document.getElementById('pagoSalario').value)||0;
+  let salario = parseSalario(document.getElementById('pagoSalario').value);
   let descanso = document.getElementById('pagoDescanso').value;
   let diasBase = descanso ? 6 : 7;
   let diasSel = Object.values(pagoDiasSeleccionados).filter(Boolean).length;
   pagoValorDiaCalculado = diasBase>0 ? salario / diasBase : 0;
   let base = pagoValorDiaCalculado * diasSel;
   pagoDevengadoTotal = base;
-  let descuento = salario - base;
-  if(descuento<0) descuento = 0;
   let totalPedidos = Object.values(pagoPedidosPorDia).reduce((s,n)=> s+n, 0);
   let dias = [['lun','Lunes'],['mar','Martes'],['mie','Miércoles'],['jue','Jueves'],['vie','Viernes'],['sab','Sábado'],['dom','Domingo']];
   pagoAuxilioCalculado = dias.reduce((s,d)=> s + auxilioDia(d[0]), 0);
   pagoTotalCalculado = base + pagoAuxilioCalculado;
-  document.getElementById('pagoSalarioDetalle').innerHTML = 'Salario: <b>'+fmtPeso(salario)+'</b><br>Días base: <b>'+diasBase+'</b> • Valor por día: <b>'+fmtPeso(pagoValorDiaCalculado)+'</b><br>'+(descanso && diasSel<diasBase ? 'Descuento por descanso / días no trabajados: <b>'+fmtPeso(descuento)+'</b>' : '');
-  document.getElementById('pagoTotalPreview').innerText = fmtPeso(pagoTotalCalculado);
-  document.getElementById('pagoDetallePreview').innerText = 'Devengado '+fmtPeso(base)+' + Auxilio '+fmtPeso(pagoAuxilioCalculado)+' • '+diasSel+' días';
-  document.getElementById('resumenPedidos').innerHTML = 'Total de pedidos en esa fecha: <b>'+totalPedidos+'</b>';
-  document.getElementById('pagoResumenIngresos').innerHTML = 'Resumen de ingresos<br>' + dias.filter(function(d){ return pagoDiasSeleccionados[d[0]]; }).map(function(d){ return d[1]+': '+fmtPeso(pagoValorDiaCalculado)+' día + '+fmtPeso(auxilioDia(d[0]))+' auxilio = <b>'+fmtPeso(pagoValorDiaCalculado+auxilioDia(d[0]))+'</b>'; }).join('<br>') + (diasSel ? '<br><b>Devengado: '+fmtPeso(base)+'</b><br><b>Auxilio transporte: '+fmtPeso(pagoAuxilioCalculado)+'</b>' : '<br><small>Selecciona los días que trabajó.</small>');
+  document.getElementById('pagoTotalPreview').innerText = '$'+fmtPunto(pagoTotalCalculado);
+  document.getElementById('resumenPedidos').innerHTML = 'Total pedidos: <b>'+totalPedidos+'</b>';
+  document.getElementById('pagoResumenIngresos').innerHTML = dias.filter(function(d){ return pagoDiasSeleccionados[d[0]]; }).map(function(d){ return '<div class="dev-resumen-linea"><span>'+d[1]+'</span><span>$'+fmtPunto(pagoValorDiaCalculado+auxilioDia(d[0]))+'</span></div>'; }).join('') || '<small style="color:#888">Selecciona los días que trabajó.</small>';
 }
 function confirmarModalPago(){
   let n = pagoActualNombre;
   if(!n) return;
   let diasSel = Object.values(pagoDiasSeleccionados).filter(Boolean).length;
   if(diasSel===0){ mostrarConfirm('Falta seleccionar','Selecciona por lo menos un día que trabajó, de lunes a domingo.','Entendido','negro','warning',()=>{}); return; }
-  let salario = parseFloat(document.getElementById('pagoSalario').value)||0;
+  let salario = parseSalario(document.getElementById('pagoSalario').value);
   let descanso = document.getElementById('pagoDescanso').value;
   let diasBase = descanso ? 6 : 7;
   let totalPedidos = Object.values(pagoPedidosPorDia).reduce((s,x)=> s+x, 0);
   let dias = [['lun','Lunes'],['mar','Martes'],['mie','Miércoles'],['jue','Jueves'],['vie','Viernes'],['sab','Sábado'],['dom','Domingo']];
   let diasTexto = dias.filter(function(d){ return pagoDiasSeleccionados[d[0]]; }).map(function(d){ return d[1]; }).join(', ');
-  mostrarConfirm('¿Confirmar pago?','¿Pagar '+fmtPeso(pagoTotalCalculado)+' a '+n+'?','Sí, pagar','verde','payments',()=>{
+  mostrarConfirm('¿Confirmar pago?','¿Pagar $'+fmtPunto(pagoTotalCalculado)+' a '+n+'?','Sí, pagar','verde','payments',()=>{
     let ahora = new Date();
     let pago = {
       nombre: n, dias: diasSel, sabado: false, domingo: false, esMultiDia: true, diasTexto: diasTexto,
@@ -448,7 +476,7 @@ function calcularIngresosA1(){
   if(!window._ventas) return;
   window._ventas.forEach(p=>{
     if(!esDesdeCorte(p.fecha, p.timestamp)) return;
-    let nombreRep = (p.repartidor || '').toString().toLowerCase().trim();
+    let nombreRep = nombreRepartidorVenta(p);
     let esA1Nombre = repartidoresA1.some(n=> n.toLowerCase().trim()===nombreRep);
     if(!esA1Nombre) return;
     let valorServicio = parseFloat(p.precio || p.valor || 0);
