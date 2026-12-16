@@ -158,6 +158,7 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
       <label>Semana de inicio <input type="date" id="pagoDesde" onchange="actualizarConteoPedidos()"></label>
       <label>Semana culminada <input type="date" id="pagoHasta" onchange="actualizarConteoPedidos()"></label>
       <label>Salario <input type="text" id="pagoSalario" inputmode="numeric" value="1.440" oninput="formatearSalarioInput(this)" onchange="actualizarTotalPago()"></label>
+      <label>Auxilio de gasolina <input type="text" id="pagoAuxilioGasolina" inputmode="numeric" value="50" oninput="cambiarAuxilioGasolina(this)"></label>
       <label>Día de descanso <input type="date" id="pagoDescanso" onchange="actualizarConteoPedidos()"></label>
     </div>
     <div class="pago-3col">
@@ -176,7 +177,6 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
         <h4><span class="material-icons" style="font-size:16px">shopping_bag</span> Devengado</h4>
         <div id="resumenPedidos" style="font-size:12px;font-weight:700;line-height:1.6"></div>
         <div id="pagoResumenIngresos" style="font-size:12px;font-weight:700;line-height:1.6;margin-top:10px"></div>
-        <div id="pagoSumatoriaDevengado" style="font-size:12px;font-weight:800;line-height:1.6;margin-top:10px;background:#fff;border:1px solid #eef0f3;border-radius:10px;padding:10px"></div>
       </div>
     </div>
     <div class="pago-total-box"><span style="font-size:14px;font-weight:800">Total</span><b id="pagoTotalPreview">$0.00</b></div>
@@ -258,6 +258,14 @@ function normalizarAuxilio(v){
   let n = parseFloat(v);
   if(isNaN(n) || n < AUXILIO_MINIMO) return AUXILIO_MINIMO;
   return n;
+}
+function cambiarAuxilioGasolina(el){
+  let v = parseSalario(el.value);
+  if(isNaN(v) || v < 50) v = 50;
+  let claves = ['lun','mar','mie','jue','vie','sab','dom'];
+  claves.forEach(function(k){ pagoAuxilioBasePorDia[k] = v; });
+  renderAuxilioDia();
+  actualizarTotalPago();
 }
 function mostrarConfirm(titulo, texto, textoBoton, color, icono, onSi){
   document.getElementById('tituloConfirm').innerText = titulo;
@@ -384,6 +392,7 @@ function abrirModalPago(nombre){
   document.getElementById('pagoHasta').value = sem.hasta;
   document.getElementById('pagoDescanso').value = '';
   document.getElementById('pagoSalario').value = '1.440';
+  document.getElementById('pagoAuxilioGasolina').value = '50';
   actualizarConteoPedidos();
   document.getElementById('modalPago').classList.add('show');
 }
@@ -402,8 +411,9 @@ function actualizarConteoPedidos(){
     let esDescanso = descanso && claveDiaSemana(descanso)===d[0];
     return '<div class="dia-semana" style="'+(esDescanso?'opacity:.5':'')+'"><label><input type="checkbox" '+(pagoDiasSeleccionados[d[0]]?'checked':'')+' '+(esDescanso?'disabled':'')+' onchange="cambiarDiaSemana(\''+d[0]+'\',this.checked)"> '+d[1]+(esDescanso?' (descanso)':'')+'</label><span class="pedidos-dia">'+(pagoPedidosPorDia[d[0]]||0)+'</span></div>';
   }).join('');
-  let totalReal = Object.values(pagoPedidosPorDia).reduce((s,n)=> s+n, 0);
-  document.getElementById('totalPedidosDias').innerHTML = 'Total pedidos reales: <b>'+totalReal+'</b>';
+  let diasClaves = ['lun','mar','mie','jue','vie','sab','dom'];
+  let totalTrabajados = diasClaves.filter(function(k){ return pagoDiasSeleccionados[k]; }).reduce(function(s,k){ return s + (pagoPedidosPorDia[k]||0); }, 0);
+  document.getElementById('totalPedidosDias').innerHTML = 'Total pedidos que trabajó: <b>'+totalTrabajados+'</b>';
   renderAuxilioDia();
   actualizarTotalPago();
 }
@@ -418,23 +428,23 @@ function renderAuxilioDia(){
     return '<div class="aux-dia"><b>'+d[1]+'</b><span class="aux-num">$'+fmtPunto(totalAux)+'</span></div>';
   }).join('');
 }
-function cambiarDiaSemana(clave, v){ pagoDiasSeleccionados[clave]=v; renderAuxilioDia(); actualizarTotalPago(); }
+function cambiarDiaSemana(clave, v){ pagoDiasSeleccionados[clave]=v; renderAuxilioDia(); actualizarTotalPago(); actualizarConteoPedidos(); }
 function actualizarTotalPago(){
   let salario = parseSalario(document.getElementById('pagoSalario').value);
   let descanso = document.getElementById('pagoDescanso').value;
-  let diasBase = descanso ? 6 : 7;
   let diasSel = Object.values(pagoDiasSeleccionados).filter(Boolean).length;
-  pagoValorDiaCalculado = diasBase>0 ? salario / diasBase : 0;
-  let base = pagoValorDiaCalculado * diasSel;
+  pagoValorDiaCalculado = diasSel>0 ? salario / diasSel : 0;
+  let base = diasSel>0 ? salario : 0;
   pagoDevengadoTotal = base;
-  let totalPedidos = Object.values(pagoPedidosPorDia).reduce((s,n)=> s+n, 0);
+  let desde = document.getElementById('pagoDesde').value;
+  let hasta = document.getElementById('pagoHasta').value;
+  let totalPedidosSemana = Object.values(pagoPedidosPorDia).reduce((s,n)=> s+n, 0);
   let dias = [['lun','Lunes'],['mar','Martes'],['mie','Miércoles'],['jue','Jueves'],['vie','Viernes'],['sab','Sábado'],['dom','Domingo']];
   pagoAuxilioCalculado = dias.reduce((s,d)=> s + auxilioDia(d[0]), 0);
   pagoTotalCalculado = base + pagoAuxilioCalculado;
   document.getElementById('pagoTotalPreview').innerText = '$'+fmtPunto(pagoTotalCalculado);
-  document.getElementById('resumenPedidos').innerHTML = 'Total pedidos: <b>'+totalPedidos+'</b>';
+  document.getElementById('resumenPedidos').innerHTML = 'Total pedidos hecho desde esa semana de inicio a la semana culminada: <b>'+totalPedidosSemana+'</b>';
   document.getElementById('pagoResumenIngresos').innerHTML = dias.filter(function(d){ return pagoDiasSeleccionados[d[0]]; }).map(function(d){ return '<div class="dev-resumen-linea"><span>'+d[1]+'</span><span>$'+fmtPunto(pagoValorDiaCalculado+auxilioDia(d[0]))+'</span></div>'; }).join('') || '<small style="color:#888">Selecciona los días que trabajó.</small>';
-  document.getElementById('pagoSumatoriaDevengado').innerHTML = 'Sumatoria devengado<br>Salario por días trabajados: <b>'+diasSel+' x $'+fmtPunto(pagoValorDiaCalculado)+' = $'+fmtPunto(base)+'</b><br>Auxilio transporte total: <b>$'+fmtPunto(pagoAuxilioCalculado)+'</b><br>Devengado total: <b>$'+fmtPunto(pagoTotalCalculado)+'</b>';
 }
 function confirmarModalPago(){
   let n = pagoActualNombre;
