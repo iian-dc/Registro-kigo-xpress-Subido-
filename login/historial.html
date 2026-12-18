@@ -110,6 +110,21 @@ function getTarifaActualParaNuevo(nombreRepa, tipo){
   if(p!=null) return p;
   return esTrans?10:5;
 }
+function getDescuentoVenta(v){
+  var d = parseFloat(v.descuento||0)||0;
+  if(d<=0) return 0;
+  var isSi=v.yaPago===true || v.yaPago==='si' || v.yaPago==='Sí' || v.estado==='Pagado';
+  var cobro = getTarifaCongelada(v);
+  if(isSi && d===cobro && parseFloat(v.total||0)===cobro) return 0;
+  return d;
+}
+function getValorConDescuento(v){
+  var precio = parseFloat(v.precio||v.valor||0)||0;
+  var descuento = getDescuentoVenta(v);
+  var valor = precio - descuento;
+  if(valor<0) valor = 0;
+  return valor;
+}
 db.ref('ventas').on('value', snap=>{
  const val=snap.val()||{};
  const scrollLeft = document.getElementById('wrapTabla')?.scrollLeft || 0;
@@ -163,7 +178,7 @@ function togglePago(id){
  if(isSi){
    db.ref('ventas/'+id).update({yaPago:false, estado:'Debe', total:0});
  }else{
-   db.ref('ventas/'+id).update({yaPago:true, estado:'Pagado', pago:cobro, descuento:cobro, total:cobro, tarifaCongelada:cobro});
+   db.ref('ventas/'+id).update({yaPago:true, estado:'Pagado', pago:cobro, total:cobro, tarifaCongelada:cobro});
  }
  setTimeout(()=>{ document.getElementById('wrapTabla').scrollLeft=scrollLeft; window.scrollTo(0,scrollY); },50);
 }
@@ -173,7 +188,7 @@ function render(){
  tbody.innerHTML='';
  const slice=filtradas.slice((pagina-1)*porPag, pagina*porPag);
  document.getElementById('totalPed').innerText=`Total: ${filtradas.length} pedidos`;
- var ingresos=filtradas.reduce(function(suma,v){ return suma + (parseFloat(v.precio||v.valor||0)||0); },0);
+ var ingresos=filtradas.reduce(function(suma,v){ return suma + getValorConDescuento(v); },0);
  document.getElementById('totalIngresos').innerText='Ingresos: $'+ingresos.toLocaleString('es-MX',{maximumFractionDigits:0});
  document.getElementById('footerInfo').innerText=`Mostrando ${slice.length} de ${filtradas.length}`;
  document.getElementById('pagNum').innerText=pagina;
@@ -184,11 +199,12 @@ function render(){
  slice.forEach(v=>{
   const esTrans=(v.tipo||'').toLowerCase().includes('trans');
   const isSi=v.yaPago===true || v.yaPago==='si' || v.yaPago==='Sí' || v.estado==='Pagado';
-  const valorServicio=parseFloat(v.precio||v.valor||0);
+  const descuentoVenta=getDescuentoVenta(v);
+  const valorServicio=getValorConDescuento(v);
   const cobro = getTarifaCongelada(v);
   const totalMostrar=isSi?cobro:0;
   const tr=document.createElement('tr');
-  tr.innerHTML=`<td>${formatFecha(v.fecha)}</td><td style="font-weight:800">#${v.numeroSecuencial||''}</td><td>${v.cliente||'-'}</td><td><span class="${esTrans?'badge-trans':'badge-moto'} badge-serv">${esTrans?'Transporte':'Mandado'}</span></td><td>${v.repartidor||'-'}</td><td>$${valorServicio.toFixed(0)}</td><td style="font-weight:800;color:#E10600">$${cobro.toFixed(0)}</td><td style="font-weight:800">$${totalMostrar.toFixed(0)}</td><td><button class="badge-pago ${isSi?'badge-pago-si':'badge-pago-no'}" onclick="togglePago('${v.id}')">${isSi?'✓ Sí':'✕ No'}</button></td><td><span class="badge-estado ${isSi?'pagado':'debe'}">${isSi?'Pagado':'Debe'}</span></td><td><div class="act"><button class="btn-act btn-edit" onclick="editar('${v.id}')">✎</button><button class="btn-act btn-del" onclick="eliminar('${v.id}')">🗑</button></div></td>`;
+  tr.innerHTML=`<td>${formatFecha(v.fecha)}</td><td style="font-weight:800">#${v.numeroSecuencial||''}</td><td>${v.cliente||'-'}</td><td><span class="${esTrans?'badge-trans':'badge-moto'} badge-serv">${esTrans?'Transporte':'Mandado'}</span></td><td>${v.repartidor||'-'}</td><td style="${descuentoVenta>0?'color:#E10600;font-weight:800':''}">$${valorServicio.toFixed(0)}</td><td style="font-weight:800;color:#E10600">$${cobro.toFixed(0)}</td><td style="font-weight:800">$${totalMostrar.toFixed(0)}</td><td><button class="badge-pago ${isSi?'badge-pago-si':'badge-pago-no'}" onclick="togglePago('${v.id}')">${isSi?'✓ Sí':'✕ No'}</button></td><td><span class="badge-estado ${isSi?'pagado':'debe'}">${isSi?'Pagado':'Debe'}</span></td><td><div class="act"><button class="btn-act btn-edit" onclick="editar('${v.id}')">✎</button><button class="btn-act btn-del" onclick="eliminar('${v.id}')">🗑</button></div></td>`;
   tbody.appendChild(tr);
  });
 }
