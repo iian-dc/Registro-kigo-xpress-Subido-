@@ -185,7 +185,8 @@ let tipoActual='moto';
 function clearF(id){ const el=document.getElementById(id); el.value=''; if(el.tagName==='SELECT') el.selectedIndex=0; calcTotal(); if(id==='cliente') document.getElementById('sugBox').style.display='none'; }
 function setTipo(t){ tipoActual=t; document.getElementById('btnMoto').classList.toggle('active', t==='moto'); document.getElementById('btnTrans').classList.toggle('active', t==='transporte'); }
 function calcTotal(){ let p=parseFloat(document.getElementById('precio').value)||0; let d=parseFloat(document.getElementById('descuento').value)||0; let tot=p-d; if(tot<0) tot=0; document.getElementById('totalTxt').innerText='$ '+tot.toFixed(2); return tot; }
-document.getElementById('fechaVenta').value=new Date().toISOString().split('T')[0];
+function fechaHoyLocal(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+document.getElementById('fechaVenta').value=fechaHoyLocal();
 let ventasCache=[], clientesDB={}, repartidoresDB={};
 function getTarifa(nombre, tipo){
   const e=Object.values(repartidoresDB).find(r=>r.nombre===nombre);
@@ -210,7 +211,7 @@ db.ref('repartidores').on('value',s=>{ repartidoresDB=s.val()||{}; refreshReps()
 db.ref('ventas').on('value',snap=>{ const val=snap.val()||{}; ventasCache=Object.entries(val).map(([id,v])=>({id,...v})); actualizarContador(); });
 function obtenerNombres(){ const s=new Set(); Object.values(clientesDB).forEach(c=>{ if(c.nombre) s.add(c.nombre); }); ventasCache.forEach(v=>{ if(v.cliente) s.add(v.cliente); }); return [...s]; }
 function mostrarExito(){ const t=document.getElementById('toastExito'); t.classList.add('show'); setTimeout(()=>{ t.classList.remove('show'); },2000); }
-function limpiarForm(){ document.getElementById('cliente').value=''; document.getElementById('precio').value=''; document.getElementById('descuento').value=''; document.getElementById('repartidor').selectedIndex=0; document.getElementById('totalTxt').innerText='$ 0.00'; document.getElementById('sugBox').style.display='none'; setTipo('moto'); document.getElementById('fechaVenta').value=new Date().toISOString().split('T')[0]; }
+function limpiarForm(){ document.getElementById('cliente').value=''; document.getElementById('precio').value=''; document.getElementById('descuento').value=''; document.getElementById('repartidor').selectedIndex=0; document.getElementById('totalTxt').innerText='$ 0.00'; document.getElementById('sugBox').style.display='none'; setTipo('moto'); document.getElementById('fechaVenta').value=fechaHoyLocal(); }
 function registrarVenta(){
 let cliente=document.getElementById('cliente').value.trim();
 let fecha=document.getElementById('fechaVenta').value;
