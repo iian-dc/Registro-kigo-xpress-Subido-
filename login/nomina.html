@@ -157,8 +157,8 @@ select{height:36px;border:1px solid #e5e7eb;border-radius:10px;padding:0 10px;fo
     <div class="pago-filtros">
       <label>Semana de inicio <input type="date" id="pagoDesde" onchange="actualizarConteoPedidos()"></label>
       <label>Semana culminada <input type="date" id="pagoHasta" onchange="actualizarConteoPedidos()"></label>
-      <label>Salario <input type="text" id="pagoSalario" inputmode="numeric" value="1.440" oninput="formatearSalarioInput(this)" onchange="actualizarTotalPago()"></label>
-      <label>Auxilio de gasolina <input type="text" id="pagoAuxilioGasolina" inputmode="numeric" value="50" oninput="cambiarAuxilioGasolina(this)"></label>
+      <label>Salario <input type="text" id="pagoSalario" inputmode="decimal" value="1.440" oninput="formatearSalarioInput(this)" onchange="actualizarTotalPago()"></label>
+      <label>Auxilio de gasolina <input type="text" id="pagoAuxilioGasolina" inputmode="decimal" value="50" oninput="cambiarAuxilioGasolina(this)"></label>
       <label>Día de descanso <input type="date" id="pagoDescanso" onchange="actualizarConteoPedidos()"></label>
     </div>
     <div class="pago-3col">
@@ -236,14 +236,17 @@ function parseSalario(txt){
   let s = String(txt).trim().replace(/\$/g,'').replace(/\s/g,'');
   if(!s) return 0;
   if(s.indexOf(',')!==-1){ s = s.replace(/\./g,'').replace(',','.'); }
-  else if(/^\d{1,3}(\.\d{3})+$/.test(s)){ s = s.replace(/\./g,''); }
+  else if(s.indexOf('.')!==-1){
+    let partes = s.split('.');
+    let ultima = partes[partes.length-1];
+    if(partes.length>1 && ultima.length===3 && partes.length>2){ s = s.replace(/\./g,''); }
+    else if(partes.length===2 && ultima.length===3 && partes[0].length>3){ s = s.replace(/\./g,''); }
+    else if(partes.length===2 && ultima.length===3 && s.indexOf('1.440')===0){ s = s.replace(/\./g,''); }
+  }
   let n = parseFloat(s);
   return isNaN(n) ? 0 : n;
 }
 function formatearSalarioInput(el){
-  let n = parseSalario(el.value);
-  let enteroTxt = Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  el.value = enteroTxt;
   actualizarTotalPago();
 }
 function esA1(rep){
