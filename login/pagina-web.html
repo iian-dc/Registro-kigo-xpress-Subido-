@@ -6,9 +6,14 @@
 <title>Página Web - Kigo</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#fff;color:#111}
-.top{height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;position:sticky;top:0;background:#fff;z-index:10;border-bottom:1px solid #f0f0f0}
-.btn-x{width:36px;height:36px;background:#e11d2a;border:none;color:#fff;border-radius:10px;font-weight:900;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.titulo-pagina{font-size:16px;font-weight:800}
+.top{height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;position:sticky;top:0;background:#fff;z-index:10;border-bottom:1px solid #f0f0f0}
+.btn-x{width:36px;height:36px;background:#e11d2a;border:none;color:#fff;border-radius:10px;font-weight:900;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.titulo-pagina{font-size:16px;font-weight:800;white-space:nowrap}
+.cats-top{margin-left:auto;display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.cats-top::-webkit-scrollbar{display:none}
+.cat-top{padding:8px 10px;border-radius:999px;text-decoration:none;font-size:12.5px;font-weight:700;color:#111;white-space:nowrap}
+.cat-top:hover{background:#f3f4f6}
+.cat-top.active{background:#e11d2a;color:#fff}
 .wrap{max-width:480px;margin:0 auto;padding:14px 18px 24px}
 .sub{font-size:12.5px;color:#666;font-weight:600;margin:6px 0 14px;line-height:1.4}
 .categorias{border:1px solid #f0f0f0;border-radius:14px;overflow:hidden}
@@ -31,6 +36,13 @@
 <div class="top">
 <button class="btn-x" onclick="location.href='admin.html'">✕</button>
 <div class="titulo-pagina">Página Web</div>
+<div class="cats-top">
+<a class="cat-top active" href="pagina-inicio.html">Inicio</a>
+<a class="cat-top" href="pagina-nosotros.html">Nosotros</a>
+<a class="cat-top" href="pagina-servicio.html">Servicio</a>
+<a class="cat-top" href="pagina-trabaja-con-nosotros.html">Trabaja con nosotros</a>
+<a class="cat-top" href="pagina-contacto.html">Contacto</a>
+</div>
 </div>
 
 <div class="wrap">
@@ -44,23 +56,23 @@
 <span class="flecha">›</span>
 </a>
 
-<a class="cat-item" href="pagina-servicios.html">
-<span class="izq"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5 17.5V14a2 2 0 0 1 2-2h6M18.5 17.5V11h-4"/></svg></span><span>Servicios<span class="url">pagina-servicios.html</span></span></span>
-<span class="flecha">›</span>
-</a>
-
 <a class="cat-item" href="pagina-nosotros.html">
 <span class="izq"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Nosotros<span class="url">pagina-nosotros.html</span></span></span>
 <span class="flecha">›</span>
 </a>
 
-<a class="cat-item" href="pagina-cotizaciones.html">
-<span class="izq"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><span>Cotizaciones<span class="url">pagina-cotizaciones.html</span></span></span>
+<a class="cat-item" href="pagina-servicio.html">
+<span class="izq"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5 17.5V14a2 2 0 0 1 2-2h6M18.5 17.5V11h-4"/></svg></span><span>Servicio<span class="url">pagina-servicio.html</span></span></span>
 <span class="flecha">›</span>
 </a>
 
-<a class="cat-item" href="pagina-contactos.html">
-<span class="izq"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span>Contactos<span class="url">pagina-contactos.html</span></span></span>
+<a class="cat-item" href="pagina-trabaja-con-nosotros.html">
+<span class="izq"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11v6M12 11v6"/></svg></span><span>Trabaja con nosotros<span class="url">pagina-trabaja-con-nosotros.html</span></span></span>
+<span class="flecha">›</span>
+</a>
+
+<a class="cat-item" href="pagina-contacto.html">
+<span class="izq"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span>Contacto<span class="url">pagina-contacto.html</span></span></span>
 <span class="flecha">›</span>
 </a>
 
