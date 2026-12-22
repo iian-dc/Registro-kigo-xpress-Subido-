@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Página Web - Kigo</title>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#fff;color:#111}
 .top{height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;position:sticky;top:0;background:#fff;z-index:10;border-bottom:1px solid #f0f0f0}
@@ -11,16 +13,19 @@
 .titulo-pagina{font-size:16px;font-weight:800;white-space:nowrap}
 .cats-top{margin-left:auto;display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .cats-top::-webkit-scrollbar{display:none}
-.cat-top{padding:8px 10px;border-radius:999px;text-decoration:none;font-size:12.5px;font-weight:700;color:#111;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.cat-top{padding:8px 10px;border-radius:999px;text-decoration:none;font-size:12.5px;font-weight:700;color:#111;white-space:nowrap;display:flex;align-items:center;gap:6px;cursor:pointer;border:none;background:transparent}
 .cat-top:hover{background:#f3f4f6}
 .cat-top.active{background:#e11d2a;color:#fff}
 .cat-top .ico{width:16px;display:flex;align-items:center;justify-content:center}
 .cat-top .ico svg{width:15px;height:15px}
 .wrap{max-width:480px;margin:0 auto;padding:14px 18px 24px}
-@media (min-width: 768px){
-  .top{height:60px;padding:0 24px;max-width:1100px;margin:0 auto}
-  .wrap{max-width:760px;padding:16px 28px 32px}
-}
+.lbl{font-size:12.5px;font-weight:700;margin:14px 0 5px}
+.inp{width:100%;border:1.3px solid #e0e0e0;border-radius:12px;padding:11px 14px;font-size:14px;outline:none}
+.inp:focus{border-color:#e11d2a}
+textarea.inp{min-height:80px;resize:vertical}
+.btn-guardar{width:100%;margin-top:16px;background:#e11d2a;color:#fff;border:none;border-radius:999px;padding:13px;font-size:15px;font-weight:800;cursor:pointer}
+.aviso{font-size:12px;color:#666;margin-top:10px;text-align:center}
+@media (min-width: 768px){.top{height:60px;padding:0 24px;max-width:1100px;margin:0 auto}.wrap{max-width:760px;padding:16px 28px 32px}}
 </style>
 </head>
 <body>
@@ -28,15 +33,62 @@
 <button class="btn-x" onclick="location.href='admin.html'">✕</button>
 <div class="titulo-pagina">Página Web</div>
 <div class="cats-top">
-<a class="cat-top active" href="pagina-inicio.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Inicio</a>
-<a class="cat-top" href="pagina-nosotros.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Nosotros</a>
-<a class="cat-top" href="pagina-servicio.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5 17.5V14a2 2 0 0 1 2-2h6M18.5 17.5V11h-4"/></svg></span>Servicio</a>
-<a class="cat-top" href="pagina-trabaja-con-nosotros.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11v6M12 11v6"/></svg></span>Trabaja con nosotros</a>
-<a class="cat-top" href="pagina-contacto.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Contacto</a>
+<button class="cat-top active" onclick="mostrarCat('inicio',this)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Inicio</button>
+<button class="cat-top" onclick="mostrarCat('nosotros',this)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>Nosotros</button>
+<button class="cat-top" onclick="mostrarCat('servicio',this)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5 17.5V14a2 2 0 0 1 2-2h6M18.5 17.5V11h-4"/></svg></span>Servicio</button>
+<button class="cat-top" onclick="mostrarCat('trabaja',this)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>Trabaja con nosotros</button>
+<button class="cat-top" onclick="mostrarCat('contacto',this)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Contacto</button>
 </div>
 </div>
 
 <div class="wrap">
+<div id="panel-inicio">
+<div class="lbl">Título grande - Inicio</div><input id="f-titulo" class="inp" value="UNETE A NUESTRO EQUIPO">
+<div class="lbl">Texto debajo del título</div><textarea id="f-sub" class="inp">En Kigo xpress. buscamos personas con actitud, compromiso y ganas de crecer.</textarea>
+<div class="lbl">¿Por qué unirte a Kigo Xpress?</div><textarea id="f-porque" class="inp">En Kigo xpress no solo repartes pedidos, formas parte de una empresa de logística en crecimiento que mueve a Dolores Hidalgo. Aquí tienes ingresos claros desde tu primera semana, horarios flexibles que se adaptan a tu vida, rutas organizadas y un equipo que te respalda en todo momento. Tú pones tu esfuerzo, nosotros ponemos la estructura, la tecnología y las oportunidades para que crezcas.</textarea>
+<div class="lbl">Kigo Xpress es tu mejor opción - texto</div><textarea id="f-mejor" class="inp">Hoy en día, gracias a la calidad integral de nuestro servicio, hemos logrado ganarnos la confianza de los negocios y clientes de Dolores Hidalgo. Entregas rápidas, rutas organizadas y un equipo que te respalda en todo momento.</textarea>
+<div class="lbl">Slogan final</div><input id="f-slogan" class="inp" value="Juntos llegamos más lejos">
+<div class="lbl">WhatsApp - solo el número, ejemplo 524181234567</div><input id="f-wa" class="inp" value="524181234567">
+<div class="lbl">Facebook - link completo</div><input id="f-fb" class="inp" value="https://facebook.com">
+<button class="btn-guardar" onclick="guardar()">Guardar cambios</button>
+<p class="aviso" id="aviso">Estos cambios se ven en pagina-dos.</p>
 </div>
+<div id="panel-otro" style="display:none">
+<p style="font-size:13px;color:#666;line-height:1.5">Esta categoría todavía no está conectada, porque su archivo es aparte.<br><br>Envíame el archivo de <b>nosotros.html</b>, <b>servicio.html</b>, <b>trabaja-con-nosotros.html</b> o <b>contacto.html</b> y te lo conecto igual que Inicio.</p>
+</div>
+</div>
+<script>
+const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+function mostrarCat(cat, btn){
+  document.querySelectorAll('.cat-top').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.getElementById('panel-inicio').style.display = cat==='inicio' ? 'block' : 'none';
+  document.getElementById('panel-otro').style.display = cat==='inicio' ? 'none' : 'block';
+}
+db.ref('paginaWeb/inicio').once('value', function(s){
+  let d = s.val() || {};
+  if(d.titulo) document.getElementById('f-titulo').value = d.titulo;
+  if(d.sub) document.getElementById('f-sub').value = d.sub;
+  if(d.porque) document.getElementById('f-porque').value = d.porque;
+  if(d.mejor) document.getElementById('f-mejor').value = d.mejor;
+  if(d.slogan) document.getElementById('f-slogan').value = d.slogan;
+  if(d.wa) document.getElementById('f-wa').value = d.wa;
+  if(d.fb) document.getElementById('f-fb').value = d.fb;
+});
+function guardar(){
+  let datos = {
+    titulo: document.getElementById('f-titulo').value,
+    sub: document.getElementById('f-sub').value,
+    porque: document.getElementById('f-porque').value,
+    mejor: document.getElementById('f-mejor').value,
+    slogan: document.getElementById('f-slogan').value,
+    wa: document.getElementById('f-wa').value,
+    fb: document.getElementById('f-fb').value
+  };
+  db.ref('paginaWeb/inicio').set(datos).then(()=>{ document.getElementById('aviso').innerText = 'Guardado. Ya se ve en pagina-dos.'; });
+}
+</script>
 </body>
 </html>
