@@ -76,6 +76,7 @@
 .modal .btns{display:flex;gap:8px;margin-top:14px}
 .modal .btn-cancelar{flex:1;background:#f3f4f6;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer}
 .modal .btn-ok{flex:1;background:#E30613;color:#fff;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer}
+.img-preview{width:100%;height:130px;object-fit:cover;border-radius:12px;border:1px solid #e0e0e0;display:none;margin-top:8px}
 @media(max-width:780px){.header{padding:10px 14px}.header-left{height:46px}.header-left img{height:46px}.hero{grid-template-columns:1fr}.hero-left{padding:22px 18px 10px}.hero-left h1{font-size:38px}.hero-left h2{font-size:23px}.hero-img{min-height:260px}.trabajo{grid-template-columns:1fr;padding:22px 18px}.vacante{grid-template-columns:1fr}.vacante-img img{min-height:180px}.footer{grid-template-columns:1fr;min-height:0}.footer-logo{text-align:center}.footer-logo .logo-sub{justify-content:center}.footer-slogan{font-size:19px;padding:6px 18px 16px}.footer-red{clip-path:none;padding:18px}}
 @media (min-width: 768px){.top{height:60px;padding:0 24px;max-width:1100px;margin:0 auto}}
 </style></head>
@@ -134,14 +135,19 @@
 </div>
 
 <div id="modal-vacante" class="modal-fondo"><div class="modal">
-<h4>Nueva vacante</h4><p>Llena todo lo que aparece en la vacante.</p>
-<label>Puesto</label><input id="v-puesto" placeholder="Ejemplo: Repartidor en Moto">
-<label>Descripción</label><textarea id="v-desc" placeholder="Entrega de comida, mandados y paquetes..."></textarea>
-<label>Requisitos</label><input id="v-req" placeholder="Moto propia, licencia, celular, INE">
-<label>Horario</label><input id="v-horario" placeholder="Horario flexible">
-<label>Salario semanal - solo el texto</label><input id="v-salario" placeholder="$1,785.71 + propinas">
-<label>Fecha de publicación</label><input id="v-fecha" placeholder="04 Dic 2026">
-<label>Estado</label><select id="v-estado"><option value="disponible">VACANTE DISPONIBLE</option><option value="ocupada">VACANTE OCUPADA</option></select>
+<h4>Nueva vacante</h4><p>Llena todo lo que aparece en la vacante, en este orden.</p>
+<label>1. Imagen de la vacante</label>
+<input type="file" id="v-imagen-file" accept="image/*" onchange="previsualizarImagen(this)">
+<input id="v-imagen" placeholder="O pega aquí el link de la imagen, ejemplo: logo-buscados-01.png" oninput="document.getElementById('v-img-preview').src=this.value;document.getElementById('v-img-preview').style.display='block'">
+<img id="v-img-preview" class="img-preview">
+<label>2. Título del cargo que se está buscando</label><input id="v-puesto" placeholder="Ejemplo: Repartidor en Moto">
+<label>3. Referencia del cargo</label><textarea id="v-desc" placeholder="Ejemplo: Entrega de comida, mandados y paquetes en Dolores Hidalgo."></textarea>
+<label>4. Requisitos</label><input id="v-req" placeholder="Ejemplo: Moto propia, licencia, celular con WhatsApp, INE">
+<label>5. Horario</label><input id="v-horario" placeholder="Ejemplo: Horario flexible">
+<label>6. Tipo de experiencia necesaria</label><input id="v-exp" placeholder="Ejemplo: Experiencia no necesaria, te capacitamos">
+<label>7. Salario semanal</label><input id="v-salario" placeholder="Ejemplo: $1,785.71 + propinas">
+<label>8. Fecha de publicación</label><input id="v-fecha" placeholder="Ejemplo: 04 Dic 2026">
+<label>9. Estado</label><select id="v-estado"><option value="disponible">VACANTE DISPONIBLE</option><option value="ocupada">VACANTE OCUPADA</option></select>
 <label>WhatsApp para aplicar - solo números</label><input id="v-wa" placeholder="524182371993">
 <div class="btns"><button class="btn-cancelar" onclick="cerrarVacante()">Cancelar</button><button class="btn-ok" onclick="publicarVacante()">Publicar</button></div>
 </div></div>
@@ -161,25 +167,32 @@
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
-let vacantes = [
-  {puesto:'Repartidor en Moto', desc:'Entrega de comida, mandados y paquetes en Dolores Hidalgo.', req:'Moto propia, licencia, celular con WhatsApp, INE', horario:'Horario flexible', salario:'$1,785,71 + propinas', fecha:'04 Dic 2026 - La más reciente', estado:'disponible', wa:'524182371993'},
-  {puesto:'Repartidor Nocturno', desc:'Entrega de pedidos en turno de noche en Dolores Hidalgo.', req:'Moto propia, licencia, celular con WhatsApp, INE', horario:'Horario nocturno', salario:'$2,200 + propinas', fecha:'20 Nov 2026', estado:'ocupada', wa:'524182371993'}
-];
+// YA NO HAY VACANTES FICTICIAS, EMPIEZA VACIO
+let vacantes = [];
 let valorFb='https://facebook.com', valorWa='524181234567', tipoRed='fb';
 function pintarVacantes(){
   let html='';
   vacantes.forEach((v,i)=>{
     let disp = v.estado==='disponible';
-    html += '<div class="vacante '+(disp?'':'vacante-ocupada')+'"><div class="vacante-img"><span class="'+(disp?'tag-verde':'tag-gris')+'">'+(disp?'VACANTE DISPONIBLE':'VACANTE OCUPADA')+'</span><img src="logo-buscados-01.png"></div><div class="vacante-info"><div class="vacante-fecha">Publicado: '+v.fecha+'</div><h4>'+v.puesto+'</h4><p>'+v.desc+'</p><ul><li>✔ '+v.req+'</li><li>🕒 '+v.horario+'</li><li>✔ Experiencia no necesaria, te capacitamos</li></ul><div class="pago"><b>Salario semanal: '+v.salario+'</b></div><div class="btns-vac"><button class="btn-eliminar" onclick="eliminarVacante('+i+')">Eliminar</button><button class="btn-estado" onclick="cambiarEstado('+i+')">'+(disp?'Marcar ocupada':'Marcar disponible')+'</button></div></div></div>';
+    let img = v.imagen || 'logo-buscados-01.png';
+    html += '<div class="vacante '+(disp?'':'vacante-ocupada')+'"><div class="vacante-img"><span class="'+(disp?'tag-verde':'tag-gris')+'">'+(disp?'VACANTE DISPONIBLE':'VACANTE OCUPADA')+'</span><img src="'+img+'"></div><div class="vacante-info"><div class="vacante-fecha">Publicado: '+v.fecha+'</div><h4>'+v.puesto+'</h4><p>'+v.desc+'</p><ul><li>✔ '+v.req+'</li><li>🕒 '+v.horario+'</li><li>✔ '+(v.exp||'Experiencia no necesaria, te capacitamos')+'</li></ul><div class="pago"><b>Salario semanal: '+v.salario+'</b></div><div class="btns-vac"><button class="btn-eliminar" onclick="eliminarVacante('+i+')">Eliminar</button><button class="btn-estado" onclick="cambiarEstado('+i+')">'+(disp?'Marcar ocupada':'Marcar disponible')+'</button></div></div></div>';
   });
-  document.getElementById('lista-vacantes').innerHTML = html || '<p style="color:#aaa;font-size:13px;text-align:center">No hay vacantes. Publica la primera.</p>';
+  document.getElementById('lista-vacantes').innerHTML = html || '<p style="color:#aaa;font-size:13px;text-align:center;padding:20px">No hay vacantes todavía.<br>Dale a + Publicar vacante para crear la primera.</p>';
+}
+function previsualizarImagen(input){
+  if(input.files && input.files[0]){
+    let r=new FileReader();
+    r.onload=function(e){ document.getElementById('v-imagen').value=e.target.result; let p=document.getElementById('v-img-preview'); p.src=e.target.result; p.style.display='block'; };
+    r.readAsDataURL(input.files[0]);
+  }
 }
 function abrirVacante(){ document.getElementById('modal-vacante').classList.add('show'); }
 function cerrarVacante(){ document.getElementById('modal-vacante').classList.remove('show'); }
 function publicarVacante(){
-  let v={ puesto:document.getElementById('v-puesto').value||'Nueva vacante', desc:document.getElementById('v-desc').value||'', req:document.getElementById('v-req').value||'', horario:document.getElementById('v-horario').value||'', salario:document.getElementById('v-salario').value||'', fecha:document.getElementById('v-fecha').value||'Hoy', estado:document.getElementById('v-estado').value, wa:document.getElementById('v-wa').value||'524182371993' };
+  let v={ imagen:document.getElementById('v-imagen').value||'logo-buscados-01.png', puesto:document.getElementById('v-puesto').value||'Nueva vacante', desc:document.getElementById('v-desc').value||'', req:document.getElementById('v-req').value||'', horario:document.getElementById('v-horario').value||'', exp:document.getElementById('v-exp').value||'Experiencia no necesaria, te capacitamos', salario:document.getElementById('v-salario').value||'', fecha:document.getElementById('v-fecha').value||'Hoy', estado:document.getElementById('v-estado').value, wa:document.getElementById('v-wa').value||'524182371993' };
   vacantes.unshift(v); pintarVacantes(); cerrarVacante();
-  document.getElementById('v-puesto').value='';document.getElementById('v-desc').value='';document.getElementById('v-req').value='';document.getElementById('v-horario').value='';document.getElementById('v-salario').value='';document.getElementById('v-fecha').value='';
+  ['v-imagen','v-puesto','v-desc','v-req','v-horario','v-exp','v-salario','v-fecha','v-wa'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('v-img-preview').style.display='none'; document.getElementById('v-imagen-file').value='';
 }
 function eliminarVacante(i){ if(confirm('¿Eliminar esta vacante?')){ vacantes.splice(i,1); pintarVacantes(); } }
 function cambiarEstado(i){ vacantes[i].estado = vacantes[i].estado==='disponible' ? 'ocupada' : 'disponible'; pintarVacantes(); }
@@ -197,7 +210,8 @@ db.ref('paginaWeb/trabaja').once('value', function(s){
   if(d.queTexto) document.getElementById('t-que-texto').innerText=d.queTexto;
   if(d.ofrecemos) document.getElementById('t-ofrecemos').innerText=d.ofrecemos;
   if(d.slogan) document.getElementById('t-slogan').innerText=d.slogan;
-  if(d.vacantes) vacantes=d.vacantes;
+  // Si ya habías guardado vacantes antes, aquí aparecen. Si quieres empezar de cero, eliminalas y dale Guardar.
+  if(d.vacantes && d.vacantes.length) vacantes=d.vacantes;
   if(d.fb) valorFb=d.fb; if(d.wa) valorWa=d.wa;
   pintarVacantes();
 });
