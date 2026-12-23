@@ -21,29 +21,12 @@
 .barra-editar{background:#FFF7CC;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:50px;z-index:190}
 .barra-editar span{font-size:12px;font-weight:700;color:#111}
 .btn-guardar{background:#e11d2a;color:#fff;border:none;border-radius:999px;padding:10px 18px;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap}
-/* AQUI ABAJO ES LA VISTA IGUALITA QUE PAGINA-DOS */
+/* VISTA IGUALITA QUE PAGINA-DOS, PERO SIN LAS SUBCATEGORIAS DE ADENTRO */
 .page{max-width:1100px;margin:0 auto;background:#0A0A0A;color:#fff}
 .header{padding:10px 26px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1f1f1f;position:sticky;top:100px;background:#0A0A0A;z-index:50}
 .header-left{height:54px;display:flex;align-items:center}.header-left img{height:54px;width:auto;object-fit:contain}
-.header-left .ph{font-size:11px;color:#777;border:1px dashed #333;padding:10px 14px;border-radius:10px}
-.nav-pc{display:flex;align-items:center;gap:6px}
-.nav-pc a{display:flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;font-size:12.5px;font-weight:800;color:#fff;text-decoration:none;white-space:nowrap}
-.nav-pc a svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2}
-.nav-pc a.activo{background:#E30613}.nav-pc a:hover{background:#1f1f1f}.nav-pc a.activo:hover{background:#E30613}
-.nav-pc a.login{background:#E30613}.nav-pc a.login:hover{background:#E30613}
 .btn-menu{display:none;width:42px;height:42px;background:#111;border:1px solid #222;border-radius:10px;cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:5px}
 .btn-menu span{display:block;width:20px;height:2px;background:#fff;border-radius:2px}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:90}
-.drawer{position:fixed;top:0;left:-300px;width:280px;height:100%;background:#0A0A0A;border-right:1px solid #222;z-index:100;transition:left .3s;padding:18px;display:flex;flex-direction:column}
-.drawer.open{left:0}.overlay.show{display:block}
-.drawer-top{display:flex;justify-content:space-between;align-items:center}
-.drawer-top img{height:46px}.btn-cerrar{background:#1a1a1a;border:1px solid #333;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer}
-.drawer-nav{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px}
-.drawer-nav a{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;color:#fff;text-decoration:none;font-size:15px;font-weight:800}
-.drawer-nav a svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
-.drawer-nav a.activo{background:#E30613}
-.drawer-nav a.login{background:#E30613}
-.drawer-foot{border-top:1px solid #222;padding-top:14px;font-size:11px;color:#777;text-align:center}
 .hero{display:grid;grid-template-columns:1.05fr .95fr;align-items:center}
 .hero-left{padding:36px 28px 28px}.hero-left h1{font-size:48px;line-height:.95;font-weight:900;letter-spacing:-1.5px}.hero-left h1 em{color:#E30613;font-style:normal}
 .hero-left h2{font-size:28px;line-height:1;font-weight:900;color:#E30613;margin-top:10px}
@@ -51,8 +34,6 @@
 .hero-btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
 .btn-red{background:#E30613;color:#fff;border:none;padding:14px 22px;border-radius:999px;font-weight:900;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px}
 .btn-red svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2}
-.btn-outline{background:transparent;color:#fff;border:1.5px solid #fff;padding:13px 22px;border-radius:999px;font-weight:900;font-size:13px;cursor:pointer}
-.hero-stats{display:flex;gap:22px;margin-top:24px}.hero-stats div b{font-size:18px;display:block}.hero-stats div span{font-size:11px;color:#aaa}
 .hero-img{min-height:340px;overflow:hidden;background:#0A0A0A;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
 .carrusel{width:100%;overflow:hidden}
 .slides{display:flex;transition:transform .6s ease}
@@ -101,12 +82,10 @@
 .footer-red .socials{display:flex;align-items:center;gap:14px}
 .footer-red .socials a{width:38px;height:38px;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-weight:900;font-size:20px}
 .footer-red .socials span{width:1px;height:28px;background:#fff;display:block}
-.btn-white{background:#fff;color:#111;border:none;padding:13px 22px;border-radius:999px;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap}
 .legal{text-align:center;padding:14px;font-size:11px;color:#666}
-/* ESTO ES SOLO PARA QUE SE VEA QUE SE PUEDE EDITAR */
 [contenteditable="true"]{outline:1px dashed rgba(255,255,255,.35);border-radius:6px;padding:2px 4px}
 [contenteditable="true"]:focus{outline:2px solid #E30613;background:rgba(227,6,19,.15)}
-@media(max-width:780px){.header{padding:10px 14px}.nav-pc{display:none}.btn-menu{display:flex}.header-left{height:46px}.header-left img{height:46px}.hero{grid-template-columns:1fr}.hero-left{padding:22px 18px 10px}.hero-left h1{font-size:38px}.hero-left h2{font-size:23px}.hero-img{min-height:260px}.slide img{max-height:240px}.section{padding:18px}.cards{grid-template-columns:1fr}.valores{grid-template-columns:1fr;padding:22px 18px}.valores-img{min-height:220px;height:300px}.btn-trabajo-rojo{width:100%}.footer{grid-template-columns:1fr;min-height:0}.footer-logo{text-align:center}.footer-logo .logo-sub{justify-content:center}.footer-slogan{font-size:19px;padding:6px 18px 16px}.footer-red{clip-path:none;padding:18px}.btn-white{width:100%}}
+@media(max-width:780px){.header{padding:10px 14px}.btn-menu{display:flex}.header-left{height:46px}.header-left img{height:46px}.hero{grid-template-columns:1fr}.hero-left{padding:22px 18px 10px}.hero-left h1{font-size:38px}.hero-left h2{font-size:23px}.hero-img{min-height:260px}.slide img{max-height:240px}.section{padding:18px}.cards{grid-template-columns:1fr}.valores{grid-template-columns:1fr;padding:22px 18px}.valores-img{min-height:220px;height:300px}.btn-trabajo-rojo{width:100%}.footer{grid-template-columns:1fr;min-height:0}.footer-logo{text-align:center}.footer-logo .logo-sub{justify-content:center}.footer-slogan{font-size:19px;padding:6px 18px 16px}.footer-red{clip-path:none;padding:18px}}
 @media (min-width: 768px){.top{height:60px;padding:0 24px;max-width:1100px;margin:0 auto}}
 </style></head>
 <body>
@@ -127,16 +106,7 @@
 
 <div class="page" id="vista-inicio">
 <div class="header">
-<button class="btn-menu"><span></span><span></span><span></span></button>
 <div class="header-left"><img src="logo-principal.png" alt="Kigo Xpress"></div>
-<nav class="nav-pc">
-<a href="#" class="activo"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5M5 9.5V21h14V9.5"/></svg>Inicio</a>
-<a href="nosotros.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v2M16 3a4 4 0 0 1 0 7M17 14a4 4 0 0 1 3 4v3"/></svg>Nosotros</a>
-<a href="servicio.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Servicio</a>
-<a href="trabaja-con-nosotros.html"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Trabaja con Nosotros</a>
-<a href="contacto.html"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg>Contacto</a>
-<a href="https://registro-ventas-kigo.web.app/index.html" class="login"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Iniciar Sesión</a>
-</nav>
 </div>
 <div class="hero">
 <div class="hero-left">
@@ -190,7 +160,6 @@
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
-// CARGAR LO QUE YA GUARDASTE ANTES
 db.ref('paginaWeb/inicio').once('value', function(s){
   let d = s.val() || {};
   if(d.titulo) document.getElementById('txt-titulo').innerHTML = d.titulo;
@@ -202,7 +171,6 @@ db.ref('paginaWeb/inicio').once('value', function(s){
   if(d.boton1) document.getElementById('txt-boton1').innerText = d.boton1;
   if(d.boton2) document.getElementById('txt-boton2').innerText = d.boton2;
 });
-// GUARDAR LO QUE EDITASTE AHÍ MISMO
 function guardar(){
   let datos = {
     titulo: document.getElementById('txt-titulo').innerHTML,
