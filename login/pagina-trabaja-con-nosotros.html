@@ -96,8 +96,7 @@
 .modal-detalle{max-width:520px;text-align:left}
 .detalle-campo{background:#f9fafb;border:1px solid #eee;border-radius:10px;padding:9px 12px;margin-bottom:7px;font-size:13px;line-height:1.5}
 .detalle-campo b{font-size:11px;color:#E30613;display:block;text-transform:uppercase}
-.btn-cerrar-detalle{width:100%;background:#111;color:#fff;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer;margin-top:10px}
-.btn-wa-detalle{width:100%;background:#25D366;color:#fff;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer;margin-top:8px}
+.no-llenado{color:#999;font-style:italic}
 @media(max-width:780px){.header{padding:10px 14px}.header-left{height:46px}.header-left img{height:46px}.hero{grid-template-columns:1fr}.hero-left{padding:22px 18px 10px}.hero-left h1{font-size:38px}.hero-left h2{font-size:23px}.hero-img{min-height:260px}.trabajo{grid-template-columns:1fr;padding:22px 18px}.vacante{grid-template-columns:1fr}.vacante-img img{min-height:180px}.footer{grid-template-columns:1fr;min-height:0}.footer-logo{text-align:center}.footer-logo .logo-sub{justify-content:center}.footer-slogan{font-size:19px;padding:6px 18px 16px}.footer-red{clip-path:none;padding:18px}.grid-estadisticas{grid-template-columns:1fr}}
 @media (min-width: 768px){.top{height:60px;padding:0 24px;max-width:1100px;margin:0 auto}}
 </style></head>
@@ -185,7 +184,6 @@
 <button class="btn-ok" onclick="cerrarOk()" style="width:100%">Perfecto</button>
 </div></div>
 
-<!-- ESTADISTICAS - CENTRO, SIN EMOJIS, CON ICONOS -->
 <div id="modal-estadisticas" class="modal-fondo"><div class="modal modal-estadisticas">
 <h4><span class="ico-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></span> Estadísticas - Trabaja con Nosotros</h4><p class="sub">Postulantes a la izquierda, estadísticas de la página a la derecha.</p>
 <div class="grid-estadisticas">
@@ -279,10 +277,15 @@ function eliminarPostulante(i){
   if(p._key){ db.ref('postulaciones/'+p._key).remove(); }
   else { postulantes.splice(i,1); pintarPostulantes(); }
 }
+// SI NO LLENO LA CASILLA, MUESTRA "No llenado"
 function campo(titulo, valor){
-  if(valor===undefined || valor===null || valor==='') return '';
-  if(typeof valor==='object'){ let s=''; Object.keys(valor).forEach(k=>{ if(valor[k]) s+=k+': '+valor[k]+' • '; }); if(!s) return ''; return '<div class="detalle-campo"><b>'+titulo+'</b>'+s+'</div>'; }
-  return '<div class="detalle-campo"><b>'+titulo+'</b>'+valor+'</div>';
+  if(typeof valor==='object' && valor!==null){
+    let partes=[];
+    Object.keys(valor).forEach(k=>{ partes.push(k+': '+(valor[k] ? valor[k] : 'No llenado')); });
+    return '<div class="detalle-campo"><b>'+titulo+'</b>'+partes.join(' • ')+'</div>';
+  }
+  let texto = (valor===undefined || valor===null || String(valor).trim()==='') ? '<span class="no-llenado">No llenado</span>' : valor;
+  return '<div class="detalle-campo"><b>'+titulo+'</b>'+texto+'</div>';
 }
 function abrirPostulante(i){
   let p=postulantes[i]; if(!p) return; postulanteActual=p;
@@ -303,7 +306,7 @@ function abrirPostulante(i){
   h+=campo('¿Moto propia?',p.motoPropia)+campo('Marca',p.marca)+campo('Modelo',p.modelo)+campo('Año',p.anio)+campo('Placas',p.placas)+campo('Tarjeta de circulación',p.tarjeta)+campo('Estado de la moto',p.estadoMoto)+campo('¿Tiene casco?',p.casco)+campo('¿Celular con datos?',p.datosCelular)+campo('Horario disponible',p.horarioDisponible)+campo('¿Fines de semana y festivos?',p.finesSemana)+campo('Horario fines',p.horarioFines)+campo('¿Trabajo por comisión?',p.comision)+campo('Comentarios',p.comentarios);
   h+='<h5 style="margin:10px 0 8px">Preguntas de Entrevista</h5>';
   h+=campo('1. ¿Por qué quieres trabajar aquí?',p.p1)+campo('2. ¿Qué harías si un cliente dice que no recibió su pedido?',p.p2)+campo('3. ¿Qué harías si se poncha la moto en un reparto urgente?',p.p3)+campo('4. ¿Qué harías si un cliente quiere pagar menos?',p.p4)+campo('5. ¿Cómo manejas el dinero de los cobros?',p.p5)+campo('6. ¿Has tenido accidentes en moto?',p.p6)+campo('7. ¿Has tenido problemas con la policía o con clientes?',p.p7);
-  document.getElementById('detalle-cuerpo').innerHTML = h || '<p style="font-size:13px;color:#888">Sin información.</p>';
+  document.getElementById('detalle-cuerpo').innerHTML = h;
   document.getElementById('modal-detalle').classList.add('show');
 }
 function contactarPostulante(){
