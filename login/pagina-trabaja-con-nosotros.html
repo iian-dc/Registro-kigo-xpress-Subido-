@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Página Web - Trabaja con Nosotros</title>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,system-ui,Arial,sans-serif;background:#fff;color:#111}
+.top{height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;position:sticky;top:0;background:#fff;z-index:200;border-bottom:1px solid #f0f0f0}
+.btn-x{width:36px;height:36px;background:#e11d2a;border:none;color:#fff;border-radius:10px;font-weight:900;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.titulo-pagina{font-size:16px;font-weight:800;white-space:nowrap}
+.cats-top{margin-left:auto;display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.cats-top::-webkit-scrollbar{display:none}
+.cat-top{padding:8px 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:#111;white-space:nowrap;display:flex;align-items:center;gap:6px;cursor:pointer;border:none;background:transparent;text-decoration:none}
+.cat-top:hover{background:#f3f4f6}.cat-top.active{background:#e11d2a;color:#fff}
+.cat-top .ico{width:16px;display:flex;align-items:center;justify-content:center}.cat-top .ico svg{width:15px;height:15px}
+.barra-editar{background:#FFF7CC;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:50px;z-index:190}
+.barra-editar span{font-size:12px;font-weight:700;color:#111}
+.btn-guardar{background:#e11d2a;color:#fff;border:none;border-radius:999px;padding:10px 18px;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap}
+.page{max-width:1100px;margin:0 auto;background:#0A0A0A;color:#fff}
+.header{padding:10px 26px;display:flex;align-items:center;border-bottom:1px solid #1f1f1f;position:sticky;top:100px;background:#0A0A0A;z-index:50}
+.header-left{height:54px;display:flex;align-items:center}.header-left img{height:54px;width:auto;object-fit:contain}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;align-items:center}
+.hero-left{padding:36px 28px 28px}.hero-left h1{font-size:48px;line-height:.95;font-weight:900;letter-spacing:-1.5px}.hero-left h1 em{color:#E30613;font-style:normal}
+.hero-left h2{font-size:28px;line-height:1;font-weight:900;color:#E30613;margin-top:10px}
+.hero-left p{font-size:13.5px;line-height:1.55;color:#CFCFCF;margin-top:14px;max-width:430px}.hero-left p b{color:#fff}
+.hero-btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn-red{background:#E30613;color:#fff;border:none;padding:14px 22px;border-radius:999px;font-weight:900;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.hero-img{min-height:340px;overflow:hidden;background:#0A0A0A;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.hero-img img{width:100%;max-height:320px;object-fit:cover;border-radius:16px;border:1px solid #222;display:block}
+.trabajo{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;padding:26px;border-top:1px solid #222;align-items:start}
+.trabajo h3{font-size:22px;font-weight:900;line-height:1.1}.trabajo h3 span{color:#E30613}
+.linea{width:110px;height:3px;background:#E30613;margin:14px 0}
+.trabajo p{font-size:13.5px;line-height:1.6;color:#CFCFCF}
+.lista{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.lista li{background:#141414;border:1px solid #222;border-radius:12px;padding:13px 14px;font-size:13px;line-height:1.5}
+.lista li b{color:#fff}.lista li span{color:#E30613;font-weight:900;margin-right:6px}
+.btn-publicar{width:100%;background:#E30613;color:#fff;border:none;border-radius:999px;padding:13px;font-weight:900;font-size:13px;cursor:pointer;margin-bottom:14px}
+.vacantes-scroll{height:520px;max-height:520px;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;display:flex;flex-direction:column;gap:14px;touch-action:pan-y}
+.vacantes-scroll::-webkit-scrollbar{width:6px}.vacantes-scroll::-webkit-scrollbar-thumb{background:#E30613;border-radius:999px}.vacantes-scroll::-webkit-scrollbar-track{background:#222;border-radius:999px}
+.vacante{background:#141414;border:1px solid #222;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:38% 62%;flex-shrink:0}
+.vacante-img{position:relative;min-height:100%}.vacante-img img{width:100%;height:100%;min-height:230px;object-fit:cover;display:block}
+.vacante .tag-verde{position:absolute;top:10px;left:10px;background:#25D366;color:#fff;font-size:10px;font-weight:900;padding:7px 10px;border-radius:999px;display:flex;align-items:center;gap:5px;z-index:2}
+.vacante .tag-gris{position:absolute;top:10px;left:10px;background:#555;color:#fff;font-size:10px;font-weight:900;padding:7px 10px;border-radius:999px;display:flex;align-items:center;gap:5px;z-index:2}
+.vacante-ocupada{opacity:.75}
+.vacante-info{padding:16px}.vacante-fecha{font-size:11px;color:#aaa;margin-bottom:8px}
+.vacante-info h4{font-size:15px}.vacante p{font-size:12.5px;color:#CFCFCF;line-height:1.55;margin-top:8px}
+.vacante ul{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:#CFCFCF}
+.vacante ul li{display:flex;gap:8px;line-height:1.5}
+.vacante .pago{background:#0A0A0A;border:1px dashed #E30613;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:12.5px}
+.vacante .pago b{color:#fff}
+.btns-vac{display:flex;gap:8px;margin-top:12px}
+.btn-eliminar{flex:1;background:#333;color:#fff;border:none;border-radius:999px;padding:10px;font-weight:800;font-size:12px;cursor:pointer}
+.btn-estado{flex:1;background:#fff;color:#111;border:none;border-radius:999px;padding:10px;font-weight:800;font-size:12px;cursor:pointer}
+.footer{position:relative;background:#000;overflow:hidden;display:grid;grid-template-columns:1.1fr 1.2fr .7fr;align-items:center;min-height:130px;border-top:3px solid #E30613;border-bottom:8px solid #E30613}
+.footer-logo{padding:18px 26px}.footer-logo .logo-big{font-family:"Brush Script MT","Segoe Script",cursive;font-size:48px;line-height:.9;color:#fff}.footer-logo .logo-big b{color:#E30613;font-weight:400}
+.footer-logo .logo-sub{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#fff;margin-top:6px;display:flex;align-items:center;gap:6px}
+.footer-logo .logo-sub:before,.footer-logo .logo-sub:after{content:"";height:2px;width:18px;background:#E30613;display:inline-block}
+.footer-slogan{padding:18px 10px;text-align:center;font-size:22px;font-weight:800;font-style:italic;color:#fff;line-height:1.2}
+.footer-red{position:relative;background:#E30613;clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);height:100%;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 16px 16px 42px;text-align:center}
+.footer-red b{font-size:19px;font-weight:900;color:#fff}
+.footer-red .socials{display:flex;align-items:center;gap:14px}
+.footer-red .socials button{width:38px;height:38px;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:transparent;font-weight:900;font-size:20px;cursor:pointer}
+.footer-red .socials span{width:1px;height:28px;background:#fff;display:block}
+.legal{text-align:center;padding:14px;font-size:11px;color:#666}
+[contenteditable="true"]{outline:1px dashed rgba(255,255,255,.35);border-radius:6px;padding:2px 4px}
+[contenteditable="true"]:focus{outline:2px solid #E30613;background:rgba(227,6,19,.15)}
+.modal-fondo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:999;padding:16px}
+.modal-fondo.show{display:flex}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:400px;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);max-height:90vh;overflow-y:auto}
+.modal .check{width:56px;height:56px;border-radius:50%;background:#E8F5E9;color:#1B8C3A;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.modal h4{font-size:17px;color:#111}.modal p{font-size:13px;color:#666;margin:6px 0 14px;line-height:1.5}
+.modal label{font-size:12px;font-weight:700;color:#111;display:block;text-align:left;margin:10px 0 4px}
+.modal input,.modal textarea,.modal select{width:100%;border:1.3px solid #e0e0e0;border-radius:12px;padding:11px 14px;font-size:14px;outline:none}
+.modal textarea{min-height:60px;resize:vertical}
+.modal .btns{display:flex;gap:8px;margin-top:14px}
+.modal .btn-cancelar{flex:1;background:#f3f4f6;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer}
+.modal .btn-ok{flex:1;background:#E30613;color:#fff;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer}
+@media(max-width:780px){.header{padding:10px 14px}.header-left{height:46px}.header-left img{height:46px}.hero{grid-template-columns:1fr}.hero-left{padding:22px 18px 10px}.hero-left h1{font-size:38px}.hero-left h2{font-size:23px}.hero-img{min-height:260px}.trabajo{grid-template-columns:1fr;padding:22px 18px}.vacante{grid-template-columns:1fr}.vacante-img img{min-height:180px}.footer{grid-template-columns:1fr;min-height:0}.footer-logo{text-align:center}.footer-logo .logo-sub{justify-content:center}.footer-slogan{font-size:19px;padding:6px 18px 16px}.footer-red{clip-path:none;padding:18px}}
+@media (min-width: 768px){.top{height:60px;padding:0 24px;max-width:1100px;margin:0 auto}}
+</style></head>
+<body>
+<div class="top">
+<button class="btn-x" onclick="location.href='admin.html'">✕</button>
+<div class="titulo-pagina">Página Web</div>
+<div class="cats-top">
+<a class="cat-top" href="pagina-web.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Inicio</a>
+<a class="cat-top" href="pagina-nosotros.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>Nosotros</a>
+<a class="cat-top" href="pagina-servicio.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5 17.5V14a2 2 0 0 1 2-2h6M18.5 17.5V11h-4"/></svg></span>Servicio</a>
+<button class="cat-top active"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>Trabaja con nosotros</button>
+<a class="cat-top" href="pagina-contacto.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Contacto</a>
+</div>
+</div>
+<div class="barra-editar"><span>✏️ Pícale al texto para cambiarlo. Vacantes abajo.</span><button class="btn-guardar" onclick="guardar()">Guardar cambios</button></div>
+<div class="page">
+<div class="header"><div class="header-left"><img src="logo-principal.png" alt="Kigo Xpress"></div></div>
+<div class="hero">
+<div class="hero-left">
+<h1 id="t-titulo" contenteditable="true">ÚNETE A NUESTRO<br><em>EQUIPO</em></h1>
+<h2 id="t-subtitulo" contenteditable="true">KIGO XPRESS</h2>
+<p id="t-hero" contenteditable="true"><b>Buscamos personas con actitud, compromiso y ganas de crecer.</b> Aquí no solo repartes pedidos, formas parte de una empresa de Dolores Hidalgo que te respalda.</p>
+<div class="hero-btns"><button class="btn-red" id="t-boton" contenteditable="true">Ver vacantes</button></div>
+</div>
+<div class="hero-img"><img src="logo-buscados-01.png" alt="Repartidor Kigo Xpress"></div>
+</div>
+<div class="trabajo" id="trabajo">
+<div>
+<h3 id="t-que" contenteditable="true">¿QUÉ BUSCAMOS<br><span>EN TI?</span></h3>
+<div class="linea"></div>
+<p id="t-que-texto" contenteditable="true">No buscamos al más experto, buscamos a la persona correcta. Si tienes esto, ya eres parte del equipo:</p>
+<ul class="lista" id="t-lista">
+<li contenteditable="true"><span>✔</span><b>Actitud de servicio:</b> que te guste tratar bien a la gente, con respeto y buena cara.</li>
+<li contenteditable="true"><span>✔</span><b>Compromiso y puntualidad:</b> que cumpla lo que promete y llegue a tiempo.</li>
+<li contenteditable="true"><span>✔</span><b>Responsabilidad:</b> que cuide cada pedido como si fuera suyo.</li>
+<li contenteditable="true"><span>✔</span><b>Ganas de crecer:</b> que quiera aprender, ganar más y subir de nivel en Kigo.</li>
+<li contenteditable="true"><span>✔</span><b>Conocer Dolores Hidalgo:</b> que conozca calles, colonias y atajos de la ciudad.</li>
+<li contenteditable="true"><span>✔</span><b>Buena presentación y comunicación:</b> que sepa hablar claro por WhatsApp y en persona.</li>
+</ul>
+<div style="margin-top:18px;background:#E30613;border-radius:14px;padding:16px">
+<b style="font-size:15px" id="t-ofrecemos-titulo" contenteditable="true">LO QUE OFRECEMOS</b>
+<p style="color:#fff;font-size:12.5px;margin-top:6px" id="t-ofrecemos" contenteditable="true">Ingresos claros desde tu primera semana • Horarios flexibles • Rutas organizadas • Equipo que te respalda • Oportunidad de crecer • Propinas 100% tuyas</p>
+</div>
+</div>
+<div>
+<h3 id="t-vac-titulo" contenteditable="true">VACANTES<br><span>DISPONIBLES</span></h3>
+<div class="linea"></div>
+<button class="btn-publicar" onclick="abrirVacante()">+ Publicar vacante</button>
+<div class="vacantes-scroll" id="lista-vacantes"></div>
+<p style="font-size:11px;color:#888;margin-top:10px;text-align:center">Desliza dentro de este cuadro para ver todas las vacantes, de la más reciente a la más antigua.</p>
+</div>
+</div>
+<div class="footer"><div class="footer-logo"><div class="logo-big">Kigo <b>X</b>press</div><div class="logo-sub" contenteditable="true">LA SOLUCIÓN A TU ALCANCE</div></div><div class="footer-slogan" id="t-slogan" contenteditable="true">Juntos llegamos más lejos</div><div class="footer-red"><b>Síguenos</b><div class="socials"><button type="button" onclick="abrirRed('fb')">f</button><span></span><button type="button" onclick="abrirRed('wa')">WA</button></div></div></div>
+<div class="legal">Kigo Xpress • Dolores Hidalgo, Gto.</div>
+</div>
+
+<div id="modal-vacante" class="modal-fondo"><div class="modal">
+<h4>Nueva vacante</h4><p>Llena todo lo que aparece en la vacante.</p>
+<label>Puesto</label><input id="v-puesto" placeholder="Ejemplo: Repartidor en Moto">
+<label>Descripción</label><textarea id="v-desc" placeholder="Entrega de comida, mandados y paquetes..."></textarea>
+<label>Requisitos</label><input id="v-req" placeholder="Moto propia, licencia, celular, INE">
+<label>Horario</label><input id="v-horario" placeholder="Horario flexible">
+<label>Salario semanal - solo el texto</label><input id="v-salario" placeholder="$1,785.71 + propinas">
+<label>Fecha de publicación</label><input id="v-fecha" placeholder="04 Dic 2026">
+<label>Estado</label><select id="v-estado"><option value="disponible">VACANTE DISPONIBLE</option><option value="ocupada">VACANTE OCUPADA</option></select>
+<label>WhatsApp para aplicar - solo números</label><input id="v-wa" placeholder="524182371993">
+<div class="btns"><button class="btn-cancelar" onclick="cerrarVacante()">Cancelar</button><button class="btn-ok" onclick="publicarVacante()">Publicar</button></div>
+</div></div>
+
+<div id="modal-red" class="modal-fondo"><div class="modal">
+<h4 id="red-titulo">Facebook</h4><p id="red-texto">Ponle la URL del link.</p>
+<input id="red-input" placeholder="https://facebook.com/...">
+<div class="btns"><button class="btn-cancelar" onclick="cerrarRed()">Cancelar</button><button class="btn-ok" onclick="guardarRed()">Guardar</button></div>
+</div></div>
+
+<div id="modal-ok" class="modal-fondo"><div class="modal">
+<div class="check">✓</div><h4>¡Cambios guardados!</h4><p>Tu página de Trabaja con nosotros ya se actualizó.<br>Ya se ve en la página pública.</p>
+<button class="btn-ok" onclick="cerrarOk()" style="width:100%">Perfecto</button>
+</div></div>
+
+<script>
+const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+let vacantes = [
+  {puesto:'Repartidor en Moto', desc:'Entrega de comida, mandados y paquetes en Dolores Hidalgo.', req:'Moto propia, licencia, celular con WhatsApp, INE', horario:'Horario flexible', salario:'$1,785,71 + propinas', fecha:'04 Dic 2026 - La más reciente', estado:'disponible', wa:'524182371993'},
+  {puesto:'Repartidor Nocturno', desc:'Entrega de pedidos en turno de noche en Dolores Hidalgo.', req:'Moto propia, licencia, celular con WhatsApp, INE', horario:'Horario nocturno', salario:'$2,200 + propinas', fecha:'20 Nov 2026', estado:'ocupada', wa:'524182371993'}
+];
+let valorFb='https://facebook.com', valorWa='524181234567', tipoRed='fb';
+function pintarVacantes(){
+  let html='';
+  vacantes.forEach((v,i)=>{
+    let disp = v.estado==='disponible';
+    html += '<div class="vacante '+(disp?'':'vacante-ocupada')+'"><div class="vacante-img"><span class="'+(disp?'tag-verde':'tag-gris')+'">'+(disp?'VACANTE DISPONIBLE':'VACANTE OCUPADA')+'</span><img src="logo-buscados-01.png"></div><div class="vacante-info"><div class="vacante-fecha">Publicado: '+v.fecha+'</div><h4>'+v.puesto+'</h4><p>'+v.desc+'</p><ul><li>✔ '+v.req+'</li><li>🕒 '+v.horario+'</li><li>✔ Experiencia no necesaria, te capacitamos</li></ul><div class="pago"><b>Salario semanal: '+v.salario+'</b></div><div class="btns-vac"><button class="btn-eliminar" onclick="eliminarVacante('+i+')">Eliminar</button><button class="btn-estado" onclick="cambiarEstado('+i+')">'+(disp?'Marcar ocupada':'Marcar disponible')+'</button></div></div></div>';
+  });
+  document.getElementById('lista-vacantes').innerHTML = html || '<p style="color:#aaa;font-size:13px;text-align:center">No hay vacantes. Publica la primera.</p>';
+}
+function abrirVacante(){ document.getElementById('modal-vacante').classList.add('show'); }
+function cerrarVacante(){ document.getElementById('modal-vacante').classList.remove('show'); }
+function publicarVacante(){
+  let v={ puesto:document.getElementById('v-puesto').value||'Nueva vacante', desc:document.getElementById('v-desc').value||'', req:document.getElementById('v-req').value||'', horario:document.getElementById('v-horario').value||'', salario:document.getElementById('v-salario').value||'', fecha:document.getElementById('v-fecha').value||'Hoy', estado:document.getElementById('v-estado').value, wa:document.getElementById('v-wa').value||'524182371993' };
+  vacantes.unshift(v); pintarVacantes(); cerrarVacante();
+  document.getElementById('v-puesto').value='';document.getElementById('v-desc').value='';document.getElementById('v-req').value='';document.getElementById('v-horario').value='';document.getElementById('v-salario').value='';document.getElementById('v-fecha').value='';
+}
+function eliminarVacante(i){ if(confirm('¿Eliminar esta vacante?')){ vacantes.splice(i,1); pintarVacantes(); } }
+function cambiarEstado(i){ vacantes[i].estado = vacantes[i].estado==='disponible' ? 'ocupada' : 'disponible'; pintarVacantes(); }
+function abrirRed(t){ tipoRed=t; document.getElementById('red-titulo').innerText = t==='fb'?'Facebook':'WhatsApp'; document.getElementById('red-texto').innerText = t==='fb'?'Ponle la URL del link hacia donde va.':'Ponle el número de WhatsApp, solo números.'; document.getElementById('red-input').value = t==='fb'?valorFb:valorWa; document.getElementById('modal-red').classList.add('show'); }
+function cerrarRed(){ document.getElementById('modal-red').classList.remove('show'); }
+function guardarRed(){ let v=document.getElementById('red-input').value.trim(); if(!v) return; if(tipoRed==='fb') valorFb=v; else valorWa=v.replace(/\D/g,''); cerrarRed(); }
+function cerrarOk(){ document.getElementById('modal-ok').classList.remove('show'); }
+db.ref('paginaWeb/trabaja').once('value', function(s){
+  let d=s.val()||{};
+  if(d.titulo) document.getElementById('t-titulo').innerHTML=d.titulo;
+  if(d.subtitulo) document.getElementById('t-subtitulo').innerText=d.subtitulo;
+  if(d.hero) document.getElementById('t-hero').innerHTML=d.hero;
+  if(d.boton) document.getElementById('t-boton').innerText=d.boton;
+  if(d.que) document.getElementById('t-que').innerHTML=d.que;
+  if(d.queTexto) document.getElementById('t-que-texto').innerText=d.queTexto;
+  if(d.ofrecemos) document.getElementById('t-ofrecemos').innerText=d.ofrecemos;
+  if(d.slogan) document.getElementById('t-slogan').innerText=d.slogan;
+  if(d.vacantes) vacantes=d.vacantes;
+  if(d.fb) valorFb=d.fb; if(d.wa) valorWa=d.wa;
+  pintarVacantes();
+});
+function guardar(){
+  let datos={ titulo:document.getElementById('t-titulo').innerHTML, subtitulo:document.getElementById('t-subtitulo').innerText, hero:document.getElementById('t-hero').innerHTML, boton:document.getElementById('t-boton').innerText, que:document.getElementById('t-que').innerHTML, queTexto:document.getElementById('t-que-texto').innerText, ofrecemos:document.getElementById('t-ofrecemos').innerText, slogan:document.getElementById('t-slogan').innerText, vacantes:vacantes, fb:valorFb, wa:valorWa };
+  db.ref('paginaWeb/trabaja').set(datos).then(()=>{ document.getElementById('modal-ok').classList.add('show'); });
+}
+pintarVacantes();
+</script>
+</body></html>
