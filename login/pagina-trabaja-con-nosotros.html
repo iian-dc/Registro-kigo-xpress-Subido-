@@ -77,7 +77,26 @@
 .modal .btn-cancelar{flex:1;background:#f3f4f6;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer}
 .modal .btn-ok{flex:1;background:#E30613;color:#fff;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer}
 .img-preview{width:100%;height:130px;object-fit:cover;border-radius:12px;border:1px solid #e0e0e0;display:none;margin-top:8px}
-@media(max-width:780px){.header{padding:10px 14px}.header-left{height:46px}.header-left img{height:46px}.hero{grid-template-columns:1fr}.hero-left{padding:22px 18px 10px}.hero-left h1{font-size:38px}.hero-left h2{font-size:23px}.hero-img{min-height:260px}.trabajo{grid-template-columns:1fr;padding:22px 18px}.vacante{grid-template-columns:1fr}.vacante-img img{min-height:180px}.footer{grid-template-columns:1fr;min-height:0}.footer-logo{text-align:center}.footer-logo .logo-sub{justify-content:center}.footer-slogan{font-size:19px;padding:6px 18px 16px}.footer-red{clip-path:none;padding:18px}}
+/* ESTADISTICAS */
+.modal-estadisticas{max-width:980px;width:100%;max-height:92vh;overflow-y:auto;text-align:left;padding:20px}
+.modal-estadisticas h4{font-size:19px}.modal-estadisticas .sub{font-size:12.5px;color:#666;margin:4px 0 14px}
+.grid-estadisticas{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}
+.col-estadisticas{background:#f9fafb;border:1px solid #eee;border-radius:16px;padding:14px}
+.col-estadisticas h5{font-size:14px;margin-bottom:10px}
+.lista-postulantes{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow-y:auto}
+.postulante{background:#fff;border:1px solid #eee;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.postulante b{font-size:13px;display:block}.postulante small{font-size:11px;color:#888}
+.btn-abrir{background:#E30613;color:#fff;border:none;border-radius:999px;padding:9px 16px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+.stat-box{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.stat-box b{font-size:13px}.stat-box span{font-size:20px;font-weight:900;color:#E30613}
+.stat-total{background:#111;color:#fff;border-radius:12px;padding:14px;margin-bottom:10px;text-align:center}
+.stat-total span{font-size:28px;font-weight:900;color:#fff;display:block}.stat-total small{color:#aaa}
+.modal-detalle{max-width:520px;text-align:left}
+.detalle-campo{background:#f9fafb;border:1px solid #eee;border-radius:10px;padding:9px 12px;margin-bottom:7px;font-size:13px;line-height:1.5}
+.detalle-campo b{font-size:11px;color:#E30613;display:block;text-transform:uppercase}
+.btn-cerrar-detalle{width:100%;background:#111;color:#fff;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer;margin-top:10px}
+.btn-wa-detalle{width:100%;background:#25D366;color:#fff;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer;margin-top:8px}
+@media(max-width:780px){.header{padding:10px 14px}.header-left{height:46px}.header-left img{height:46px}.hero{grid-template-columns:1fr}.hero-left{padding:22px 18px 10px}.hero-left h1{font-size:38px}.hero-left h2{font-size:23px}.hero-img{min-height:260px}.trabajo{grid-template-columns:1fr;padding:22px 18px}.vacante{grid-template-columns:1fr}.vacante-img img{min-height:180px}.footer{grid-template-columns:1fr;min-height:0}.footer-logo{text-align:center}.footer-logo .logo-sub{justify-content:center}.footer-slogan{font-size:19px;padding:6px 18px 16px}.footer-red{clip-path:none;padding:18px}.grid-estadisticas{grid-template-columns:1fr}}
 @media (min-width: 768px){.top{height:60px;padding:0 24px;max-width:1100px;margin:0 auto}}
 </style></head>
 <body>
@@ -90,6 +109,7 @@
 <a class="cat-top" href="pagina-servicio.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5 17.5V14a2 2 0 0 1 2-2h6M18.5 17.5V11h-4"/></svg></span>Servicio</a>
 <button class="cat-top active"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>Trabaja con nosotros</button>
 <a class="cat-top" href="pagina-contacto.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Contacto</a>
+<button class="cat-top" onclick="abrirEstadisticas()"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></span>Estadísticas</button>
 </div>
 </div>
 <div class="barra-editar"><span>✏️ Pícale al texto para cambiarlo. Vacantes abajo.</span><button class="btn-guardar" onclick="guardar()">Guardar cambios</button></div>
@@ -163,13 +183,47 @@
 <button class="btn-ok" onclick="cerrarOk()" style="width:100%">Perfecto</button>
 </div></div>
 
+<!-- ESTADISTICAS - CENTRO -->
+<div id="modal-estadisticas" class="modal-fondo"><div class="modal modal-estadisticas">
+<h4>📊 Estadísticas - Trabaja con Nosotros</h4><p class="sub">Postulantes a la izquierda, estadísticas de la página a la derecha.</p>
+<div class="grid-estadisticas">
+<div class="col-estadisticas">
+<h5>👥 Postulantes (<span id="total-postulantes">0</span>)</h5>
+<div class="lista-postulantes" id="lista-postulantes"><p style="font-size:13px;color:#888">No hay postulantes todavía.</p></div>
+</div>
+<div class="col-estadisticas">
+<h5>📈 Estadísticas de ingreso a la página</h5>
+<div class="stat-total"><span id="stat-ingresos">0</span><small>Personas que ingresaron a Trabaja con Nosotros</small></div>
+<div class="stat-box"><b>👁️ Clic en Inicio</b><span id="stat-inicio">0</span></div>
+<div class="stat-box"><b>👁️ Clic en Nosotros</b><span id="stat-nosotros">0</span></div>
+<div class="stat-box"><b>👁️ Clic en Servicio</b><span id="stat-servicio">0</span></div>
+<div class="stat-box"><b>👁️ Clic en Trabaja con nosotros</b><span id="stat-trabaja">0</span></div>
+<div class="stat-box"><b>👁️ Clic en Contacto</b><span id="stat-contacto">0</span></div>
+<div class="stat-box"><b>🔑 Clic en Iniciar sesión</b><span id="stat-login">0</span></div>
+<div class="stat-box"><b>👀 Clic en Ver vacantes</b><span id="stat-ver">0</span></div>
+<div class="stat-box"><b>📝 Clic en Aplicar</b><span id="stat-aplicar">0</span></div>
+<div class="stat-box"><b>✅ Entrevistas enviadas</b><span id="stat-enviadas">0</span></div>
+</div>
+</div>
+<button class="btn-cerrar-detalle" onclick="cerrarEstadisticas()">Cerrar</button>
+</div></div>
+
+<!-- DETALLE POSTULANTE - CENTRO -->
+<div id="modal-detalle" class="modal-fondo"><div class="modal modal-detalle">
+<h4 id="detalle-nombre">Postulante</h4><p id="detalle-sub" style="font-size:12.5px;color:#666;margin:4px 0 12px"></p>
+<div id="detalle-cuerpo" style="max-height:60vh;overflow-y:auto"></div>
+<button class="btn-wa-detalle" id="btn-wa-detalle" onclick="contactarPostulante()">Contactar por WhatsApp</button>
+<button class="btn-cerrar-detalle" onclick="cerrarDetalle()">Cerrar</button>
+</div></div>
+
 <script>
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
-// YA NO HAY VACANTES FICTICIAS, EMPIEZA VACIO
 let vacantes = [];
 let valorFb='https://facebook.com', valorWa='524181234567', tipoRed='fb';
+let postulantes = [];
+let postulanteActual = null;
 function pintarVacantes(){
   let html='';
   vacantes.forEach((v,i)=>{
@@ -200,6 +254,75 @@ function abrirRed(t){ tipoRed=t; document.getElementById('red-titulo').innerText
 function cerrarRed(){ document.getElementById('modal-red').classList.remove('show'); }
 function guardarRed(){ let v=document.getElementById('red-input').value.trim(); if(!v) return; if(tipoRed==='fb') valorFb=v; else valorWa=v.replace(/\D/g,''); cerrarRed(); }
 function cerrarOk(){ document.getElementById('modal-ok').classList.remove('show'); }
+// ESTADISTICAS
+function abrirEstadisticas(){ document.getElementById('modal-estadisticas').classList.add('show'); }
+function cerrarEstadisticas(){ document.getElementById('modal-estadisticas').classList.remove('show'); }
+function cerrarDetalle(){ document.getElementById('modal-detalle').classList.remove('show'); }
+function formatearFecha(f){
+  if(!f) return '';
+  try{ let d=new Date(f); if(!isNaN(d)) return d.toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}) + ' ' + d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}); }catch(e){}
+  return f;
+}
+function pintarPostulantes(){
+  document.getElementById('total-postulantes').innerText = postulantes.length;
+  document.getElementById('stat-enviadas').innerText = postulantes.length;
+  if(!postulantes.length){ document.getElementById('lista-postulantes').innerHTML='<p style="font-size:13px;color:#888">No hay postulantes todavía.</p>'; return; }
+  let html='';
+  postulantes.forEach((p,i)=>{
+    html+='<div class="postulante"><div><b>'+(p.nombre||'Sin nombre')+'</b><small>'+formatearFecha(p.fecha)+' • '+(p.vacante||'')+'</small><br><small>📱 '+(p.celular||'')+'</small></div><button class="btn-abrir" onclick="abrirPostulante('+i+')">Abrir</button></div>';
+  });
+  document.getElementById('lista-postulantes').innerHTML=html;
+}
+function campo(titulo, valor){
+  if(valor===undefined || valor===null || valor==='') return '';
+  if(typeof valor==='object'){ let s=''; Object.keys(valor).forEach(k=>{ if(valor[k]) s+=k+': '+valor[k]+' • '; }); if(!s) return ''; return '<div class="detalle-campo"><b>'+titulo+'</b>'+s+'</div>'; }
+  return '<div class="detalle-campo"><b>'+titulo+'</b>'+valor+'</div>';
+}
+function abrirPostulante(i){
+  let p=postulantes[i]; if(!p) return; postulanteActual=p;
+  document.getElementById('detalle-nombre').innerText = p.nombre || 'Postulante';
+  document.getElementById('detalle-sub').innerText = 'Vacante: '+(p.vacante||'')+' • '+formatearFecha(p.fecha);
+  let h='';
+  h+='<h5 style="margin:10px 0 8px">1. Datos Personales</h5>';
+  h+=campo('Nombre completo',p.nombre)+campo('Fecha de nacimiento',p.nacimiento)+campo('Edad',p.edad)+campo('CURP',p.curp)+campo('RFC',p.rfc)+campo('Dirección',p.direccion)+campo('Colonia',p.colonia)+campo('Ciudad',p.ciudad)+campo('Municipio',p.municipio)+campo('Celular / WhatsApp',p.celular)+campo('Identificación',p.identificacion)+campo('Licencia vigente',p.licencia)+campo('Tipo de licencia',p.tipoLicencia)+campo('Estado civil',p.estadoCivil)+campo('¿Tienes hijos?',p.hijos)+campo('¿Cuántos?',p.cuantosHijos);
+  h+='<h5 style="margin:10px 0 8px">2. Datos Familiares</h5>';
+  h+=campo('Esposa(o) / Pareja',p.pareja)+campo('Papá',p.papa)+campo('Mamá',p.mama);
+  h+='<h5 style="margin:10px 0 8px">3. Referencias Familiares</h5>';
+  h+=campo('Referencia 1',p.ref1)+campo('Referencia 2',p.ref2);
+  h+='<h5 style="margin:10px 0 8px">Experiencia Laboral</h5>';
+  h+=campo('Último trabajo',p.ultimoTrabajo)+campo('Tiempo que duró',p.duracion)+campo('Motivo de salida',p.motivoSalida)+campo('Actividad',p.actividad)+campo('Jefe inmediato',p.jefe)+campo('Celular jefe',p.jefeCelular)+campo('¿Podemos pedir referencias?',p.pedirReferencias);
+  h+='<h5 style="margin:10px 0 8px">Experiencia en Moto Mandados</h5>';
+  h+=campo('¿Trabaja en otra empresa?',p.otraEmpresa)+campo('¿Cuál?',p.otraCual)+campo('¿Desde cuándo?',p.desde)+campo('Horario',p.horarioExp)+campo('Experiencia en repartos',p.expRepartos)+campo('¿Conoce Dolores Hidalgo?',p.conoceDolores)+campo('Colonias que conoce',p.colonias);
+  h+='<h5 style="margin:10px 0 8px">Moto y Disponibilidad</h5>';
+  h+=campo('¿Moto propia?',p.motoPropia)+campo('Marca',p.marca)+campo('Modelo',p.modelo)+campo('Año',p.anio)+campo('Placas',p.placas)+campo('Tarjeta de circulación',p.tarjeta)+campo('Estado de la moto',p.estadoMoto)+campo('¿Tiene casco?',p.casco)+campo('¿Celular con datos?',p.datosCelular)+campo('Horario disponible',p.horarioDisponible)+campo('¿Fines de semana y festivos?',p.finesSemana)+campo('Horario fines',p.horarioFines)+campo('¿Trabajo por comisión?',p.comision)+campo('Comentarios',p.comentarios);
+  h+='<h5 style="margin:10px 0 8px">Preguntas de Entrevista</h5>';
+  h+=campo('1. ¿Por qué quieres trabajar aquí?',p.p1)+campo('2. ¿Qué harías si un cliente dice que no recibió su pedido?',p.p2)+campo('3. ¿Qué harías si se poncha la moto en un reparto urgente?',p.p3)+campo('4. ¿Qué harías si un cliente quiere pagar menos?',p.p4)+campo('5. ¿Cómo manejas el dinero de los cobros?',p.p5)+campo('6. ¿Has tenido accidentes en moto?',p.p6)+campo('7. ¿Has tenido problemas con la policía o con clientes?',p.p7);
+  document.getElementById('detalle-cuerpo').innerHTML = h || '<p style="font-size:13px;color:#888">Sin información.</p>';
+  document.getElementById('modal-detalle').classList.add('show');
+}
+function contactarPostulante(){
+  if(!postulanteActual || !postulanteActual.celular) return;
+  let num = String(postulanteActual.celular).replace(/\D/g,'');
+  if(num.length===10) num='52'+num;
+  window.open('https://wa.me/'+num+'?text='+encodeURIComponent('Hola '+(postulanteActual.nombre||'')+', somos Kigo Xpress, vimos tu postulación para '+(postulanteActual.vacante||'')+'.'),'_blank');
+}
+db.ref('postulaciones').on('value', function(s){
+  let d=s.val()||{}; postulantes=[];
+  Object.keys(d).forEach(k=>{ let p=d[k]; p._key=k; postulantes.unshift(p); });
+  pintarPostulantes();
+});
+db.ref('estadisticas/trabaja').on('value', function(s){
+  let e=s.val()||{};
+  document.getElementById('stat-ingresos').innerText = e.ingresos||0;
+  document.getElementById('stat-inicio').innerText = e.clic_inicio||0;
+  document.getElementById('stat-nosotros').innerText = e.clic_nosotros||0;
+  document.getElementById('stat-servicio').innerText = e.clic_servicio||0;
+  document.getElementById('stat-trabaja').innerText = e.clic_trabaja||0;
+  document.getElementById('stat-contacto').innerText = e.clic_contacto||0;
+  document.getElementById('stat-login').innerText = e.clic_iniciar_sesion||0;
+  document.getElementById('stat-ver').innerText = e.clic_ver_vacantes||0;
+  document.getElementById('stat-aplicar').innerText = e.clic_aplicar||0;
+});
 db.ref('paginaWeb/trabaja').once('value', function(s){
   let d=s.val()||{};
   if(d.titulo) document.getElementById('t-titulo').innerHTML=d.titulo;
@@ -210,7 +333,6 @@ db.ref('paginaWeb/trabaja').once('value', function(s){
   if(d.queTexto) document.getElementById('t-que-texto').innerText=d.queTexto;
   if(d.ofrecemos) document.getElementById('t-ofrecemos').innerText=d.ofrecemos;
   if(d.slogan) document.getElementById('t-slogan').innerText=d.slogan;
-  // Si ya habías guardado vacantes antes, aquí aparecen. Si quieres empezar de cero, eliminalas y dale Guardar.
   if(d.vacantes && d.vacantes.length) vacantes=d.vacantes;
   if(d.fb) valorFb=d.fb; if(d.wa) valorWa=d.wa;
   pintarVacantes();
