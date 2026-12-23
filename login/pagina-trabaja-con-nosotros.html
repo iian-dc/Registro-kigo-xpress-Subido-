@@ -93,10 +93,15 @@
 .stat-box b{font-size:13px;display:flex;align-items:center;gap:7px}.stat-box span{font-size:20px;font-weight:900;color:#E30613}
 .stat-total{background:#111;color:#fff;border-radius:12px;padding:14px;margin-bottom:10px;text-align:center}
 .stat-total span{font-size:28px;font-weight:900;color:#fff;display:block}.stat-total small{color:#aaa}
-.modal-detalle{max-width:520px;text-align:left}
+.modal-detalle{max-width:520px;text-align:left;display:flex;flex-direction:column;max-height:92vh;overflow:hidden;padding-bottom:16px}
+.modal-detalle h4,.modal-detalle #detalle-sub{flex-shrink:0}
+#detalle-cuerpo{flex:1;overflow-y:auto;min-height:0;padding-right:2px}
 .detalle-campo{background:#f9fafb;border:1px solid #eee;border-radius:10px;padding:9px 12px;margin-bottom:7px;font-size:13px;line-height:1.5}
 .detalle-campo b{font-size:11px;color:#E30613;display:block;text-transform:uppercase}
 .no-llenado{color:#999;font-style:italic}
+.detalle-botones{flex-shrink:0;padding-top:10px;background:#fff;border-top:1px solid #eee;margin-top:10px}
+.btn-cerrar-detalle{width:100%;background:#111;color:#fff;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer;margin-top:10px;flex-shrink:0}
+.btn-wa-detalle{width:100%;background:#25D366;color:#fff;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer;margin-top:8px;flex-shrink:0}
 @media(max-width:780px){.header{padding:10px 14px}.header-left{height:46px}.header-left img{height:46px}.hero{grid-template-columns:1fr}.hero-left{padding:22px 18px 10px}.hero-left h1{font-size:38px}.hero-left h2{font-size:23px}.hero-img{min-height:260px}.trabajo{grid-template-columns:1fr;padding:22px 18px}.vacante{grid-template-columns:1fr}.vacante-img img{min-height:180px}.footer{grid-template-columns:1fr;min-height:0}.footer-logo{text-align:center}.footer-logo .logo-sub{justify-content:center}.footer-slogan{font-size:19px;padding:6px 18px 16px}.footer-red{clip-path:none;padding:18px}.grid-estadisticas{grid-template-columns:1fr}}
 @media (min-width: 768px){.top{height:60px;padding:0 24px;max-width:1100px;margin:0 auto}}
 </style></head>
@@ -210,9 +215,11 @@
 
 <div id="modal-detalle" class="modal-fondo"><div class="modal modal-detalle">
 <h4 id="detalle-nombre">Postulante</h4><p id="detalle-sub" style="font-size:12.5px;color:#666;margin:4px 0 12px"></p>
-<div id="detalle-cuerpo" style="max-height:60vh;overflow-y:auto"></div>
+<div id="detalle-cuerpo"></div>
+<div class="detalle-botones">
 <button class="btn-wa-detalle" id="btn-wa-detalle" onclick="contactarPostulante()">Contactar por WhatsApp</button>
 <button class="btn-cerrar-detalle" onclick="cerrarDetalle()">Cerrar</button>
+</div>
 </div></div>
 
 <script>
@@ -277,7 +284,6 @@ function eliminarPostulante(i){
   if(p._key){ db.ref('postulaciones/'+p._key).remove(); }
   else { postulantes.splice(i,1); pintarPostulantes(); }
 }
-// SI NO LLENO LA CASILLA, MUESTRA "No llenado"
 function campo(titulo, valor){
   if(typeof valor==='object' && valor!==null){
     let partes=[];
