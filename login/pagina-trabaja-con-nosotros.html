@@ -77,18 +77,20 @@
 .modal .btn-cancelar{flex:1;background:#f3f4f6;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer}
 .modal .btn-ok{flex:1;background:#E30613;color:#fff;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer}
 .img-preview{width:100%;height:130px;object-fit:cover;border-radius:12px;border:1px solid #e0e0e0;display:none;margin-top:8px}
-/* ESTADISTICAS */
 .modal-estadisticas{max-width:980px;width:100%;max-height:92vh;overflow-y:auto;text-align:left;padding:20px}
-.modal-estadisticas h4{font-size:19px}.modal-estadisticas .sub{font-size:12.5px;color:#666;margin:4px 0 14px}
+.modal-estadisticas h4{font-size:19px;display:flex;align-items:center;gap:8px}.modal-estadisticas .sub{font-size:12.5px;color:#666;margin:4px 0 14px}
+.ico-est{width:20px;height:20px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}.ico-est svg{width:18px;height:18px}
 .grid-estadisticas{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}
 .col-estadisticas{background:#f9fafb;border:1px solid #eee;border-radius:16px;padding:14px}
-.col-estadisticas h5{font-size:14px;margin-bottom:10px}
+.col-estadisticas h5{font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:7px}
 .lista-postulantes{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow-y:auto}
 .postulante{background:#fff;border:1px solid #eee;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .postulante b{font-size:13px;display:block}.postulante small{font-size:11px;color:#888}
+.btns-postulante{display:flex;gap:6px;flex-shrink:0}
 .btn-abrir{background:#E30613;color:#fff;border:none;border-radius:999px;padding:9px 16px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
-.stat-box{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
-.stat-box b{font-size:13px}.stat-box span{font-size:20px;font-weight:900;color:#E30613}
+.btn-eliminar-post{background:#f3f4f6;color:#111;border:1px solid #e5e7eb;border-radius:999px;padding:9px 14px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+.stat-box{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stat-box b{font-size:13px;display:flex;align-items:center;gap:7px}.stat-box span{font-size:20px;font-weight:900;color:#E30613}
 .stat-total{background:#111;color:#fff;border-radius:12px;padding:14px;margin-bottom:10px;text-align:center}
 .stat-total span{font-size:28px;font-weight:900;color:#fff;display:block}.stat-total small{color:#aaa}
 .modal-detalle{max-width:520px;text-align:left}
@@ -183,32 +185,31 @@
 <button class="btn-ok" onclick="cerrarOk()" style="width:100%">Perfecto</button>
 </div></div>
 
-<!-- ESTADISTICAS - CENTRO -->
+<!-- ESTADISTICAS - CENTRO, SIN EMOJIS, CON ICONOS -->
 <div id="modal-estadisticas" class="modal-fondo"><div class="modal modal-estadisticas">
-<h4>📊 Estadísticas - Trabaja con Nosotros</h4><p class="sub">Postulantes a la izquierda, estadísticas de la página a la derecha.</p>
+<h4><span class="ico-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></span> Estadísticas - Trabaja con Nosotros</h4><p class="sub">Postulantes a la izquierda, estadísticas de la página a la derecha.</p>
 <div class="grid-estadisticas">
 <div class="col-estadisticas">
-<h5>👥 Postulantes (<span id="total-postulantes">0</span>)</h5>
+<h5><span class="ico-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span> Postulantes (<span id="total-postulantes">0</span>)</h5>
 <div class="lista-postulantes" id="lista-postulantes"><p style="font-size:13px;color:#888">No hay postulantes todavía.</p></div>
 </div>
 <div class="col-estadisticas">
-<h5>📈 Estadísticas de ingreso a la página</h5>
+<h5><span class="ico-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></span> Estadísticas de ingreso a la página</h5>
 <div class="stat-total"><span id="stat-ingresos">0</span><small>Personas que ingresaron a Trabaja con Nosotros</small></div>
-<div class="stat-box"><b>👁️ Clic en Inicio</b><span id="stat-inicio">0</span></div>
-<div class="stat-box"><b>👁️ Clic en Nosotros</b><span id="stat-nosotros">0</span></div>
-<div class="stat-box"><b>👁️ Clic en Servicio</b><span id="stat-servicio">0</span></div>
-<div class="stat-box"><b>👁️ Clic en Trabaja con nosotros</b><span id="stat-trabaja">0</span></div>
-<div class="stat-box"><b>👁️ Clic en Contacto</b><span id="stat-contacto">0</span></div>
-<div class="stat-box"><b>🔑 Clic en Iniciar sesión</b><span id="stat-login">0</span></div>
-<div class="stat-box"><b>👀 Clic en Ver vacantes</b><span id="stat-ver">0</span></div>
-<div class="stat-box"><b>📝 Clic en Aplicar</b><span id="stat-aplicar">0</span></div>
-<div class="stat-box"><b>✅ Entrevistas enviadas</b><span id="stat-enviadas">0</span></div>
+<div class="stat-box"><b><span class="ico-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span> Clic en Inicio</b><span id="stat-inicio">0</span></div>
+<div class="stat-box"><b><span class="ico-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span> Clic en Nosotros</b><span id="stat-nosotros">0</span></div>
+<div class="stat-box"><b><span class="ico-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span> Clic en Servicio</b><span id="stat-servicio">0</span></div>
+<div class="stat-box"><b><span class="ico-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span> Clic en Trabaja con nosotros</b><span id="stat-trabaja">0</span></div>
+<div class="stat-box"><b><span class="ico-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span> Clic en Contacto</b><span id="stat-contacto">0</span></div>
+<div class="stat-box"><b><span class="ico-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span> Clic en Iniciar sesión</b><span id="stat-login">0</span></div>
+<div class="stat-box"><b><span class="ico-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span> Clic en Ver vacantes</b><span id="stat-ver">0</span></div>
+<div class="stat-box"><b><span class="ico-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span> Clic en Aplicar</b><span id="stat-aplicar">0</span></div>
+<div class="stat-box"><b><span class="ico-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span> Entrevistas enviadas</b><span id="stat-enviadas">0</span></div>
 </div>
 </div>
 <button class="btn-cerrar-detalle" onclick="cerrarEstadisticas()">Cerrar</button>
 </div></div>
 
-<!-- DETALLE POSTULANTE - CENTRO -->
 <div id="modal-detalle" class="modal-fondo"><div class="modal modal-detalle">
 <h4 id="detalle-nombre">Postulante</h4><p id="detalle-sub" style="font-size:12.5px;color:#666;margin:4px 0 12px"></p>
 <div id="detalle-cuerpo" style="max-height:60vh;overflow-y:auto"></div>
@@ -254,7 +255,6 @@ function abrirRed(t){ tipoRed=t; document.getElementById('red-titulo').innerText
 function cerrarRed(){ document.getElementById('modal-red').classList.remove('show'); }
 function guardarRed(){ let v=document.getElementById('red-input').value.trim(); if(!v) return; if(tipoRed==='fb') valorFb=v; else valorWa=v.replace(/\D/g,''); cerrarRed(); }
 function cerrarOk(){ document.getElementById('modal-ok').classList.remove('show'); }
-// ESTADISTICAS
 function abrirEstadisticas(){ document.getElementById('modal-estadisticas').classList.add('show'); }
 function cerrarEstadisticas(){ document.getElementById('modal-estadisticas').classList.remove('show'); }
 function cerrarDetalle(){ document.getElementById('modal-detalle').classList.remove('show'); }
@@ -269,9 +269,15 @@ function pintarPostulantes(){
   if(!postulantes.length){ document.getElementById('lista-postulantes').innerHTML='<p style="font-size:13px;color:#888">No hay postulantes todavía.</p>'; return; }
   let html='';
   postulantes.forEach((p,i)=>{
-    html+='<div class="postulante"><div><b>'+(p.nombre||'Sin nombre')+'</b><small>'+formatearFecha(p.fecha)+' • '+(p.vacante||'')+'</small><br><small>📱 '+(p.celular||'')+'</small></div><button class="btn-abrir" onclick="abrirPostulante('+i+')">Abrir</button></div>';
+    html+='<div class="postulante"><div><b>'+(p.nombre||'Sin nombre')+'</b><small>'+formatearFecha(p.fecha)+' • '+(p.vacante||'')+'</small><br><small>Tel: '+(p.celular||'')+'</small></div><div class="btns-postulante"><button class="btn-abrir" onclick="abrirPostulante('+i+')">Abrir</button><button class="btn-eliminar-post" onclick="eliminarPostulante('+i+')">Eliminar</button></div></div>';
   });
   document.getElementById('lista-postulantes').innerHTML=html;
+}
+function eliminarPostulante(i){
+  let p=postulantes[i]; if(!p) return;
+  if(!confirm('¿Eliminar la postulación de '+(p.nombre||'')+'?')) return;
+  if(p._key){ db.ref('postulaciones/'+p._key).remove(); }
+  else { postulantes.splice(i,1); pintarPostulantes(); }
 }
 function campo(titulo, valor){
   if(valor===undefined || valor===null || valor==='') return '';
