@@ -6,22 +6,19 @@
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,system-ui,Arial,sans-serif;background:#fff;color:#111}
-/* BARRA DE ARRIBA DE PAGINA-WEB - NO SE TOCA */
 .top{height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;position:sticky;top:0;background:#fff;z-index:200;border-bottom:1px solid #f0f0f0}
 .btn-x{width:36px;height:36px;background:#e11d2a;border:none;color:#fff;border-radius:10px;font-weight:900;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .titulo-pagina{font-size:16px;font-weight:800;white-space:nowrap}
 .cats-top{margin-left:auto;display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .cats-top::-webkit-scrollbar{display:none}
-.cat-top{padding:8px 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:#111;white-space:nowrap;display:flex;align-items:center;gap:6px;cursor:pointer;border:none;background:transparent}
+.cat-top{padding:8px 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:#111;white-space:nowrap;display:flex;align-items:center;gap:6px;cursor:pointer;border:none;background:transparent;text-decoration:none}
 .cat-top:hover{background:#f3f4f6}
 .cat-top.active{background:#e11d2a;color:#fff}
 .cat-top .ico{width:16px;display:flex;align-items:center;justify-content:center}
 .cat-top .ico svg{width:15px;height:15px}
-/* BARRA GUARDAR */
 .barra-editar{background:#FFF7CC;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:50px;z-index:190}
 .barra-editar span{font-size:12px;font-weight:700;color:#111}
 .btn-guardar{background:#e11d2a;color:#fff;border:none;border-radius:999px;padding:10px 18px;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap}
-/* VISTA IGUALITA QUE PAGINA-DOS, PERO SIN LAS SUBCATEGORIAS DE ADENTRO */
 .page{max-width:1100px;margin:0 auto;background:#0A0A0A;color:#fff}
 .header{padding:10px 26px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1f1f1f;position:sticky;top:100px;background:#0A0A0A;z-index:50}
 .header-left{height:54px;display:flex;align-items:center}.header-left img{height:54px;width:auto;object-fit:contain}
@@ -80,11 +77,23 @@
 .footer-red{position:relative;background:#E30613;clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);height:100%;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 16px 16px 42px;text-align:center}
 .footer-red b{font-size:19px;font-weight:900;color:#fff}
 .footer-red .socials{display:flex;align-items:center;gap:14px}
-.footer-red .socials a{width:38px;height:38px;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-weight:900;font-size:20px}
+.footer-red .socials button{width:38px;height:38px;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:transparent;font-weight:900;font-size:20px;cursor:pointer}
 .footer-red .socials span{width:1px;height:28px;background:#fff;display:block}
 .legal{text-align:center;padding:14px;font-size:11px;color:#666}
 [contenteditable="true"]{outline:1px dashed rgba(255,255,255,.35);border-radius:6px;padding:2px 4px}
 [contenteditable="true"]:focus{outline:2px solid #E30613;background:rgba(227,6,19,.15)}
+/* VENTANITA EN EL CENTRO */
+.modal-fondo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:999;padding:16px}
+.modal-fondo.show{display:flex}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:360px;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal .check{width:56px;height:56px;border-radius:50%;background:#E8F5E9;color:#1B8C3A;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.modal h4{font-size:17px;color:#111}
+.modal p{font-size:13px;color:#666;margin:6px 0 14px;line-height:1.5}
+.modal input{width:100%;border:1.3px solid #e0e0e0;border-radius:12px;padding:12px 14px;font-size:14px;outline:none;margin-bottom:12px}
+.modal input:focus{border-color:#E30613}
+.modal .btns{display:flex;gap:8px}
+.modal .btn-cancelar{flex:1;background:#f3f4f6;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer}
+.modal .btn-ok{flex:1;background:#E30613;color:#fff;border:none;border-radius:999px;padding:12px;font-weight:800;cursor:pointer}
 @media(max-width:780px){.header{padding:10px 14px}.btn-menu{display:flex}.header-left{height:46px}.header-left img{height:46px}.hero{grid-template-columns:1fr}.hero-left{padding:22px 18px 10px}.hero-left h1{font-size:38px}.hero-left h2{font-size:23px}.hero-img{min-height:260px}.slide img{max-height:240px}.section{padding:18px}.cards{grid-template-columns:1fr}.valores{grid-template-columns:1fr;padding:22px 18px}.valores-img{min-height:220px;height:300px}.btn-trabajo-rojo{width:100%}.footer{grid-template-columns:1fr;min-height:0}.footer-logo{text-align:center}.footer-logo .logo-sub{justify-content:center}.footer-slogan{font-size:19px;padding:6px 18px 16px}.footer-red{clip-path:none;padding:18px}}
 @media (min-width: 768px){.top{height:60px;padding:0 24px;max-width:1100px;margin:0 auto}}
 </style></head>
@@ -95,10 +104,10 @@
 <div class="titulo-pagina">Página Web</div>
 <div class="cats-top">
 <button class="cat-top active"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Inicio</button>
-<button class="cat-top"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>Nosotros</button>
-<button class="cat-top"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5 17.5V14a2 2 0 0 1 2-2h6M18.5 17.5V11h-4"/></svg></span>Servicio</button>
-<button class="cat-top"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>Trabaja con nosotros</button>
-<button class="cat-top"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Contacto</button>
+<a class="cat-top" href="pagina-nosotros.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>Nosotros</a>
+<a class="cat-top" href="pagina-servicio.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5 17.5V14a2 2 0 0 1 2-2h6M18.5 17.5V11h-4"/></svg></span>Servicio</a>
+<a class="cat-top" href="pagina-trabaja-con-nosotros.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>Trabaja con nosotros</a>
+<a class="cat-top" href="pagina-contacto.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Contacto</a>
 </div>
 </div>
 
@@ -153,13 +162,60 @@
 </div>
 <div class="valores-img"><img src="logo-buscados-01.png" alt="Repartidor Kigo Xpress"></div>
 </div>
-<div class="footer"><div class="footer-logo"><div class="logo-big">Kigo <b>X</b>press</div><div class="logo-sub" contenteditable="true">LA SOLUCIÓN A TU ALCANCE</div></div><div class="footer-slogan" id="txt-slogan" contenteditable="true">Juntos llegamos más lejos</div><div class="footer-red"><b>Síguenos</b><div class="socials"><a href="https://facebook.com" target="_blank" aria-label="Facebook">f</a><span></span><a href="https://wa.me/524181234567" target="_blank" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.5-1.5 2 1c-.3 1-1 1.5-2 1.5-3.5-.5-6.5-3.5-7-7-.5-1 .5-1.7 1.5-2l1 2z"/></svg></a></div></div></div>
+<div class="footer"><div class="footer-logo"><div class="logo-big">Kigo <b>X</b>press</div><div class="logo-sub" contenteditable="true">LA SOLUCIÓN A TU ALCANCE</div></div><div class="footer-slogan" id="txt-slogan" contenteditable="true">Juntos llegamos más lejos</div><div class="footer-red"><b>Síguenos</b><div class="socials"><button type="button" onclick="abrirRed('fb')">f</button><span></span><button type="button" onclick="abrirRed('wa')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.5-1.5 2 1c-.3 1-1 1.5-2 1.5-3.5-.5-6.5-3.5-7-7-.5-1 .5-1.7 1.5-2l1 2z"/></svg></button></div></div></div>
 <div class="legal">Kigo Xpress • Dolores Hidalgo, Gto.</div>
 </div>
+
+<!-- VENTANITA FACEBOOK / WHATSAPP EN EL CENTRO -->
+<div id="modal-red" class="modal-fondo">
+<div class="modal">
+<h4 id="red-titulo">Facebook</h4>
+<p id="red-texto">Ponle la URL del link hacia donde va.</p>
+<input id="red-input" placeholder="https://facebook.com/...">
+<div class="btns"><button class="btn-cancelar" onclick="cerrarRed()">Cancelar</button><button class="btn-ok" onclick="guardarRed()">Guardar</button></div>
+</div>
+</div>
+
+<!-- CONFIRMACION ELEGANTE EN EL CENTRO -->
+<div id="modal-ok" class="modal-fondo">
+<div class="modal">
+<div class="check">✓</div>
+<h4>¡Cambios guardados!</h4>
+<p>Tu página de Inicio ya se actualizó.<br>Ya se ve en pagina-dos.</p>
+<button class="btn-ok" onclick="cerrarOk()" style="width:100%">Perfecto</button>
+</div>
+</div>
+
 <script>
 const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", authDomain: "registro-ventas-kigo.firebaseapp.com", databaseURL: "https://registro-ventas-kigo-default-rtdb.firebaseio.com", projectId: "registro-ventas-kigo", storageBucket: "registro-ventas-kigo.firebasestorage.app", messagingSenderId: "494693818399", appId: "1:494693818399:web:34312307ec5cd52190752a" };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
+let tipoRed = 'fb';
+let valorFb = 'https://facebook.com';
+let valorWa = '524181234567';
+function abrirRed(tipo){
+  tipoRed = tipo;
+  if(tipo==='fb'){
+    document.getElementById('red-titulo').innerText = 'Facebook';
+    document.getElementById('red-texto').innerText = 'Ponle la URL del link hacia donde va.';
+    document.getElementById('red-input').placeholder = 'https://facebook.com/...';
+    document.getElementById('red-input').value = valorFb;
+  } else {
+    document.getElementById('red-titulo').innerText = 'WhatsApp';
+    document.getElementById('red-texto').innerText = 'Ponle el número de WhatsApp, solo números.';
+    document.getElementById('red-input').placeholder = '524181234567';
+    document.getElementById('red-input').value = valorWa;
+  }
+  document.getElementById('modal-red').classList.add('show');
+}
+function cerrarRed(){ document.getElementById('modal-red').classList.remove('show'); }
+function guardarRed(){
+  let v = document.getElementById('red-input').value.trim();
+  if(!v) return;
+  if(tipoRed==='fb') valorFb = v; else valorWa = v.replace(/\D/g,'');
+  cerrarRed();
+}
+function cerrarOk(){ document.getElementById('modal-ok').classList.remove('show'); }
 db.ref('paginaWeb/inicio').once('value', function(s){
   let d = s.val() || {};
   if(d.titulo) document.getElementById('txt-titulo').innerHTML = d.titulo;
@@ -170,6 +226,8 @@ db.ref('paginaWeb/inicio').once('value', function(s){
   if(d.titulo2) document.getElementById('txt-titulo2').innerHTML = d.titulo2;
   if(d.boton1) document.getElementById('txt-boton1').innerText = d.boton1;
   if(d.boton2) document.getElementById('txt-boton2').innerText = d.boton2;
+  if(d.fb) valorFb = d.fb;
+  if(d.wa) valorWa = d.wa;
 });
 function guardar(){
   let datos = {
@@ -180,9 +238,11 @@ function guardar(){
     mejor: document.getElementById('txt-mejor').innerText,
     slogan: document.getElementById('txt-slogan').innerText,
     boton1: document.getElementById('txt-boton1').innerText,
-    boton2: document.getElementById('txt-boton2').innerText
+    boton2: document.getElementById('txt-boton2').innerText,
+    fb: valorFb,
+    wa: valorWa
   };
-  db.ref('paginaWeb/inicio').set(datos).then(()=>{ alert('Guardado. Ya se ve en pagina-dos.'); });
+  db.ref('paginaWeb/inicio').set(datos).then(()=>{ document.getElementById('modal-ok').classList.add('show'); });
 }
 let actual=0;let total=3;let timer;
 function mostrar(n){actual=n;document.getElementById('slides').style.transform='translateX(-'+(actual*100)+'%)';let ps=document.querySelectorAll('.punto');ps.forEach((p,i)=>{p.classList.toggle('activo',i===actual)})}
