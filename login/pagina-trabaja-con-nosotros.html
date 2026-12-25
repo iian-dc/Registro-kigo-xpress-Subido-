@@ -49,9 +49,10 @@
 .vacante ul li{display:flex;gap:8px;line-height:1.5}
 .vacante .pago{background:#0A0A0A;border:1px dashed #E30613;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:12.5px}
 .vacante .pago b{color:#fff}
-.btns-vac{display:flex;gap:8px;margin-top:12px}
-.btn-eliminar{flex:1;background:#333;color:#fff;border:none;border-radius:999px;padding:10px;font-weight:800;font-size:12px;cursor:pointer}
-.btn-estado{flex:1;background:#fff;color:#111;border:none;border-radius:999px;padding:10px;font-weight:800;font-size:12px;cursor:pointer}
+.btns-vac{display:flex;gap:6px;margin-top:12px}
+.btn-eliminar{flex:1;background:#333;color:#fff;border:none;border-radius:999px;padding:8px 4px;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}
+.btn-editar{flex:1;background:#E30613;color:#fff;border:none;border-radius:999px;padding:8px 4px;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}
+.btn-estado{flex:1.4;background:#fff;color:#111;border:none;border-radius:999px;padding:8px 4px;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}
 .footer{position:relative;background:#000;overflow:hidden;display:grid;grid-template-columns:1.1fr 1.2fr .7fr;align-items:center;min-height:130px;border-top:3px solid #E30613;border-bottom:8px solid #E30613}
 .footer-logo{padding:18px 26px}.footer-logo .logo-big{font-family:"Brush Script MT","Segoe Script",cursive;font-size:48px;line-height:.9;color:#fff}.footer-logo .logo-big b{color:#E30613;font-weight:400}
 .footer-logo .logo-sub{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#fff;margin-top:6px;display:flex;align-items:center;gap:6px}
@@ -161,7 +162,7 @@
 </div>
 
 <div id="modal-vacante" class="modal-fondo"><div class="modal">
-<h4>Nueva vacante</h4><p>Llena todo lo que aparece en la vacante, en este orden.</p>
+<h4 id="v-titulo-modal">Nueva vacante</h4><p>Llena todo lo que aparece en la vacante, en este orden.</p>
 <label>1. Imagen de la vacante</label>
 <input type="file" id="v-imagen-file" accept="image/*" onchange="previsualizarImagen(this)">
 <input id="v-imagen" placeholder="O pega aquí el link de la imagen, ejemplo: logo-buscados-01.png" oninput="document.getElementById('v-img-preview').src=this.value;document.getElementById('v-img-preview').style.display='block'">
@@ -187,7 +188,7 @@
 <label>8. Fecha de publicación</label><input id="v-fecha" placeholder="Ejemplo: 04 Dic 2026">
 <label>9. Estado</label><select id="v-estado"><option value="disponible">VACANTE DISPONIBLE</option><option value="ocupada">VACANTE OCUPADA</option></select>
 <label>WhatsApp para aplicar - solo números</label><input id="v-wa" placeholder="524182371993">
-<div class="btns"><button class="btn-cancelar" onclick="cerrarVacante()">Cancelar</button><button class="btn-ok" onclick="publicarVacante()">Publicar</button></div>
+<div class="btns"><button class="btn-cancelar" onclick="cerrarVacante()">Cancelar</button><button class="btn-ok" id="v-btn-publicar" onclick="publicarVacante()">Publicar</button></div>
 </div></div>
 
 <div id="modal-red" class="modal-fondo"><div class="modal">
@@ -239,6 +240,7 @@ const firebaseConfig = { apiKey: "AIzaSyAsRa2QW9-l3vuh_mWa0ZhJh6ZSPNRRIkM", auth
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 let vacantes = [];
+let editando = null;
 let valorFb='https://facebook.com', valorWa='524181234567', tipoRed='fb';
 let postulantes = [];
 let postulanteActual = null;
@@ -247,7 +249,7 @@ function pintarVacantes(){
   vacantes.forEach((v,i)=>{
     let disp = v.estado==='disponible';
     let img = v.imagen || 'logo-buscados-01.png';
-    html += '<div class="vacante '+(disp?'':'vacante-ocupada')+'"><div class="vacante-img"><span class="'+(disp?'tag-verde':'tag-gris')+'">'+(disp?'VACANTE DISPONIBLE':'VACANTE OCUPADA')+'</span><img src="'+img+'"></div><div class="vacante-info"><div class="vacante-fecha">Publicado: '+v.fecha+'</div><h4>'+v.puesto+'</h4><p>'+v.desc+'</p><ul><li>✔ '+v.req+'</li><li>🕒 '+v.horario+'</li>'+(v.dias?'<li>📅 Días de trabajo: '+v.dias+'</li>':'')+(v.descanso?'<li>😴 Día de descanso: '+v.descanso+'</li>':'')+'<li>✔ '+(v.exp||'Experiencia no necesaria, te capacitamos')+'</li></ul><div class="pago"><b>Salario semanal: '+v.salario+'</b><br>+ propinas + auxilio de transporte</div><div class="btns-vac"><button class="btn-eliminar" onclick="eliminarVacante('+i+')">Eliminar</button><button class="btn-estado" onclick="cambiarEstado('+i+')">'+(disp?'Marcar ocupada':'Marcar disponible')+'</button></div></div></div>';
+    html += '<div class="vacante '+(disp?'':'vacante-ocupada')+'"><div class="vacante-img"><span class="'+(disp?'tag-verde':'tag-gris')+'">'+(disp?'VACANTE DISPONIBLE':'VACANTE OCUPADA')+'</span><img src="'+img+'"></div><div class="vacante-info"><div class="vacante-fecha">Publicado: '+v.fecha+'</div><h4>'+v.puesto+'</h4><p>'+v.desc+'</p><ul><li>✔ '+v.req+'</li><li>🕒 '+v.horario+'</li>'+(v.dias?'<li>📅 Días de trabajo: '+v.dias+'</li>':'')+(v.descanso?'<li>😴 Día de descanso: '+v.descanso+'</li>':'')+'<li>✔ '+(v.exp||'Experiencia no necesaria, te capacitamos')+'</li></ul><div class="pago"><b>Salario semanal: '+v.salario+'</b><br>+ propinas + auxilio de transporte</div><div class="btns-vac"><button class="btn-editar" onclick="editarVacante('+i+')">Editar</button><button class="btn-eliminar" onclick="eliminarVacante('+i+')">Eliminar</button><button class="btn-estado" onclick="cambiarEstado('+i+')">'+(disp?'Marcar ocupada':'Marcar disponible')+'</button></div></div></div>';
   });
   document.getElementById('lista-vacantes').innerHTML = html || '<p style="color:#aaa;font-size:13px;text-align:center;padding:20px">No hay vacantes todavía.<br>Dale a + Publicar vacante para crear la primera.</p>';
 }
@@ -258,17 +260,41 @@ function previsualizarImagen(input){
     r.readAsDataURL(input.files[0]);
   }
 }
-function abrirVacante(){ document.getElementById('modal-vacante').classList.add('show'); }
-function cerrarVacante(){ document.getElementById('modal-vacante').classList.remove('show'); }
+function limpiarVacante(){
+  ['v-imagen','v-puesto','v-desc','v-req','v-horario','v-exp','v-salario','v-fecha','v-wa'].forEach(id=>document.getElementById(id).value='');
+  document.querySelectorAll('.v-dia').forEach(c=>c.checked=false);
+  document.getElementById('v-descanso').value='';
+  document.getElementById('v-estado').value='disponible';
+  document.getElementById('v-img-preview').style.display='none'; document.getElementById('v-imagen-file').value='';
+}
+function abrirVacante(){ editando=null; limpiarVacante(); document.getElementById('v-titulo-modal').innerText='Nueva vacante'; document.getElementById('v-btn-publicar').innerText='Publicar'; document.getElementById('modal-vacante').classList.add('show'); }
+function editarVacante(i){
+  let v=vacantes[i]; if(!v) return; editando=i;
+  document.getElementById('v-titulo-modal').innerText='Editar vacante';
+  document.getElementById('v-btn-publicar').innerText='Guardar';
+  document.getElementById('v-imagen').value=v.imagen||'';
+  let p=document.getElementById('v-img-preview'); if(v.imagen){p.src=v.imagen;p.style.display='block';}else{p.style.display='none';}
+  document.getElementById('v-puesto').value=v.puesto||'';
+  document.getElementById('v-desc').value=v.desc||'';
+  document.getElementById('v-req').value=v.req||'';
+  document.getElementById('v-horario').value=v.horario||'';
+  let dias=(v.dias||'').split(',').map(s=>s.trim());
+  document.querySelectorAll('.v-dia').forEach(c=>c.checked=dias.includes(c.value));
+  document.getElementById('v-descanso').value=v.descanso||'';
+  document.getElementById('v-exp').value=v.exp||'';
+  document.getElementById('v-salario').value=v.salario||'';
+  document.getElementById('v-fecha').value=v.fecha||'';
+  document.getElementById('v-estado').value=v.estado||'disponible';
+  document.getElementById('v-wa').value=v.wa||'';
+  document.getElementById('modal-vacante').classList.add('show');
+}
+function cerrarVacante(){ document.getElementById('modal-vacante').classList.remove('show'); editando=null; }
 function guardarVacantes(){ db.ref('paginaWeb/trabaja/vacantes').set(vacantes); }
 function publicarVacante(){
   let dias=[...document.querySelectorAll('.v-dia:checked')].map(c=>c.value).join(', ');
   let v={ imagen:document.getElementById('v-imagen').value||'logo-buscados-01.png', puesto:document.getElementById('v-puesto').value||'Nueva vacante', desc:document.getElementById('v-desc').value||'', req:document.getElementById('v-req').value||'', horario:document.getElementById('v-horario').value||'', dias:dias, descanso:document.getElementById('v-descanso').value||'', exp:document.getElementById('v-exp').value||'Experiencia no necesaria, te capacitamos', salario:document.getElementById('v-salario').value||'', fecha:document.getElementById('v-fecha').value||'Hoy', estado:document.getElementById('v-estado').value, wa:document.getElementById('v-wa').value||'524182371993' };
-  vacantes.unshift(v); pintarVacantes(); guardarVacantes(); cerrarVacante();
-  ['v-imagen','v-puesto','v-desc','v-req','v-horario','v-exp','v-salario','v-fecha','v-wa'].forEach(id=>document.getElementById(id).value='');
-  document.querySelectorAll('.v-dia').forEach(c=>c.checked=false);
-  document.getElementById('v-descanso').value='';
-  document.getElementById('v-img-preview').style.display='none'; document.getElementById('v-imagen-file').value='';
+  if(editando!==null) vacantes[editando]=v; else vacantes.unshift(v);
+  pintarVacantes(); guardarVacantes(); cerrarVacante(); limpiarVacante();
 }
 function eliminarVacante(i){ if(confirm('¿Eliminar esta vacante?')){ vacantes.splice(i,1); pintarVacantes(); guardarVacantes(); } }
 function cambiarEstado(i){ vacantes[i].estado = vacantes[i].estado==='disponible' ? 'ocupada' : 'disponible'; pintarVacantes(); guardarVacantes(); }
