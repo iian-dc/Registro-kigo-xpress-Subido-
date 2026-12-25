@@ -170,6 +170,18 @@
 <label>3. Referencia del cargo</label><textarea id="v-desc" placeholder="Ejemplo: Entrega de comida, mandados y paquetes en Dolores Hidalgo."></textarea>
 <label>4. Requisitos</label><input id="v-req" placeholder="Ejemplo: Moto propia, licencia, celular con WhatsApp, INE">
 <label>5. Horario</label><input id="v-horario" placeholder="Ejemplo: Horario flexible">
+<label>5.1 Días de trabajo</label>
+<div style="display:flex;flex-wrap:wrap;gap:6px;text-align:left">
+<label style="display:flex;gap:5px;align-items:center;background:#f9fafb;border:1px solid #e5e7eb;border-radius:999px;padding:8px 10px;margin:0"><input type="checkbox" class="v-dia" value="Lunes" style="width:auto">Lunes</label>
+<label style="display:flex;gap:5px;align-items:center;background:#f9fafb;border:1px solid #e5e7eb;border-radius:999px;padding:8px 10px;margin:0"><input type="checkbox" class="v-dia" value="Martes" style="width:auto">Martes</label>
+<label style="display:flex;gap:5px;align-items:center;background:#f9fafb;border:1px solid #e5e7eb;border-radius:999px;padding:8px 10px;margin:0"><input type="checkbox" class="v-dia" value="Miércoles" style="width:auto">Miércoles</label>
+<label style="display:flex;gap:5px;align-items:center;background:#f9fafb;border:1px solid #e5e7eb;border-radius:999px;padding:8px 10px;margin:0"><input type="checkbox" class="v-dia" value="Jueves" style="width:auto">Jueves</label>
+<label style="display:flex;gap:5px;align-items:center;background:#f9fafb;border:1px solid #e5e7eb;border-radius:999px;padding:8px 10px;margin:0"><input type="checkbox" class="v-dia" value="Viernes" style="width:auto">Viernes</label>
+<label style="display:flex;gap:5px;align-items:center;background:#f9fafb;border:1px solid #e5e7eb;border-radius:999px;padding:8px 10px;margin:0"><input type="checkbox" class="v-dia" value="Sábado" style="width:auto">Sábado</label>
+<label style="display:flex;gap:5px;align-items:center;background:#f9fafb;border:1px solid #e5e7eb;border-radius:999px;padding:8px 10px;margin:0"><input type="checkbox" class="v-dia" value="Domingo" style="width:auto">Domingo</label>
+</div>
+<label>5.2 Día de descanso</label>
+<select id="v-descanso"><option value="">Selecciona</option><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Domingo</option><option>Rotativo</option></select>
 <label>6. Tipo de experiencia necesaria</label><input id="v-exp" placeholder="Ejemplo: Experiencia no necesaria, te capacitamos">
 <label>7. Salario semanal</label><input id="v-salario" placeholder="Ejemplo: $1,785.71 + propinas">
 <label>8. Fecha de publicación</label><input id="v-fecha" placeholder="Ejemplo: 04 Dic 2026">
@@ -235,7 +247,7 @@ function pintarVacantes(){
   vacantes.forEach((v,i)=>{
     let disp = v.estado==='disponible';
     let img = v.imagen || 'logo-buscados-01.png';
-    html += '<div class="vacante '+(disp?'':'vacante-ocupada')+'"><div class="vacante-img"><span class="'+(disp?'tag-verde':'tag-gris')+'">'+(disp?'VACANTE DISPONIBLE':'VACANTE OCUPADA')+'</span><img src="'+img+'"></div><div class="vacante-info"><div class="vacante-fecha">Publicado: '+v.fecha+'</div><h4>'+v.puesto+'</h4><p>'+v.desc+'</p><ul><li>✔ '+v.req+'</li><li>🕒 '+v.horario+'</li><li>✔ '+(v.exp||'Experiencia no necesaria, te capacitamos')+'</li></ul><div class="pago"><b>Salario semanal: '+v.salario+'</b></div><div class="btns-vac"><button class="btn-eliminar" onclick="eliminarVacante('+i+')">Eliminar</button><button class="btn-estado" onclick="cambiarEstado('+i+')">'+(disp?'Marcar ocupada':'Marcar disponible')+'</button></div></div></div>';
+    html += '<div class="vacante '+(disp?'':'vacante-ocupada')+'"><div class="vacante-img"><span class="'+(disp?'tag-verde':'tag-gris')+'">'+(disp?'VACANTE DISPONIBLE':'VACANTE OCUPADA')+'</span><img src="'+img+'"></div><div class="vacante-info"><div class="vacante-fecha">Publicado: '+v.fecha+'</div><h4>'+v.puesto+'</h4><p>'+v.desc+'</p><ul><li>✔ '+v.req+'</li><li>🕒 '+v.horario+'</li>'+(v.dias?'<li>📅 Días de trabajo: '+v.dias+'</li>':'')+(v.descanso?'<li>😴 Día de descanso: '+v.descanso+'</li>':'')+'<li>✔ '+(v.exp||'Experiencia no necesaria, te capacitamos')+'</li></ul><div class="pago"><b>Salario semanal: '+v.salario+'</b><br>+ propinas + auxilio de transporte</div><div class="btns-vac"><button class="btn-eliminar" onclick="eliminarVacante('+i+')">Eliminar</button><button class="btn-estado" onclick="cambiarEstado('+i+')">'+(disp?'Marcar ocupada':'Marcar disponible')+'</button></div></div></div>';
   });
   document.getElementById('lista-vacantes').innerHTML = html || '<p style="color:#aaa;font-size:13px;text-align:center;padding:20px">No hay vacantes todavía.<br>Dale a + Publicar vacante para crear la primera.</p>';
 }
@@ -248,14 +260,18 @@ function previsualizarImagen(input){
 }
 function abrirVacante(){ document.getElementById('modal-vacante').classList.add('show'); }
 function cerrarVacante(){ document.getElementById('modal-vacante').classList.remove('show'); }
+function guardarVacantes(){ db.ref('paginaWeb/trabaja/vacantes').set(vacantes); }
 function publicarVacante(){
-  let v={ imagen:document.getElementById('v-imagen').value||'logo-buscados-01.png', puesto:document.getElementById('v-puesto').value||'Nueva vacante', desc:document.getElementById('v-desc').value||'', req:document.getElementById('v-req').value||'', horario:document.getElementById('v-horario').value||'', exp:document.getElementById('v-exp').value||'Experiencia no necesaria, te capacitamos', salario:document.getElementById('v-salario').value||'', fecha:document.getElementById('v-fecha').value||'Hoy', estado:document.getElementById('v-estado').value, wa:document.getElementById('v-wa').value||'524182371993' };
-  vacantes.unshift(v); pintarVacantes(); cerrarVacante();
+  let dias=[...document.querySelectorAll('.v-dia:checked')].map(c=>c.value).join(', ');
+  let v={ imagen:document.getElementById('v-imagen').value||'logo-buscados-01.png', puesto:document.getElementById('v-puesto').value||'Nueva vacante', desc:document.getElementById('v-desc').value||'', req:document.getElementById('v-req').value||'', horario:document.getElementById('v-horario').value||'', dias:dias, descanso:document.getElementById('v-descanso').value||'', exp:document.getElementById('v-exp').value||'Experiencia no necesaria, te capacitamos', salario:document.getElementById('v-salario').value||'', fecha:document.getElementById('v-fecha').value||'Hoy', estado:document.getElementById('v-estado').value, wa:document.getElementById('v-wa').value||'524182371993' };
+  vacantes.unshift(v); pintarVacantes(); guardarVacantes(); cerrarVacante();
   ['v-imagen','v-puesto','v-desc','v-req','v-horario','v-exp','v-salario','v-fecha','v-wa'].forEach(id=>document.getElementById(id).value='');
+  document.querySelectorAll('.v-dia').forEach(c=>c.checked=false);
+  document.getElementById('v-descanso').value='';
   document.getElementById('v-img-preview').style.display='none'; document.getElementById('v-imagen-file').value='';
 }
-function eliminarVacante(i){ if(confirm('¿Eliminar esta vacante?')){ vacantes.splice(i,1); pintarVacantes(); } }
-function cambiarEstado(i){ vacantes[i].estado = vacantes[i].estado==='disponible' ? 'ocupada' : 'disponible'; pintarVacantes(); }
+function eliminarVacante(i){ if(confirm('¿Eliminar esta vacante?')){ vacantes.splice(i,1); pintarVacantes(); guardarVacantes(); } }
+function cambiarEstado(i){ vacantes[i].estado = vacantes[i].estado==='disponible' ? 'ocupada' : 'disponible'; pintarVacantes(); guardarVacantes(); }
 function abrirRed(t){ tipoRed=t; document.getElementById('red-titulo').innerText = t==='fb'?'Facebook':'WhatsApp'; document.getElementById('red-texto').innerText = t==='fb'?'Ponle la URL del link hacia donde va.':'Ponle el número de WhatsApp, solo números.'; document.getElementById('red-input').value = t==='fb'?valorFb:valorWa; document.getElementById('modal-red').classList.add('show'); }
 function cerrarRed(){ document.getElementById('modal-red').classList.remove('show'); }
 function guardarRed(){ let v=document.getElementById('red-input').value.trim(); if(!v) return; if(tipoRed==='fb') valorFb=v; else valorWa=v.replace(/\D/g,''); cerrarRed(); }
